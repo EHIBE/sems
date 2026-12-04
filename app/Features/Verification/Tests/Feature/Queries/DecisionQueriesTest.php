@@ -70,7 +70,7 @@ it('can keep just one kind of decision in the feed', function (): void {
     DecisionFactory::new()->forVersion($versionId)->note('A note')->createOne();
     DecisionFactory::new()->forVersion($versionId)->rejected('Rejected for a reason')->createOne();
 
-    $notes = resolve(Decisions::class)->feed([$event->eventId], 1, 25, VerificationDecision::Note);
+    $notes = resolve(Decisions::class)->feed([$event->eventId], 1, 25, [VerificationDecision::Note]);
 
     expect(array_map(static fn (DecisionFeedRowData $row): ?string => $row->reason, $notes->items()))->toBe(['A note']);
 });
@@ -105,7 +105,7 @@ it('names who decided, the round and the event in the activity feed with a fixed
     DecisionFactory::new()->forVersion($finalVersion)->decidedBy($tabulator->id)->note('Final note')->createOne();
     DecisionFactory::new()->forVersion($roundVersion)->decidedBy(null)->note('Round note')->createOne();
 
-    $rows = array_values(resolve(ActivityFeed::class)->page(1, 25, false)->items());
+    $rows = array_values(resolve(ActivityFeed::class)->page(1, 25)->items());
 
     expect($rows)->toHaveCount(22);
     expect($rows[0]->reason)->toBe('Round note');
@@ -115,8 +115,8 @@ it('names who decided, the round and the event in the activity feed with a fixed
     expect($rows[1]->scopeLabel)->toBe('Final ranking');
     expect($rows[1]->versionNumber)->toBe(2);
 
-    $small = QueryCounter::during(static fn () => resolve(ActivityFeed::class)->page(1, 2, false));
-    $large = QueryCounter::during(static fn () => resolve(ActivityFeed::class)->page(1, 25, false));
+    $small = QueryCounter::during(static fn () => resolve(ActivityFeed::class)->page(1, 2));
+    $large = QueryCounter::during(static fn () => resolve(ActivityFeed::class)->page(1, 25));
 
     expect($large)->toBe($small);
 });
@@ -127,7 +127,7 @@ it('leaves the decisions of other editions out of the activity feed', function (
     DecisionFactory::new()->forVersion(VerificationWorld::version($own))->note('Real')->createOne();
     DecisionFactory::new()->forVersion(VerificationWorld::version($foreign))->note('Rehearsal')->createOne();
 
-    $rows = array_values(resolve(ActivityFeed::class)->page(1, 25, false)->items());
+    $rows = array_values(resolve(ActivityFeed::class)->page(1, 25)->items());
 
     expect(array_map(static fn (ActivityRowData $row): ?string => $row->reason, $rows))->toBe(['Real']);
 });
@@ -140,14 +140,14 @@ it('feeds the decisions about results of many events with a fixed number of quer
     };
 
     $decide();
-    resolve(ActivityFeed::class)->page(1, 25, false);
-    $one = QueryCounter::during(static fn () => resolve(ActivityFeed::class)->page(1, 25, false));
+    resolve(ActivityFeed::class)->page(1, 25);
+    $one = QueryCounter::during(static fn () => resolve(ActivityFeed::class)->page(1, 25));
 
     foreach (range(1, 10) as $ignored) {
         $decide();
     }
 
-    $eleven = QueryCounter::during(static fn () => resolve(ActivityFeed::class)->page(1, 25, false));
+    $eleven = QueryCounter::during(static fn () => resolve(ActivityFeed::class)->page(1, 25));
 
     expect($eleven)->toBe($one);
     expect($eleven)->toBeLessThanOrEqual(10);

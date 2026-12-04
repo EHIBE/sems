@@ -12,9 +12,12 @@ use App\Features\Events\Support\SegmentRules;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\ResultVersionData;
+use App\Filament\Components\Actions\RowActionGroup;
+use App\Filament\Components\Panel\StaffPanel;
 use App\Filament\Components\Support\DisplayTimezone;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Resources\Pages\Page;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Enums\FontWeight;
@@ -57,7 +60,7 @@ abstract class SegmentsRelationManagerBase extends RelationManager
         $spans = $ids === [] ? [] : resolve(EventSpans::class)->forEvents($ids);
         $judges = $this->judgeCounts($ids);
         $volunteers = $this->volunteerCounts($ids);
-        $latest = $ids === [] ? [] : resolve(ResultVersions::class)->latestPerScopeForEvents($ids);
+        $latest = $ids === [] || Filament::getCurrentPanel()?->getId() === StaffPanel::Organizer->value ? [] : resolve(ResultVersions::class)->latestPerScopeForEvents($ids);
         $timezone = DisplayTimezone::name();
 
         return $table
@@ -122,14 +125,14 @@ abstract class SegmentsRelationManagerBase extends RelationManager
             ->emptyStateDescription('Use Edit segments to add the segments of this pageant and their weights.')
             ->emptyStateIcon(Heroicon::OutlinedRectangleStack)
             ->recordUrl(fn (Event $record): ?string => $this->segmentUrl($record))
-            ->recordActions([
+            ->recordActions(RowActionGroup::wrap([
                 ...$this->segmentRecordActions(),
                 Action::make('openSegment')
                     ->label('Open')
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                     ->color('gray')
                     ->url(fn (Event $record): ?string => $this->segmentUrl($record)),
-            ])
+            ]))
             ->headerActions($this->segmentActions());
     }
 

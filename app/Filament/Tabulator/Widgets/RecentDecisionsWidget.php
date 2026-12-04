@@ -77,7 +77,7 @@ final class RecentDecisionsWidget extends TableWidget
 
         $records = [];
 
-        foreach (resolve(ActivityFeed::class)->page(1, self::LIMIT, false)->items() as $row) {
+        foreach (resolve(ActivityFeed::class)->page(1, self::LIMIT)->items() as $row) {
             $records[$row->decisionId] = $this->record($row);
         }
 

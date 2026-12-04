@@ -239,7 +239,22 @@ it('lets every staff role open a photo through the session route', function (Rol
         ->assertHeader('X-Content-Type-Options', 'nosniff');
     expect((string) $response->headers->get('Cache-Control'))->toContain('private');
     expect($response->streamedContent())->toBe((string) Storage::disk('local')->get($attachment->path));
-})->with([Role::Tabulator, Role::Organizer, Role::Admin, Role::Publication]);
+})->with([Role::Tabulator, Role::Admin, Role::Publication]);
+
+it('opens a photo to SSG only once its result is approved', function (VersionState $state, bool $opens): void {
+    [, $volunteer, $versionId] = attachApiWorld($state);
+    $attachment = storedAttachment($versionId, $volunteer->userId, PhotoFiles::jpeg());
+    $user = User::query()->findOrFail(SubmissionsWorld::user(Role::Organizer)->id);
+
+    $response = actingAs($user)->get(route('staff.attachments.show', ['attachment' => $attachment->id], false));
+
+    $opens ? $response->assertOk() : $response->assertNotFound();
+})->with([
+    'submitted' => [VersionState::Submitted, false],
+    'under review' => [VersionState::UnderReview, false],
+    'approved' => [VersionState::Approved, true],
+    'locked' => [VersionState::Locked, true],
+]);
 
 it('answers a browser guest on the session route with a plain 401 and never a redirect or a server error', function (): void {
     [, $volunteer, $versionId] = attachApiWorld();

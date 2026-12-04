@@ -273,6 +273,35 @@
         word-wrap: break-word;
     }
 
+    table.signatures {
+        width: 100%;
+        margin-top: 14mm;
+        page-break-inside: avoid;
+    }
+
+    td.signature {
+        width: 50%;
+        padding: 0 8mm 10mm 0;
+        vertical-align: bottom;
+    }
+
+    .signature-line {
+        height: 12mm;
+        border-bottom: 0.8pt solid #111827;
+    }
+
+    .signature-name {
+        margin-top: 1.5mm;
+        font-size: 9pt;
+        font-weight: bold;
+        color: #111827;
+    }
+
+    .signature-affiliation {
+        font-size: 8pt;
+        color: #4b5563;
+    }
+
     .end-note {
         margin-top: 3mm;
         font-size: 7pt;

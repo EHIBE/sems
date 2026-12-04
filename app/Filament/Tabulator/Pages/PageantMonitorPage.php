@@ -26,6 +26,7 @@ use App\Features\Verification\DTOs\PageantSegmentStateData;
 use App\Features\Verification\Support\AwardSuggestions;
 use App\Features\Verification\Support\PageantScores;
 use App\Features\Verification\Support\ScoreText;
+use App\Filament\Components\Actions\JudgeScoresAction;
 use App\Filament\Components\Concerns\PanelAccess;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Forms\FormValues;
@@ -125,7 +126,7 @@ final class PageantMonitorPage extends Page
 
     public function getSubheading(): string
     {
-        return 'The newest result of every segment, approved or not, with the judges and a provisional crown order. It refreshes every 5 seconds. SSG and TVP see approved results only.';
+        return 'The newest result of every segment, approved or not, with the judges and a provisional crown order. It refreshes every 5 seconds. SSG sees approved results only.';
     }
 
     /**
@@ -310,9 +311,21 @@ final class PageantMonitorPage extends Page
             ];
         }
 
+        $judged = [];
+
+        foreach ($this->ordered($scores->segments) as $state) {
+            $round = $rounds[$state->segment->id] ?? null;
+
+            if ($round !== null) {
+                $judged[$this->shortName($scores->pageant, $state->segment)] = [$round->eventId, $round->roundId];
+            }
+        }
+
         return Section::make('Segments')
+            ->key('segments_section')
             ->description('The newest result of each segment in any state, heaviest weight first.')
             ->icon(Heroicon::OutlinedQueueList)
+            ->headerActions([JudgeScoresAction::forSegments(static fn (): array => $judged, $scores->pageant->name)])
             ->schema([
                 RepeatableEntry::make('segments')
                     ->hiddenLabel()
@@ -378,6 +391,7 @@ final class PageantMonitorPage extends Page
 
         $components[] = RepeatableEntry::make('crown')
             ->hiddenLabel()
+            ->extraAttributes(['class' => 'sems-crown-table', 'tabindex' => '0', 'role' => 'region', 'aria-label' => 'Crown order, scrolls sideways'])
             ->state($this->crownRows($scores, $segments))
             ->table($columns)
             ->schema($entries);

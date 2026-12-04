@@ -11,9 +11,13 @@ use App\Features\Events\DTOs\CopyVolunteersData;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Support\SegmentRules;
+use App\Features\Scoring\Contracts\RoundCatalog;
+use App\Features\Scoring\DTOs\RoundData;
+use App\Features\Scoring\Enums\RoundKind;
 use App\Features\Submissions\Actions\EnterSegmentScoresAction;
 use App\Features\Submissions\DTOs\EnterSegmentScoresData;
 use App\Features\Submissions\Models\ResultVersion;
+use App\Filament\Components\Actions\JudgeScoresAction;
 use App\Filament\Components\Concerns\HaltsOnProblem;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Forms\FormValues;
@@ -133,7 +137,24 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
 
                     Notification::make()->success()->title('Segment scores submitted for review')->send();
                 }),
+            JudgeScoresAction::make(
+                fn (mixed $record): ?array => $record instanceof Event ? $this->judgedRoundOf($record) : null,
+                fn (mixed $record): string => $record instanceof Event ? resolve(SegmentRules::class)->label($this->ownerPageant(), $record) : 'Segment',
+            )->visible(fn (Event $record): bool => $record->is_judged && JudgeScoresAction::allows()),
         ];
+    }
+
+    /**
+     * @return array{0: int, 1: int}|null
+     */
+    private function judgedRoundOf(Event $segment): ?array
+    {
+        $round = array_find(
+            resolve(RoundCatalog::class)->forEvent($segment->id),
+            static fn (RoundData $round): bool => $round->kind === RoundKind::Judged && ! $round->isTiebreaker,
+        );
+
+        return $round instanceof RoundData ? [$segment->id, $round->id] : null;
     }
 
     private function canEnterScores(): bool

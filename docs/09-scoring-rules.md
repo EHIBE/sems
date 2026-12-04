@@ -4,10 +4,10 @@
 |---|---|
 | Topic | How results become points and standings, deterministically |
 | Answers | How a rank becomes points. What ties, forfeits and rounds do. How standings and tie-breaks work. How corrections propagate. What the pure engines take and return |
-| Owns IDs | Worked examples `EX-A` to `EX-M`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136, D148 to D154, D174 to D176, D183 to D190, D192 to D200, D201, D204 to D208 in [26-decisions.md](26-decisions.md) |
+| Owns IDs | Worked examples `EX-A` to `EX-N`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
+| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136, D148 to D154, D174 to D176, D183 to D190, D192 to D200, D201, D204 to D208, D218, D219 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Category views and EX-M added 2026-12-03 (SEMS-80, D211). Category deductions, additions for every team and EX-L added 2026-12-03 (SEMS-79, D204 to D208). The Grand Final Reset setting, Round robin and final, the league tie decision, period scores, one place per college and EX-K added 2026-12-03 (SEMS-78, D192 to D200). Segment deductions, the crown tiebreaker, the Quiz Bowl clincher, award places, awards of the whole edition, Best in awards and EX-J added 2026-12-02 (SEMS-77, D183 to D190). Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AP (SEMS-70), AT (SEMS-77) and AU (SEMS-78) |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. EX-N and period scores in Telegram result alerts added 2026-12-04 (SEMS-81, D218, D219). Category views and EX-M added 2026-12-03 (SEMS-80, D211). Category deductions, additions for every team and EX-L added 2026-12-03 (SEMS-79, D204 to D208). The Grand Final Reset setting, Round robin and final, the league tie decision, period scores, one place per college and EX-K added 2026-12-03 (SEMS-78, D192 to D200). Segment deductions, the crown tiebreaker, the Quiz Bowl clincher, award places, awards of the whole edition, Best in awards and EX-J added 2026-12-02 (SEMS-77, D183 to D190). Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AP (SEMS-70), AT (SEMS-77), AU (SEMS-78) and AX (SEMS-81) |
 
 ## Concepts
 
@@ -261,7 +261,7 @@ Since SEMS-78 (D195 to D197). An event may record a score per period of each mat
 
 The settings lock once the event has a result. A match result on a period event is refused without every period played, with an uneven number of periods, a score outside 0 to 999, a level period, a period after the match was decided, or a `raw_score` that is not the total. A walkover has no periods. A winner that differs from the periods is accepted only with remarks that give the reason. A correction without periods keeps the periods of its source. Period scores are stored per entry in `result_entries.period_scores` ([07-data-model.md](07-data-model.md)).
 
-Who sees them: volunteers, COA, SSG, TVP and the result sheet export. Never the public page, snapshot, schedule, bracket or Telegram board (D197, [14-public-ranking.md](14-public-ranking.md)).
+Who sees them: volunteers, COA, SSG (once approved, D216), TVP, the result sheet export, the copy summary and the staff Telegram alerts for submitted, approved and corrected results (D218, D219, EX-N). Never the public page, snapshot, schedule, bracket or Telegram board (D197, [14-public-ranking.md](14-public-ranking.md)).
 
 ## Rubric events
 
@@ -663,3 +663,39 @@ Sports view: CEAT 8 + 10 - 2.0 = 16.0, BC 10 + 6 = 16.0, CEAS 6 + 8 = 14.0. CEAT
 Academic view: CEAS 10.0, BC 8 - 1.0 = 7.0, CEAT 6.0. The addition is left out of every category view.
 
 Overall: CEAS 6 + 8 + 10 + 50 = 74.0, BC 10 + 6 + 8 - 1.0 = 23.0, CEAT 8 + 10 + 6 - 2.0 = 22.0. The same category points apply in a percentage edition. Teams level on points and on gold, silver and bronze share a rank and the next rank is skipped (1, 1, 3).
+
+**EX-N. A basketball final with quarters, its copy summary and its Telegram alert** (SEMS-81, D218, D219, `SummaryTextTest`, `MessageFormatterTest`)
+
+The Championship Game of Basketball (Men) is a match round of four quarters, scored by the highest total. The volunteer submits at 14:02 Manila time.
+
+| Team | Q1 | Q2 | Q3 | Q4 | Score |
+|---|---|---|---|---|---|
+| BC | 20 | 22 | 19 | 23 | 84 |
+| CEAT | 18 | 15 | 20 | 19 | 72 |
+
+BC wins 84 to 72. Copy summary on the TVP feed (D218):
+
+```text
+[SUBMITTED] Basketball (Men) - Championship Game (Sports)
+BC (84) vs. CEAT (72)
+Winner: BC
+Q1 20-18, Q2 22-15, Q3 19-20, Q4 23-19
+Venue: Covered Area 1
+Submitted at 14:02. Unverified, can change.
+```
+
+The Telegram alert to the tabulator and publication groups, in Telegram HTML (D219). The heart follows BC's fill colour; this example assumes a red fill. SSG gets no alert for a submitted result (D217); the same block reaches it once COA approves, tagged `[VERIFIED]`.
+
+```text
+<b>[SUBMITTED]</b>
+🎯 <b>SPORTS EVENTS</b>
+<b>BASKETBALL (MEN)</b>
+Championship Game
+
+<pre>BC vs. CEAT
+84     72</pre>
+Winner: <b>BC</b> ❤️
+Q1 20-18, Q2 22-15, Q3 19-20, Q4 23-19
+```
+
+A draw reads "Draw" in place of the winner line. An overtime period reads OT, then OT2. Neither text names a volunteer or a judge.

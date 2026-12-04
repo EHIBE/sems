@@ -23,6 +23,7 @@ final class FeatureMap
         'Reporting' => ['Editions'],
         'Health' => ['Submissions', 'Editions'],
         'Telegram' => [],
+        'Coverage' => ['Editions', 'Events', 'Scoring'],
     ];
 
     private const array EVENT_LISTENERS = ['Notifications', 'Health', 'Telegram'];

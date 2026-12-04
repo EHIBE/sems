@@ -9,6 +9,7 @@ use App\Features\Notifications\DTOs\PlannedNotification;
 use App\Features\Notifications\Enums\NotificationChannel;
 use App\Features\Notifications\Support\ChannelPolicy;
 use App\Features\Notifications\Support\DeliveryAttempt;
+use App\Features\Submissions\Contracts\ResultSummaries;
 use App\Features\Telegram\Support\ChatThrottle;
 use App\Features\Telegram\Support\MessageFormatter;
 use App\Features\Telegram\Support\TelegramClient;
@@ -28,6 +29,7 @@ final readonly class SendTelegramAlertAction
         private TelegramClient $client,
         private MessageFormatter $formatter,
         private ChatThrottle $throttle,
+        private ResultSummaries $summaries,
     ) {}
 
     public function execute(PlannedNotification $plan, int $attempt): void
@@ -50,8 +52,9 @@ final readonly class SendTelegramAlertAction
             return;
         }
 
+        $result = $plan->message->type->isResult() && $plan->subjectId !== null ? $this->summaries->forVersion($plan->subjectId) : null;
         $this->throttle->holdSend((int) $chatId);
-        $this->attempts->track($plan, $channel, $targets, $attempt, fn () => $this->client->send((int) $chatId, $this->formatter->alert($plan->message)));
+        $this->attempts->track($plan, $channel, $targets, $attempt, fn () => $this->client->send((int) $chatId, $this->formatter->alert($plan->message, $result)));
     }
 
     private function skipReason(PlannedNotification $plan): ?string

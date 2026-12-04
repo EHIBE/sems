@@ -27,24 +27,24 @@ function notificationsMatrixExpectation(MatrixWorld $world, string $case): array
     ];
 
     $groups = [
-        'result_submitted' => ['organizer', 'tabulator', 'publication', 'volunteer'],
+        'result_submitted' => ['tabulator', 'publication', 'volunteer'],
         'result_opened_for_review' => ['tabulator', 'publication', 'volunteer'],
         'result_opened_for_review_unowned' => ['tabulator', 'publication', 'assigned_volunteers'],
         'result_approved' => ['organizer', 'tabulator', 'publication', 'volunteer'],
         'result_corrected' => ['organizer', 'tabulator', 'publication', 'volunteer'],
-        'result_rejected' => ['organizer', 'tabulator', 'publication', 'volunteer'],
-        'result_reopened' => ['organizer', 'tabulator', 'publication'],
+        'result_rejected' => ['tabulator', 'publication', 'volunteer'],
+        'result_reopened' => ['tabulator', 'publication'],
         'result_locked' => ['organizer', 'tabulator', 'publication'],
         'late_evidence' => ['tabulator'],
-        'forfeit_reported' => ['organizer', 'tabulator', 'publication', 'volunteer'],
+        'forfeit_reported' => ['tabulator', 'publication', 'volunteer'],
         'deduction_reported' => ['tabulator'],
         'judge_round_locked' => ['organizer', 'tabulator', 'publication', 'judge'],
-        'round_tabulated' => ['organizer', 'tabulator', 'publication'],
+        'round_tabulated' => ['tabulator', 'publication'],
         'tabulation_blocked' => ['organizer', 'tabulator'],
         'judge_unlocked' => ['organizer', 'tabulator', 'judge'],
         'schedule_changed' => ['organizer', 'tabulator', 'publication', 'assigned_volunteers', 'assigned_judges'],
         'release_completed' => ['organizer', 'tabulator', 'publication'],
-        'queue_age_exceeded' => ['organizer', 'tabulator'],
+        'queue_age_exceeded' => ['tabulator'],
         'health_alert' => ['admin'],
     ][$case];
 
@@ -186,7 +186,7 @@ it('treats an owner who is not a volunteer as no owner', function (): void {
 
     $groups = MatrixWorld::audiences(resolve(NotificationComposer::class)->compose($event));
 
-    expect(array_keys($groups))->toBe(['organizer', 'publication', 'tabulator']);
+    expect(array_keys($groups))->toBe(['publication', 'tabulator']);
 });
 
 it('ignores a domain event it does not know', function (): void {

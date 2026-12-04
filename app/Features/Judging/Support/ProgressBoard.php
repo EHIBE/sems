@@ -8,6 +8,8 @@ use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Judging\DTOs\CriterionData;
+use App\Features\Judging\DTOs\JudgeBreakdownData;
+use App\Features\Judging\DTOs\JudgeColumnData;
 use App\Features\Judging\DTOs\JudgeSheetData;
 use App\Features\Judging\DTOs\JudgingSetupData;
 use App\Features\Judging\DTOs\RoundProgressRow;
@@ -82,6 +84,7 @@ final readonly class ProgressBoard
                     $locked[$round->id] ?? 0,
                     isset($opened[$round->id]),
                     isset($tabulated[$round->id]),
+                    $round->officialVersionId !== null,
                 );
             }
         }
@@ -94,10 +97,33 @@ final readonly class ProgressBoard
      */
     public function sheets(int $eventId, int $roundId): array
     {
+        $breakdown = $this->breakdown($eventId, $roundId);
+
+        if (! $breakdown instanceof JudgeBreakdownData) {
+            return [];
+        }
+
+        return array_map(
+            fn (JudgeColumnData $judge): JudgeSheetData => new JudgeSheetData(
+                $judge->assignmentId,
+                $judge->handle,
+                $judge->isLocked,
+                $judge->statusText,
+                $this->lines($breakdown, $judge->assignmentId),
+            ),
+            $breakdown->judges,
+        );
+    }
+
+    /**
+     * The scores and totals of every active judge of the round, null when the event has no judging setup.
+     */
+    public function breakdown(int $eventId, int $roundId): ?JudgeBreakdownData
+    {
         $setup = $this->setups->find($eventId);
 
         if (! $setup instanceof JudgingSetupData) {
-            return [];
+            return null;
         }
 
         $assignments = JudgeAssignment::query()
@@ -106,27 +132,37 @@ final readonly class ProgressBoard
             ->get(['id', 'judging_setup_id', 'judge_id', 'removed_at']);
 
         $assignmentIds = array_values($assignments->map(static fn (JudgeAssignment $assignment): int => $assignment->id)->all());
-        $handles = $this->handles(array_values($assignments->map(static fn (JudgeAssignment $assignment): int => $assignment->judge_id)->all()));
+        $judges = $this->judgesOf(array_values($assignments->map(static fn (JudgeAssignment $assignment): int => $assignment->judge_id)->all()));
         $locks = $this->ledger->latestPerAssignment($roundId, $assignmentIds);
         $values = $this->valuesByAssignment($roundId, $assignmentIds);
-        $entries = $this->entriesOf($eventId, $roundId);
-        $sheets = [];
+        $entries = array_values($this->entriesOf($eventId, $roundId));
+        $columns = [];
+        $scores = [];
+        $totals = [];
 
         foreach ($assignments as $assignment) {
             $latest = $locks[$assignment->id] ?? null;
             $revision = $this->ledger->currentRevision($latest);
-            $sheets[] = new JudgeSheetData(
+            $sheet = $values[$assignment->id][$revision] ?? [];
+            $judge = $judges[$assignment->judge_id] ?? null;
+            $columns[] = new JudgeColumnData(
                 $assignment->id,
-                $handles[$assignment->judge_id] ?? 'Unknown judge',
+                $judge instanceof Judge ? $judge->handle : 'Unknown judge',
+                $judge instanceof Judge ? $judge->name : 'Unknown judge',
+                $judge?->affiliation,
                 $this->ledger->isLocked($latest),
                 $this->statusText($latest, $revision, isset($values[$assignment->id][$revision])),
-                $this->lines($entries, $setup->criteria, $setup->scale, $values[$assignment->id][$revision] ?? []),
             );
+            $scores[$assignment->id] = $sheet;
+
+            foreach ($entries as $entry) {
+                $totals[$assignment->id][$entry->id] = $this->totalHundredths($setup->criteria, $setup->scale, $sheet[$entry->id] ?? []);
+            }
         }
 
-        usort($sheets, static fn (JudgeSheetData $left, JudgeSheetData $right): int => $left->handle <=> $right->handle);
+        usort($columns, static fn (JudgeColumnData $left, JudgeColumnData $right): int => $left->handle <=> $right->handle);
 
-        return $sheets;
+        return new JudgeBreakdownData($columns, $entries, $setup->criteria, $this->isScaled($setup->criteria, $setup->scale), $scores, $totals);
     }
 
     /**
@@ -160,11 +196,11 @@ final readonly class ProgressBoard
             ->whereNull('removed_at')
             ->get(['id', 'judging_setup_id', 'judge_id', 'removed_at']);
 
-        $handles = $this->handles(array_values($assignments->map(static fn (JudgeAssignment $assignment): int => $assignment->judge_id)->all()));
+        $judges = $this->judgesOf(array_values($assignments->map(static fn (JudgeAssignment $assignment): int => $assignment->judge_id)->all()));
         $labelled = [];
 
         foreach ($assignments as $assignment) {
-            $labelled[$assignment->id] = $handles[$assignment->judge_id] ?? 'Unknown judge';
+            $labelled[$assignment->id] = $judges[$assignment->judge_id]->handle ?? 'Unknown judge';
         }
 
         asort($labelled);
@@ -312,21 +348,21 @@ final readonly class ProgressBoard
 
     /**
      * @param  list<int>  $judgeIds
-     * @return array<int, string>
+     * @return array<int, Judge> Keyed by judge id
      */
-    private function handles(array $judgeIds): array
+    private function judgesOf(array $judgeIds): array
     {
-        $handles = [];
+        $judges = [];
 
         if ($judgeIds === []) {
-            return $handles;
+            return $judges;
         }
 
-        foreach (Judge::query()->whereIn('id', $judgeIds)->get(['id', 'handle']) as $judge) {
-            $handles[$judge->id] = $judge->handle;
+        foreach (Judge::query()->whereIn('id', $judgeIds)->get(['id', 'handle', 'name', 'affiliation']) as $judge) {
+            $judges[$judge->id] = $judge;
         }
 
-        return $handles;
+        return $judges;
     }
 
     /**
@@ -358,24 +394,27 @@ final readonly class ProgressBoard
     }
 
     /**
-     * @param  array<int, EntryData>  $entries
-     * @param  list<CriterionData>  $criteria
-     * @param  array<int, array<int, int>>  $values
      * @return list<string>
      */
-    private function lines(array $entries, array $criteria, ?ScaleData $scale, array $values): array
+    private function lines(JudgeBreakdownData $breakdown, int $assignmentId): array
     {
         $lines = [];
 
-        foreach ($entries as $entry) {
+        foreach ($breakdown->entries as $entry) {
             $cells = [];
 
-            foreach ($criteria as $criterion) {
-                $value = $values[$entry->id][$criterion->id] ?? null;
+            foreach ($breakdown->criteria as $criterion) {
+                $value = $breakdown->score($assignmentId, $entry->id, $criterion->id);
                 $cells[] = $criterion->name.' '.($value === null ? '-' : FixedPoint::toText($value, FixedPoint::THOUSANDTHS));
             }
 
-            $lines[] = $entry->teamCode.': '.implode(', ', $cells).'. '.$this->totalText($criteria, $scale, $values[$entry->id] ?? []);
+            $total = $breakdown->total($assignmentId, $entry->id);
+            $totalText = match (true) {
+                ! $breakdown->hasScale => 'Total: no scale yet',
+                $total === null => 'Total: scores missing',
+                default => 'Total: '.FixedPoint::toText($total, FixedPoint::HUNDREDTHS).' of 100',
+            };
+            $lines[] = $entry->teamCode.': '.implode(', ', $cells).'. '.$totalText;
         }
 
         return $lines;
@@ -383,12 +422,21 @@ final readonly class ProgressBoard
 
     /**
      * @param  list<CriterionData>  $criteria
-     * @param  array<int, int>  $values  Thousandths keyed by criterion id
      */
-    private function totalText(array $criteria, ?ScaleData $scale, array $values): string
+    private function isScaled(array $criteria, ?ScaleData $scale): bool
     {
-        if (! $scale instanceof ScaleData || $scale->maxThousandths < 1 || $criteria === []) {
-            return 'Total: no scale yet';
+        return $scale instanceof ScaleData && $scale->maxThousandths >= 1 && $criteria !== [];
+    }
+
+    /**
+     * @param  list<CriterionData>  $criteria
+     * @param  array<int, int>  $values  Thousandths keyed by criterion id
+     * @return int|null Hundredths out of 100, rounded to a tenth, null while a score is missing or the scale is not set
+     */
+    private function totalHundredths(array $criteria, ?ScaleData $scale, array $values): ?int
+    {
+        if (! $scale instanceof ScaleData || ! $this->isScaled($criteria, $scale)) {
+            return null;
         }
 
         $numerator = 0;
@@ -397,15 +445,14 @@ final readonly class ProgressBoard
             $value = $values[$criterion->id] ?? null;
 
             if ($value === null) {
-                return 'Total: scores missing';
+                return null;
             }
 
             $numerator += $scale->isScoredOutOfWeight ? $value : $value * $criterion->weightHundredths;
         }
 
         $divisor = $scale->isScoredOutOfWeight ? ScaleData::THOUSANDTHS_PER_HUNDREDTH : $scale->maxThousandths;
-        $tenths = intdiv(2 * $numerator + 10 * $divisor, 20 * $divisor);
 
-        return 'Total: '.FixedPoint::toText(10 * $tenths, FixedPoint::HUNDREDTHS).' of 100';
+        return 10 * intdiv(2 * $numerator + 10 * $divisor, 20 * $divisor);
     }
 }

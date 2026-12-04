@@ -23,7 +23,7 @@ Sign in at `/tabulator` with the email and password JPG gave you. Leave **Rememb
 | Results | **Additions** | Special awards and daily rankings. Record, remove and export them |
 | Results | **Day points** | The points each department earned on one event day, the running total, the rank and its change since the day before, with the projected day points beside them. A status says **Final**, **Provisional** (with the events still open) or **No scored events**. **Copy for posting** and **Export** |
 | Events | **Events** | Read only, with a **Days** column, a read-only **Rounds** tab and a **Bracket** button, except the **Volunteers** tab. There **Assign volunteers** picks a volunteer, any number of rounds, and **Primary**. Leave the rounds empty to assign the whole event: that covers the final ranking only, not the rounds. Each round and the whole event has at most one primary. The **Covers** column shows what each row covers |
-| Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally |
+| Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally. **Judge scores** opens a side panel: a table of entries by judges (each judge's total out of 100 and the place on that judge's sheet), then a tab per judge with every criterion score. A score not given reads Missing. Point at a handle to see the judge's full name. **Score sheet** prints a PDF on US Letter for one judge or all judges, with a signature line, full name and affiliation per judge, for any round |
 | Judging | **Unlock requests** | Requests from SSG to unlock a judge. Approve or decline |
 | Accounts | **Volunteer accounts** | Create, edit, deactivate, reactivate and reset volunteers. Each new or reset password is shown **once**. **Rounds** opens a volunteer's page with **Assigned rounds**: day, date, time, venue, event, round, who plays, primary and the result state, in start order, with day and event filters |
 | System | **Audit log** | Every change and who made it. SSG has its own read-only view of this edition's event, result, standings, slide and directory rows, without accounts, settings or request data |
@@ -76,7 +76,7 @@ Events with a round robin or a bracket have a **Bracket** button on the **Events
 
 ## Watching a pageant live
 
-**Pageant monitor** (Results) shows each Hiyas pageant as it happens, refreshed every 5 seconds: each segment's newest result and state, the judges who have locked, and a provisional crown from the scores so far. Only you see it live; SSG and TVP see approved scores only. Review each segment result as usual. When the last segment is approved, the system sends the crown to your review queue ("Ready for COA review"); approve it like any final ranking. A segment cannot change after the crown is approved unless you reopen the crown. On a pageant's View page, **Copy volunteers** adds volunteers to chosen segments in one step.
+**Pageant monitor** (Results) shows each Hiyas pageant as it happens, refreshed every 5 seconds: each segment's newest result and state, the judges who have locked, and a provisional crown from the scores so far. Only you see it live; SSG and TVP see approved scores only. A tab per judged segment opens the same **Judge scores** panel, and a segment row on the pageant's **Segments** table has it too. On a phone the crown table and the judge table scroll sideways with the first column kept in place. Review each segment result as usual. When the last segment is approved, the system sends the crown to your review queue ("Ready for COA review"); approve it like any final ranking. A segment cannot change after the crown is approved unless you reopen the crown. On a pageant's View page, **Copy volunteers** adds volunteers to chosen segments in one step.
 
 - **Enter scores.** A segment that is not judged (Hiyas on the Go) shows "Scored by: COA entry" on the pageant's **Segments** table. Choose **Enter scores**, type each candidate's score from 0 to 100 from the tally sheet (0 for NO SCORE), attach one photo of the sheet and submit. It goes to the queue like any result, and you may approve it yourself.
 - **Segment deductions.** SSG may file a deduction report on a segment: fixed points, points per judge or a percent of the segment score. When you approve it, it lowers that segment score at once and the crown follows. **Return to pending** takes it back. It is not part of the final deliberation.
@@ -144,7 +144,7 @@ You can manage volunteer accounts only. Staff accounts stay with JPG.
 
 ## Telegram group
 
-If COA wants alerts on Telegram, COA makes one Telegram group and adds the SEMS bot. Send `/link` in the group and give the number it shows to JPG. JPG pastes it in the system settings and turns Telegram on. From then on the group gets the same short alerts as your bell, for example a new result, a correction or an overdue queue, each with an **Open** button to the panel. Alerts never show scores or ranks. The alerts start only after COA and the SSG liaison approve the deploy.
+If COA wants alerts on Telegram, COA makes one Telegram group and adds the SEMS bot. Send `/link` in the group and give the number it shows to JPG. JPG pastes it in the system settings and turns Telegram on. From then on the group gets the same alerts as your bell, for example a new result, a correction or an overdue queue, each with an **Open** button to the panel. Each alert starts with its status in capitals, such as **[SUBMITTED]**. A submitted, approved or corrected result also shows the category, event and round, the two teams with their scores, the winner and the periods, or the places (D219). Every other result alert is one line: status, event and round. The alerts start only after COA and the SSG liaison approve the deploy.
 
 | Send | You get |
 |---|---|
@@ -154,7 +154,7 @@ If COA wants alerts on Telegram, COA makes one Telegram group and adds the SEMS 
 | `/department <code or name>` | One department's rank, points, medals and placings |
 | `/schedule`, `/live`, `/upcoming` | Today's sessions and rounds, what is playing now, and the next ones. A match shows "CEAT vs SHS", or "Winner of Round 1" while a side is not known |
 | `/link` | This group's chat id and which alerts it gets |
-| `/pending` | Results waiting for review with their age, and today's events that have no result yet. It works only in the COA and SSG groups |
+| `/pending` | Results waiting for review with their age, and today's events that have no result yet. It works only in the COA group (D217) |
 
 The bot only reads. It never shows unreleased results, and while the standings are hidden it says so. Approving and correcting stay in the panel.
 
@@ -162,4 +162,4 @@ The bot only reads. It never shows unreleased results, and while the standings a
 
 A 45-minute walkthrough on the rehearsal edition. To work the event each member must complete the three actions there: approve, reject, and correct with a reason.
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136, D151 to D155, D174 to D176, D182, D183 to D191, D192 to D198), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136, D151 to D155, D174 to D176, D182, D183 to D191, D192 to D198, D217, D219, D220, D222), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).

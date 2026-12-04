@@ -36,4 +36,6 @@ enum AuditSubject: string
     case Slide = 'slide';
     case Backup = 'backup';
     case FailedJob = 'failed_job';
+    case PublicationStaff = 'publication_staff';
+    case EditorialStatus = 'editorial_status';
 }

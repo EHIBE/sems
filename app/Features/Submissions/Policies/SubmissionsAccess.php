@@ -21,6 +21,14 @@ final readonly class SubmissionsAccess
         return $actor->hasRole(Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication);
     }
 
+    /**
+     * SSG reads approved and locked results only (D216).
+     */
+    public function readsOnlyOfficial(ActorData $actor): bool
+    {
+        return $actor->hasRole(Role::Organizer) && ! $actor->hasRole(Role::Admin, Role::Tabulator, Role::Publication);
+    }
+
     public function isVolunteer(ActorData $actor): bool
     {
         return $actor->hasRole(Role::Volunteer) && $actor->id !== null;

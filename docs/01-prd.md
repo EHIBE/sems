@@ -7,7 +7,7 @@
 | Prepared for | Junior Programmers Group (JPG), NDDU. Project lead: EHIBE |
 | Stakeholders to approve | Supreme Student Government (SSG), Commission on Audit (COA), The Voice Publication (TVP) |
 | Event served | NDDU Intramurals 2026, December 12 to 19, 2026 (dates not final, OI-43) |
-| Status | Draft v0.10, not approved by SSG, COA or TVP. MVP-1 to MVP-13 are built and not verified on devices or the host ([21-delivery-plan.md](21-delivery-plan.md)). Checked 2026-11-01. Volunteer accounts moved to COA in the RACI on 2026-11-12 (SEMS-44, D63). MVP-15, the public schedule page, is built on 2026-11-12 (SEMS-45, D64) and not checked in a browser (OI-156). R2-3, Telegram, is built on 2026-11-25 as staff group alerts and a read-only bot (SEMS-60, D117 to D119), not checked with a real bot (OI-210) and deployed only with the approval of COA and the SSG liaison (INF-10). NG4 amended and R2-1 built on 2026-11-30 (SEMS-70, D148 to D156): generated brackets and a round robin league table, not checked in a browser (OI-249). History in [30-change-log.md](30-change-log.md) sections L, W, AJ and AP |
+| Status | Draft v0.10, not approved by SSG, COA or TVP. MVP-1 to MVP-13 are built and not verified on devices or the host ([21-delivery-plan.md](21-delivery-plan.md)). Checked 2026-11-01. Volunteer accounts moved to COA in the RACI on 2026-11-12 (SEMS-44, D63). MVP-15, the public schedule page, is built on 2026-11-12 (SEMS-45, D64) and not checked in a browser (OI-156). R2-3, Telegram, is built on 2026-11-25 as staff group alerts and a read-only bot (SEMS-60, D117 to D119), not checked with a real bot (OI-210) and deployed only with the approval of COA and the SSG liaison (INF-10). NG4 amended and R2-1 built on 2026-11-30 (SEMS-70, D148 to D156): generated brackets and a round robin league table, not checked in a browser (OI-249). SSG reads approved and locked results only, updated 2026-12-04 in SEMS-81 (D216, D217). History in [30-change-log.md](30-change-log.md) sections L, W, AJ, AP and AX |
 | Owns IDs | Goals `G1` to `G7`, non-goals `NG1` to `NG7`, metrics `M1` to `M10`, scope items `MVP-1` to `MVP-15`, `R2-1` to `R2-8`, `S-1` to `S-6` |
 | Topic | What the product is for, who it serves, what it must achieve, and what is in and out of scope. Everything else is in the numbered files linked from [README.md](README.md) |
 
@@ -42,7 +42,7 @@ SEMS replaces group-chat score passing with one system that carries a result fro
 Core rules:
 
 1. Volunteers submit results. COA alone verifies, rejects or corrects. Every change is audited.
-2. TVP and SSG see every submission at once, labelled by status. TVP always has a head start.
+2. TVP sees every submission at once, labelled by status, and always has a head start. SSG sees a result once COA approves it (D216).
 3. The public ranking page shows only verified results, released after a configurable delay (default 120 minutes).
 4. Only the **final ranking** of an event moves department standings. Round results are stored, verified and shown to staff but carry no points.
 5. Both PWAs queue submissions offline and sync with idempotency keys.
@@ -121,7 +121,7 @@ JPG gets a production reference project with real users. SSG, COA and TVP get a 
 | ID | Goal |
 |---|---|
 | G1 | Capture each event result digitally at the venue, with photo evidence of the paper sheet |
-| G2 | Make every submission visible to SSG, COA and TVP within seconds |
+| G2 | Make every submission visible to COA and TVP within seconds, and every approved result to SSG (D216) |
 | G3 | Give COA a single verification queue with approve, reject and correct, and a tamper-evident audit log |
 | G4 | Compute department standings deterministically from verified final rankings |
 | G5 | Run judged events with blind scoring and automatic tabulation |
@@ -293,11 +293,11 @@ sequenceDiagram
     R->>V: Paper sheet stays as evidence
     V->>API: Submit ranks + photo (queued if offline)
     API-->>C: Realtime: new submission
-    API-->>S: Realtime: new submission
     API-->>T: Realtime: new submission (Unverified)
     C->>API: Approve, reject, or correct
     API-->>V: Status update
     API-->>T: Status: Verified
+    API-->>S: Realtime: approved result (D216, D217)
     Note over API,P: Release at verified time + delay (default 120 min)
     API->>P: New standings snapshot
 ```

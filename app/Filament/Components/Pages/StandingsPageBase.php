@@ -141,7 +141,7 @@ abstract class StandingsPageBase extends Page implements HasTable
                 ->livewireProperty('activeTab')
                 ->tabs([
                     StandingView::Official->value => Tab::make('Official')->icon(Heroicon::OutlinedCheckBadge),
-                    StandingView::Projected->value => Tab::make('Projected')->icon(Heroicon::OutlinedChartBar),
+                    StandingView::Projected->value => Tab::make('Projected')->icon(Heroicon::OutlinedChartBar)->visible($this->showsProjected()),
                 ]),
             Select::make('category')
                 ->label('Category')
@@ -236,7 +236,12 @@ abstract class StandingsPageBase extends Page implements HasTable
 
     protected function selectedView(): StandingView
     {
-        return $this->activeTab === StandingView::Projected->value ? StandingView::Projected : StandingView::Official;
+        return $this->showsProjected() && $this->activeTab === StandingView::Projected->value ? StandingView::Projected : StandingView::Official;
+    }
+
+    protected function showsProjected(): bool
+    {
+        return true;
     }
 
     protected function standings(StandingView $view): ?StandingsData

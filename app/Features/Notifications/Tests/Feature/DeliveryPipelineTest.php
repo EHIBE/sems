@@ -301,5 +301,5 @@ it('prepares one planned notification per audience and dispatches it once', func
     $groups = array_map(static fn (PlannedNotification $plan): string => $plan->audience->group->value, $prepared);
     sort($groups);
 
-    expect($groups)->toBe(['organizer', 'publication', 'tabulator', 'volunteer']);
+    expect($groups)->toBe(['publication', 'tabulator', 'volunteer']);
 });

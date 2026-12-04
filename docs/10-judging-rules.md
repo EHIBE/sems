@@ -5,9 +5,9 @@
 | Topic | Judged events: judges, PINs, criteria, blind scoring, lock and unlock, tabulation |
 | Answers | How a judge logs in and scores. What a judge may and may not see. How scores combine into a ranking. What lock and unlock do to stored rows. What is still undecided (formulas, Hiyas) |
 | Owns IDs | Rules `JR-01` to `JR-05`. Requirements are `FR-JDG-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D8, D15, D26, D28, D32, D183, D185, D187, D191, D201, D202 in [26-decisions.md](26-decisions.md) |
+| Decisions | D8, D15, D26, D28, D32, D183, D185, D187, D191, D201, D202, D216, D220 to D222 in [26-decisions.md](26-decisions.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [08-api.md](08-api.md), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
-| Status | **The combining formula is chosen per event by SSG** (OI-01, OI-02). `average` and `rank_sum` are built (D67). Checked 2026-11-13. Not-judged segments, segment deductions per judge and the tiebreaker round added 2026-12-02 (SEMS-77, D183 to D187). Score out of the weight and the score increment added 2026-12-03 (SEMS-79, D201, D202). History in [30-change-log.md](30-change-log.md) sections L, Z, AT and AV |
+| Status | **The combining formula is chosen per event by SSG** (OI-01, OI-02). `average` and `rank_sum` are built (D67). Checked 2026-11-13. Not-judged segments, segment deductions per judge and the tiebreaker round added 2026-12-02 (SEMS-77, D183 to D187). Score out of the weight and the score increment added 2026-12-03 (SEMS-79, D201, D202). Judge scores in staff panels and the printed score sheet added 2026-12-04 (SEMS-81, D216, D220 to D222). History in [30-change-log.md](30-change-log.md) sections L, Z, AT, AV and AX |
 
 ## Model
 
@@ -52,7 +52,7 @@ Each criterion has a maximum: its weight when the setup scores out of the weight
 ## Blind judging rules
 
 1. A judge token can read the judge's own scores and the round's entry list. Nothing else (FR-JDG-006, FR-JDG-014).
-2. Staff views (SSG, COA, TVP) show scores per judge handle. This follows D8. Whether COA wants handles next to scores is OI-20. If not, a setting can mask handles in COA and TVP views.
+2. Staff views (SSG, COA, TVP) show scores per judge handle. This follows D8. Whether COA wants handles next to scores is OI-20. If not, a setting can mask handles in COA and TVP views. Since SEMS-81 SSG sees them only once the round has an official version (D216), and the full name shows only as a tooltip in the COA panel and on the printed score sheet (D220, D222).
 3. Judges are never shown ranks, a total across judges or another judge's data at any time. A judge sees only that judge's own weighted total per entry, on the score sheet and the entry screen (D67).
 4. Progress ("3 of 5 judges locked") is visible to SSG, COA and TVP and never to judges (FR-JDG-013).
 
@@ -68,6 +68,22 @@ The round opens on one table that holds every entry of the round (D67). It serve
 | Keys | Enter moves down, Shift+Enter up, Tab and Shift+Tab across, the arrow keys between cells (left and right only at the edge of the typed value) |
 | Saving | The same draft, debounce and outbox as the entry screen, so the sheet works offline and sends one batch per round revision |
 | Locked | The cells are read only |
+
+## Judge scores in staff panels (SEMS-81, D220, D222)
+
+The **judge scores slide-over** (`JudgeScoresAction`, FR-JDG-027) opens from a judging progress row in the three staff panels, from a segment row on the COA event page and from the COA pageant monitor, which has a tab per judged segment.
+
+| Part | Rule |
+|---|---|
+| Header | The locked count ("3 of 5 judges locked"), the entries and the criteria |
+| Matrix | Entries as rows, judges as columns. Each cell holds the judge's total out of 100 and the place on that judge's sheet. On phones it stays a table that scrolls sideways with the first column pinned (D221) |
+| Judge tabs | One tab per judge with every criterion score of every entry |
+| Missing | A score not given shows as Missing, never as zero |
+| Names | Judges are labelled by handle. In the COA panel only, the handle carries the full name as a tooltip |
+| Dropped scores | Not marked, because no built method drops scores (trimmed mean is not built, OI-299) |
+| SSG | Opens only once the round has an official version (D216) |
+
+The **printed score sheet** (`ReportKind::ScoreSheet`, FR-JDG-028) is a PDF on US Letter portrait from "Score sheet" on a judging progress row. It prints one judge (each criterion score, the total and the place) or all judges consolidated (each judge's total per entry). Each judge gets a signature line with the full name and the affiliation. Every print writes `report.exported`. COA prints any round; SSG only a round with an official version. This sheet and the COA tooltip are the only places a judge's full name shows ([18-privacy.md](18-privacy.md)).
 
 ## Lock, unlock and revisions
 

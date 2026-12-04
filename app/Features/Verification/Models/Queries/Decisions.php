@@ -75,10 +75,10 @@ final readonly class Decisions
 
     /**
      * @param  array<int, int>  $eventIds
-     * @param  VerificationDecision|null  $only  Keeps one kind of decision, every kind when null
+     * @param  list<VerificationDecision>  $only  Keeps these kinds of decision, every kind when empty
      * @return LengthAwarePaginator<int, DecisionFeedRowData> Newest first
      */
-    public function feed(array $eventIds, int $page, int $perPage, ?VerificationDecision $only = null): LengthAwarePaginator
+    public function feed(array $eventIds, int $page, int $perPage, array $only = []): LengthAwarePaginator
     {
         $perPage = max(1, min($perPage, self::MAX_PER_PAGE));
         $page = max(1, $page);
@@ -90,8 +90,8 @@ final readonly class Decisions
 
         $query = Decision::query()->whereIn('result_version_id', $versionIds);
 
-        if ($only instanceof VerificationDecision) {
-            $query->where('decision', $only->value);
+        if ($only !== []) {
+            $query->whereIn('decision', array_map(static fn (VerificationDecision $decision): string => $decision->value, $only));
         }
 
         $paginator = $query->orderByDesc('id')->paginate($perPage, ['*'], 'page', $page);

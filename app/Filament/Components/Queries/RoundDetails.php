@@ -37,7 +37,15 @@ final readonly class RoundDetails
 
     public function latestVersion(Round $round): ?ResultVersionData
     {
-        return $this->showsResults() ? $this->versions->latestInScope($round->event_id, $round->id) : null;
+        if (! $this->showsResults()) {
+            return null;
+        }
+
+        if (Filament::getCurrentPanel()?->getId() === StaffPanel::Organizer->value) {
+            return $round->official_version_id === null ? null : $this->versions->find($round->official_version_id);
+        }
+
+        return $this->versions->latestInScope($round->event_id, $round->id);
     }
 
     /**

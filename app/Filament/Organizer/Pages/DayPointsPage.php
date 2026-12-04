@@ -6,4 +6,10 @@ namespace App\Filament\Organizer\Pages;
 
 use App\Filament\Components\Pages\DayPointsPageBase;
 
-final class DayPointsPage extends DayPointsPageBase {}
+final class DayPointsPage extends DayPointsPageBase
+{
+    protected function showsProjected(): bool
+    {
+        return false;
+    }
+}

@@ -55,6 +55,11 @@ final readonly class DemoResultSteps
 
     private const int SEAT_GAP_THOUSANDTHS = 500;
 
+    private const array WEIGHTS = [
+        2 => [45, 55],
+        4 => [24, 27, 22, 27],
+    ];
+
     public function __construct(
         private SubmitResultAction $submit,
         private EditResultAction $edit,
@@ -102,7 +107,7 @@ final readonly class DemoResultSteps
         $totals = array_map(static fn (ResultEntryData $entry): int => intdiv($entry->rawScoreThousandths ?? 0, 1000), $entries);
         $periods = $match->periodWinnerRule === PeriodWinnerRule::MostPeriodsWon
             ? $this->sets($totals[0], $totals[1])
-            : [$this->split($totals[0], $match->periodCount), $this->split($totals[1], $match->periodCount)];
+            : [$this->split($totals[0], $match->periodCount, false), $this->split($totals[1], $match->periodCount, true)];
 
         return array_map(
             static fn (ResultEntryData $entry, array $scores): ResultEntryData => new ResultEntryData($entry->eventEntryId, $entry->status, $entry->rank, $entry->rawScoreThousandths, $scores),
@@ -112,27 +117,60 @@ final readonly class DemoResultSteps
     }
 
     /**
-     * @return array{0: list<int>, 1: list<int>} The sets of each side: the loser's sets first, then the winner's
+     * @return array{0: list<int>, 1: list<int>} The sets of each side, the last one won by the winner of the match
      */
     private function sets(int $first, int $second): array
     {
-        $firstWinsLast = $first >= $second;
-        $order = [...array_fill(0, min($first, $second), ! $firstWinsLast), ...array_fill(0, max($first, $second), $firstWinsLast)];
+        $firstWinsMatch = $first >= $second;
+        $winnerSets = max($first, $second);
+        $loserSets = min($first, $second);
+        $isLoserNext = ($first + $second) % 2 === 0;
+        $order = [];
 
-        return [
-            array_map(static fn (bool $firstWins): int => $firstWins ? 25 : 20, $order),
-            array_map(static fn (bool $firstWins): int => $firstWins ? 20 : 25, $order),
-        ];
+        while ($winnerSets > 1 || $loserSets > 0) {
+            $isLoserSet = $loserSets > 0 && ($isLoserNext || $winnerSets <= 1);
+            $order[] = $isLoserSet ? ! $firstWinsMatch : $firstWinsMatch;
+
+            if ($isLoserSet) {
+                $loserSets--;
+            } else {
+                $winnerSets--;
+            }
+
+            $isLoserNext = ! $isLoserNext;
+        }
+
+        $order[] = $firstWinsMatch;
+        $firstSets = [];
+        $secondSets = [];
+
+        foreach ($order as $index => $firstWins) {
+            $setLoser = $index === 4 ? [12, 10, 13][($first + $second) % 3] : [21, 18, 19, 23, 20][($index + $first * 2 + $second) % 5];
+            $setWinner = $index === 4 ? 15 : 25;
+            $firstSets[] = $firstWins ? $setWinner : $setLoser;
+            $secondSets[] = $firstWins ? $setLoser : $setWinner;
+        }
+
+        return [$firstSets, $secondSets];
     }
 
     /**
-     * @return list<int> The total spread over the periods, the remainder in the last one
+     * @return list<int> The total spread over the periods by a fixed weight pattern, the remainder in the last one
      */
-    private function split(int $total, int $count): array
+    private function split(int $total, int $count, bool $isReversed): array
     {
-        $base = intdiv($total, $count);
+        $pattern = self::WEIGHTS[$count] ?? array_fill(0, $count, 1);
+        $weights = $isReversed ? array_reverse($pattern) : $pattern;
+        $scores = [];
+        $left = $total;
 
-        return [...array_fill(0, $count - 1, $base), $base + $total % $count];
+        foreach (array_slice($weights, 0, $count - 1) as $weight) {
+            $score = min($left, (int) round($total * $weight / array_sum($weights)));
+            $scores[] = $score;
+            $left -= $score;
+        }
+
+        return [...$scores, $left];
     }
 
     /**

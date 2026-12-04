@@ -21,9 +21,9 @@ use App\Features\Verification\DTOs\ReviewQueueRowData;
 
 final readonly class PendingCommand implements StaffCommand
 {
-    public const string REFUSAL = 'This command works only in the tabulator or organizer group linked to SEMS.';
+    public const string REFUSAL = 'This command works only in the tabulator group linked to SEMS.';
 
-    private const array STAFF_ROLES = ['tabulator', 'organizer'];
+    private const array STAFF_ROLES = ['tabulator'];
 
     private const array AWAITING_STATES = [VersionState::Draft, VersionState::Rejected, VersionState::Discarded];
 
@@ -42,7 +42,7 @@ final readonly class PendingCommand implements StaffCommand
 
     public function description(): string
     {
-        return 'Results waiting for review, and events of today with no result (staff groups only)';
+        return 'Results waiting for review, and events of today with no result (the tabulator group only)';
     }
 
     public function handle(BotRequest $request): TelegramReply

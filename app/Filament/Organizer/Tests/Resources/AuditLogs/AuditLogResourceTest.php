@@ -47,6 +47,8 @@ function organizerAuditScene(): array
             organizerAuditRow(AuditSubject::StandingsCurtain, $current),
             organizerAuditRow(AuditSubject::Team, null, AuditAction::DirectoryUpdated),
             organizerAuditRow(AuditSubject::Slide, null, AuditAction::SlideshowUpdated),
+            organizerAuditRow(AuditSubject::ResultVersion, $current, AuditAction::ResultApproved),
+            organizerAuditRow(AuditSubject::ResultVersion, $current, AuditAction::ResultLocked),
         ],
         'hidden' => [
             organizerAuditRow(AuditSubject::Event, $older),
@@ -56,6 +58,11 @@ function organizerAuditScene(): array
             organizerAuditRow(AuditSubject::Event, null),
             organizerAuditRow(AuditSubject::Team, $older, AuditAction::DirectoryUpdated),
             organizerAuditRow(AuditSubject::Setting, null, AuditAction::SettingsUpdated),
+            organizerAuditRow(AuditSubject::ResultVersion, $current, AuditAction::ResultSubmitted),
+            organizerAuditRow(AuditSubject::ResultVersion, $current, AuditAction::ResultRejected),
+            organizerAuditRow(AuditSubject::ResultVersion, $current, AuditAction::ResultNoteAdded),
+            organizerAuditRow(AuditSubject::ResultVersion, $current, AuditAction::SegmentScoresEntered),
+            organizerAuditRow(AuditSubject::ResultEntry, $current, AuditAction::EntryDisqualified),
         ],
     ];
 }
@@ -69,7 +76,7 @@ it('shows the SSG officer the current edition rows and the shared directory and 
     Livewire::test(ListAuditLogEntries::class)
         ->assertCanSeeTableRecords($scene['shown'])
         ->assertCanNotSeeTableRecords($scene['hidden'])
-        ->assertCountTableRecords(5);
+        ->assertCountTableRecords(7);
 });
 
 it('leaves out the request details, the edition filter and the export', function (): void {
@@ -112,6 +119,9 @@ it('lets the SSG officer open only an allowed row, and the tabulator any row', f
     expect(Gate::forUser($organizer)->allows('viewScoped', $scene['shown'][0]))->toBeTrue()
         ->and(Gate::forUser($organizer)->allows('viewScoped', $scene['hidden'][1]))->toBeFalse()
         ->and(Gate::forUser($organizer)->allows('viewScoped', $scene['hidden'][2]))->toBeFalse()
+        ->and(Gate::forUser($organizer)->allows('viewScoped', $scene['shown'][5]))->toBeTrue()
+        ->and(Gate::forUser($organizer)->allows('viewScoped', $scene['hidden'][7]))->toBeFalse()
+        ->and(Gate::forUser($organizer)->allows('viewScoped', $scene['hidden'][8]))->toBeFalse()
         ->and(Gate::forUser($organizer)->allows('view', $scene['shown'][0]))->toBeFalse()
         ->and(Gate::forUser($tabulator)->allows('viewScoped', $scene['shown'][0]))->toBeFalse()
         ->and(Gate::forUser($tabulator)->allows('view', $scene['hidden'][2]))->toBeTrue();

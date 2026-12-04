@@ -6,6 +6,8 @@ namespace Tests\AccessMatrix;
 
 use App\Features\Accounts\Models\User;
 use App\Features\Audit\Models\AuditLogEntry;
+use App\Features\Coverage\Models\CoverageAssignment;
+use App\Features\Coverage\Models\PublicationStaff;
 use App\Features\Directory\Policies\DirectoryAccess;
 use App\Features\Editions\Models\Edition;
 use App\Features\Editions\Models\EditionCategoryWeight;
@@ -60,6 +62,16 @@ final class AccessMatrix
     public static function rows(): array
     {
         return [
+            MatrixRow::ability(
+                'publication.staff.manage',
+                ['publication'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('create', PublicationStaff::class),
+            ),
+            MatrixRow::ability(
+                'publication.coverage.manage',
+                ['publication'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('create', CoverageAssignment::class),
+            ),
             MatrixRow::ability(
                 'directory.manage',
                 ['admin', 'organizer'],

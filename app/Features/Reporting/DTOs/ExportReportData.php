@@ -15,6 +15,7 @@ final readonly class ExportReportData
      * @param  iterable<int, list<int|float|string|null>>  $rows
      * @param  list<string>  $filters
      * @param  list<string>  $notes
+     * @param  list<array{name: string, affiliation: string|null}>  $signatures  The judges who sign the printed sheet
      */
     public function __construct(
         public ReportKind $kind,
@@ -28,6 +29,7 @@ final readonly class ExportReportData
         public ?string $subject = null,
         public array $notes = [],
         public ?int $sourceEditionId = null,
+        public array $signatures = [],
     ) {
         if ($columns === []) {
             throw InvalidExportException::noColumns();

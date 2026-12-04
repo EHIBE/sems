@@ -10,6 +10,7 @@ use App\Features\Reporting\DTOs\ExportReportData;
 use App\Features\Reporting\DTOs\ReportDateRange;
 use App\Features\Reporting\DTOs\ReportTable;
 use App\Features\Reporting\Enums\ReportFormat;
+use App\Features\Reporting\Enums\ReportKind;
 use App\Features\Reporting\Enums\ReportOrientation;
 use App\Features\Reporting\Exceptions\ExportRateLimitedException;
 use App\Features\Reporting\Exceptions\InvalidExportException;
@@ -130,8 +131,10 @@ final readonly class ExportReportAction
             filters: $this->filters($data),
             columns: $data->columns,
             rows: $data->rows,
-            orientation: ReportOrientation::forColumnCount(count($data->columns)),
+            orientation: $data->kind === ReportKind::ScoreSheet ? ReportOrientation::Portrait : ReportOrientation::forColumnCount(count($data->columns)),
             notes: $data->notes,
+            paper: $data->kind->paper(),
+            signatures: $data->signatures,
         );
     }
 

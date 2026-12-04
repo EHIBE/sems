@@ -4,36 +4,36 @@ For Supreme Student Government officers who set up and run the edition. In the s
 
 ## What you do
 
-You own the setup: the edition, the events and their schedule, the points tables, how the overall standings are totalled, the tie rules, the judges and the public release delay. COA manages the volunteer accounts and assigns volunteers to events. During the event you watch results come in and announce changes. You do not verify results. That is COA's job.
+You own the setup: the edition, the events and their schedule, the points tables, how the overall standings are totalled, the tie rules, the judges and the public release delay. COA manages the volunteer accounts and assigns volunteers to events. During the event you watch results once COA approves them and announce changes. You do not verify results. That is COA's job. You see a result only after COA approves it: a result that is sent, under review or rejected stays with COA and TVP (D216).
 
 ## Getting in
 
-Sign in at `/organizer` with the email and password JPG gave you. Leave **Remember me** unchecked on a shared computer: closing the browser then signs you out. You change the password the first time. The panel opens on the dashboard, with **Awaiting results** first. The edition switcher at the top chooses which edition you are working in. If you open another team's panel, you see a page that says which panel it is, with a button to your own panel.
+Sign in at `/organizer` with the email and password JPG gave you. Leave **Remember me** unchecked on a shared computer: closing the browser then signs you out. You change the password the first time. The panel opens on the dashboard. It counts and charts approved and locked results only. The edition switcher at the top chooses which edition you are working in. If you open another team's panel, you see a page that says which panel it is, with a button to your own panel.
 
 ## The screens
 
 | Menu | Screen | What it is for |
 |---|---|---|
-| Verification | **COA activity** | What COA has approved, corrected or rejected |
-| Results | **Standings** | Official and projected (unverified, labelled) standings. In a percentage edition each department also has an **Overall score**. The **Category** select ranks the teams by one category only (its points after deductions, without additions) |
+| Verification | **COA activity** | What COA has approved, corrected or locked, and the reopens COA approved. Rejections, notes and claims are not shown |
+| Results | **Standings** | Official standings: approved and locked results only. There is no projected view for SSG. In a percentage edition each department also has an **Overall score**. The **Category** select ranks the teams by one category only (its points after deductions, without additions) |
 | Results | **Public standings** | Hide the public standings for the final reveal (Curtain or Anonymous), edit the curtain, reveal them, **Schedule the curtain** to hide them at the end of each day, and **Show the category filter** so viewers can rank the released standings by category (off until you turn it on) |
-| Results | **Day points** | The points each department earned on one event day, the running total, the rank and its change since the day before, with the projected day points beside them. A status says **Final**, **Provisional** (with the events still open) or **No scored events**. **Copy for posting** and **Export** |
+| Results | **Day points** | The points each department earned on one event day, the running total, the rank and its change since the day before, from approved results only. A status says **Final**, **Provisional** (with the events still open) or **No scored events**. **Copy for posting** and **Export** |
 | Results | **Awards** | The awards of each event or of the whole edition, such as Best Debater for Debate or Best Float, with the points of each place (0 for recognition only) and whether COA has set a winner |
 | Results | **Deduction reports** | Guideline infractions you report with the team, points, article, note and photos, and COA's decision on each. Filing deducts nothing until COA approves |
-| Results | **Result monitor** | Every result and where it is on the path Sent, Verified, Released |
+| Results | **Result monitor** | The newest approved or locked result of each event and round, and whether it is released. A result appears here once COA approves it |
 | Results | **TV slideshow** | The slides the venue TV plays in TV mode: drag to reorder, the **On** toggle, **New image slide** for an advertisement or sponsor graphic (PNG, JPEG or WebP, at most 1.5 MB, 1920 by 1080, with alt text), and a duration of 5 to 120 seconds. The six built-in slides can be reordered, turned off (not Standings) and timed, but not deleted. **Coming up** lists the next six sessions of the schedule that have not ended; fix a wrong time or venue in the event's sessions |
 | Events | **Events** | Each event with its **Entries**, **Points table** and **Sessions** tabs, its **Competition format**, and an optional release delay override. The event's View page has a **Rounds** tab and a **Bracket** button |
 | Events | **Rounds** | The rounds of an event, each with its own time, venue and day. A round is a **Match** (one game between Side 1 and Side 2) or **Ranked** (heats, Swiss, quiz, judged shows) |
 | Events | **Sessions calendar** | The schedule |
 | Judging | **Judging setup** | Method, criteria, weights and scale per judged event, and the **Judges** tab. Its **Status** shows Active, Failed attempts N of 5, Locked out until a time, or Removed, and refreshes every 5 seconds |
-| Judging | **Judging progress** | Which judges have locked. **Request unlock** asks COA to unlock a judge |
+| Judging | **Judging progress** | Which judges have locked. **Request unlock** asks COA to unlock a judge. Once COA approves a round's result, **Judge scores** opens each judge's scores by handle, and **Score sheet** prints them as a PDF for one judge or all judges, with a signature line per judge |
 | Judging | **Unlock requests** | The requests you made and COA's answers |
 | Directory | **Teams**, **Categories**, **Venues** | Reference data. A team is a department. A saved change to a team's names or colours, or to a category name, shows at once on every staff screen and on the public page |
 | Edition | **Editions** | Create, activate and close an edition, set its **Release delay**, and create a rehearsal edition |
 | Edition | **Overall scoring** | How the overall standings are totalled: **Accumulated points** or **Percentage-based**, and the category weights |
 | Edition | **Tie-break rules** | The order of rules that separates departments with equal points |
 | System | **Privacy notice** | The notice staff, volunteers and judges see. **The apps cannot be used while it is empty** |
-| System | **Audit log** | This edition's changes to events, rounds, sessions, results, deduction reports, judging setups, the curtain, standings, slides, teams, categories and venues, and who made them. Read only; accounts, sign-ins and settings stay with COA and JPG |
+| System | **Audit log** | This edition's changes to events, rounds, sessions, results (approvals, corrections, locks, approved reopens, releases), deduction reports, judging setups, the curtain, standings, slides, teams, categories and venues, and who made them. Read only; accounts, sign-ins and settings stay with COA and JPG |
 
 Some lists show counts at the top: **Rounds** (rounds today, running now, missing an end time), **Deduction reports** (by status), **Judging setup** (setup incomplete, method not set, no judges assigned, ready) and **Awards** (no winner yet, assigned, archived). The dashboard shows **Today's points**.
 
@@ -139,7 +139,7 @@ An event can also keep its result off the public page: turn off **Release result
 
 ## During the event
 
-- Watch **Awaiting results** and the **Result monitor**.
+- Watch the **Result monitor** for approved results. COA tracks what is still waiting.
 - Announce corrections when COA reopens a result.
 - Reset a judge's PIN from **Judging setup** when a judge is locked out. The reset also lifts the block, so the new PIN works at once. The PIN card says until when the judge can sign in. If it says sign-in has ended, the event is over and the new PIN cannot sign in.
 - Nobody changes standings by hand. If something looks wrong, tell COA.
@@ -202,7 +202,7 @@ Close it from **Editions** only when every approved result has been published. T
 
 ## Telegram group
 
-If SSG wants alerts on Telegram, SSG makes one Telegram group and adds the SEMS bot. Send `/link` in the group and give the number it shows to JPG, who pastes it in the system settings and turns Telegram on. The group then gets the same short alerts as your bell, for example a result submitted, approved or corrected, a blocked tabulation or an overdue COA queue, with an **Open** button to the panel. Alerts never show scores or ranks. Nothing is sent until COA and the SSG liaison approve the deploy.
+If SSG wants alerts on Telegram, SSG makes one Telegram group and adds the SEMS bot. Send `/link` in the group and give the number it shows to JPG, who pastes it in the system settings and turns Telegram on. The group then gets the same alerts as your bell, with an **Open** button to the panel: a result approved, corrected or locked, a blocked tabulation, judge locks and unlock requests. It gets nothing about a result COA has not approved yet (D217). An approved or corrected result shows the teams, the scores, the winner and the periods, or the places (D219). Nothing is sent until COA and the SSG liaison approve the deploy.
 
 | Send | You get |
 |---|---|
@@ -212,7 +212,7 @@ If SSG wants alerts on Telegram, SSG makes one Telegram group and adds the SEMS 
 | `/department <code or name>` | One department's rank, points, medals and placings |
 | `/schedule`, `/live`, `/upcoming` | Today's sessions and rounds, what is playing now, and the next ones |
 | `/link` | This group's chat id and which alerts it gets |
-| `/pending` | Results waiting for COA with their age, and today's events that have no result yet. It works only in the SSG and COA groups |
+| `/pending` | Works only in the COA group. In the SSG group it answers that it works only in the tabulator group (D217) |
 
 The bot only reads, and only released results. Anyone in a group can use the read commands.
 
@@ -220,4 +220,4 @@ The bot only reads, and only released results. Anyone in a group can use the rea
 
 A 30-minute walkthrough on the rehearsal edition. To work the event you must set up one event there from scratch.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, D148 to D155, FR-SCR-027 to FR-SCR-035, D192 to D199, FR-EVT-030, FR-SCR-042 to FR-SCR-046, D174 to D182, D183 to D190, OI-270, OI-271, [13-notifications.md](../13-notifications.md) (Telegram).
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, D148 to D155, FR-SCR-027 to FR-SCR-035, D192 to D199, FR-EVT-030, FR-SCR-042 to FR-SCR-046, D174 to D182, D183 to D190, OI-270, OI-271, D216, D217, D219, D220, D222, [13-notifications.md](../13-notifications.md) (Telegram).

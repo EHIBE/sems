@@ -32,6 +32,7 @@ final readonly class ReportingAccess
             ReportKind::AuditLog, ReportKind::Additions => [Role::Tabulator],
             ReportKind::Standings, ReportKind::DayPoints, ReportKind::ResultFeed => [Role::Organizer, Role::Tabulator, Role::Publication],
             ReportKind::ConsolidationBoard,
+            ReportKind::ScoreSheet,
             ReportKind::JudgingProgress,
             ReportKind::ResultSheet,
             ReportKind::Events,

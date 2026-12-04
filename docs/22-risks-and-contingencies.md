@@ -7,7 +7,7 @@
 | Owns IDs | Risks `R1` to `R20`, fallback levels `FB-0` to `FB-3` |
 | Decisions | D30, D31, D51 in [26-decisions.md](26-decisions.md) |
 | Related | [21-delivery-plan.md](21-delivery-plan.md), [23-runbook.md](23-runbook.md), [27-open-items.md](27-open-items.md) |
-| Status | Updated for the as-built state 2026-11-01, and for the overall scoring method (R20, the Fallback B formula tab) on 2026-11-02. History in [30-change-log.md](30-change-log.md) sections L and N |
+| Status | Updated for the as-built state 2026-11-01, and for the overall scoring method (R20, the Fallback B formula tab) on 2026-11-02, and for MariaDB in production (R16 and the feasibility rows) on 2026-12-04 in SEMS-81 (D223, ADR-47). History in [30-change-log.md](30-change-log.md) sections L, N and AX |
 
 ## Feasibility assessment
 
@@ -21,11 +21,11 @@
 | Public page with static JSON | Feasible, low risk for the data path | nginx file cache and polling | None |
 | Public page shell on Inertia surviving PHP down | Feasible with a condition | nginx stale cache works only if the shell has no `Set-Cookie` | Spike S5 (R17) |
 | Release scheduler | Feasible | Laravel scheduler minute cadence | Cron access |
-| Generated columns and circular foreign keys on both engines | Feasible | Spike S8 passed on SQLite, and the CI job `mysql` runs every migration on MySQL 8.4 | The real host's MySQL (S5) |
+| Generated columns and circular foreign keys on both engines | Feasible | Spike S8 passed on SQLite, and the CI job `mysql` runs every migration on MySQL 8.4. Production is MariaDB 10.11 (D223), covered only by `MariaDbSyntaxTest` and replays on the QA database (OI-300) | The real host's MariaDB (S5, OI-300) |
 | Telegram notifications | Feasible, built in SEMS-60 (D117 to D119) | Laravel's HTTP client against the Bot API, no channel package | Bot created, chat ids captured (OI-211), a check with a real bot (OI-210) |
 | Messenger notifications | Not recommended | Group posting could not be confirmed, policies are restrictive | Use Telegram. OI-12 |
 | Web push | Feasible with limits | iOS needs the PWA installed to the Home Screen | Document for volunteers |
-| PHP 8.4 and MySQL 8.4 on the university host | Unknown | Host unknown | S5 and the fallback VPS |
+| PHP 8.4 and the database on the university host | Database known: MariaDB 10.11 (D223, ADR-47). The rest unknown | Host unknown | S5 and the fallback VPS |
 | Core loop by Nov 27, solo | **Not feasible** in the TB-2 estimate. Superseded: TB-11 built MVP-1 to MVP-13, and what is left is verification and owner decisions ([21-delivery-plan.md](21-delivery-plan.md#plan-to-the-event)) | 279 h needed against about 160 h available. MVP only is 334 h, and the sum of all modules is 346 h | A second developer, or an early Fallback B |
 | MVP only by Nov 27, pair | Feasible with effort | 167 h each is about 23 h per week each | Roles per [21-delivery-plan.md](21-delivery-plan.md) |
 | Team of 3 to 4 | Feasible | 111 h or 87 h each | Roles per [21-delivery-plan.md](21-delivery-plan.md) |
@@ -54,7 +54,7 @@ Scale: likelihood and impact L, M, H. Risks R1 to R15 are from the PRD. R16 and 
 | R13 | Dependency breaks (a Vite+ or Filament minor release) | M | L | Pin versions, lockfiles, CI | Roll back the pin | JPG |
 | R14 | Training time too short | M | M | 20-minute volunteer drill, laminated cheat sheet | Floater volunteers coach | SSG |
 | R15 | Disputes over tie rules | M | M | Tie policy configurable and recorded per event | COA ruling logged in audit | COA |
-| R16 | The local MySQL, the production MySQL 8.4 and the SQLite test database behave differently (generated columns, circular foreign keys, decimals) | M | M | Spike S8, a CI job that runs the migrations on MySQL 8.4, integer arithmetic in the engines | Fix forward in a new migration. Never edit an applied one | JPG |
+| R16 | The local MySQL, the production MariaDB 10.11 (D223, ADR-47) and the SQLite test database behave differently (generated columns, circular foreign keys, decimals, JSON functions, CHECK constraints under the `mariadb` driver, OI-301) | M | M | Spike S8, a CI job that runs the migrations on MySQL 8.4, `MariaDbSyntaxTest`, a replay on the MariaDB QA database (OI-300), integer arithmetic in the engines | Fix forward in a new migration. Never edit an applied one | JPG |
 | R17 | The public page shell is not cacheable, so the page goes down with PHP | M | H | A session-less middleware group for the public route, spike S5 proves the stale shell survives a stopped PHP-FPM | The static snapshot URL still works. Post results manually | JPG |
 | R18 | Owner decisions and the host answer arrive too late. On 2026-11-01 OI-35, OI-36, OI-43, OI-44 and OI-49 are past their dates | H | H | The plan to the event lists each decision with its latest safe date (NS-01 to NS-12) | The defaults stay ASSUMED, the fallback VPS (OI-94), the R2 contingency for judging | JPG |
 | R19 | The first run on real phones, browsers or the host finds defects late, because the build was verified only by automated tests | M | H | NS-13 to NS-19 before the freeze, the rehearsal on real devices | Fix under change control after the freeze (INF-10), or the fallback ladder | JPG |

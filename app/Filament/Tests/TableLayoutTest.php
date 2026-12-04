@@ -10,6 +10,7 @@ use App\Filament\Admin\Pages\FailedJobsPage;
 use App\Filament\Admin\Pages\JudgeResetToolsPage;
 use App\Filament\Admin\Pages\NotificationLogPage;
 use App\Filament\Admin\Resources\AuditLogs\Pages\ListAuditLogEntries as AdminListAuditLogEntries;
+use App\Filament\Admin\Resources\PublicationStaff\Pages\ListPublicationStaff;
 use App\Filament\Admin\Resources\Users\Pages\ListUsers;
 use App\Filament\Organizer\Pages\JudgingProgressPage as OrganizerJudgingProgressPage;
 use App\Filament\Organizer\Pages\SessionCalendarPage;
@@ -34,9 +35,11 @@ use App\Filament\Organizer\Resources\Rounds\Pages\ListRounds;
 use App\Filament\Organizer\Resources\Slides\Pages\ListSlides;
 use App\Filament\Organizer\Resources\Teams\Pages\ListTeams;
 use App\Filament\Organizer\Resources\Venues\Pages\ListVenues;
+use App\Filament\Publication\Pages\CoveragePage;
 use App\Filament\Publication\Pages\JudgingProgressPage as PublicationJudgingProgressPage;
 use App\Filament\Publication\Pages\VerificationActivityPage as PublicationVerificationActivityPage;
 use App\Filament\Publication\Resources\Events\Pages\ListEvents as PublicationListEvents;
+use App\Filament\Publication\Resources\PublicationStaff\Pages\ManagePublicationStaff;
 use App\Filament\Publication\Resources\ResultFeed\Pages\ListResultFeed;
 use App\Filament\Tabulator\Pages\AdditionsPage;
 use App\Filament\Tabulator\Pages\ConsolidationPage;
@@ -106,6 +109,9 @@ dataset('tables', fn (): array => [
     'publication result feed' => ['publication', Role::Publication, ListResultFeed::class, null, 6],
     'publication judging progress' => ['publication', Role::Publication, PublicationJudgingProgressPage::class, null, 6],
     'publication verification activity' => ['publication', Role::Publication, PublicationVerificationActivityPage::class, null, 6],
+    'publication staff' => ['publication', Role::Publication, ManagePublicationStaff::class, null, 6],
+    'publication coverage' => ['publication', Role::Publication, CoveragePage::class, null, 6],
+    'admin publication staff' => ['admin', Role::SuperAdmin, ListPublicationStaff::class, null, 6],
 ]);
 
 /**

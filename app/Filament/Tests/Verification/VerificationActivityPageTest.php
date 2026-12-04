@@ -24,6 +24,10 @@ dataset('verification activity pages', fn (): array => [
     'publication' => ['publication', PublicationActivityPage::class, Role::Publication],
 ]);
 
+dataset('every decision activity page', fn (): array => [
+    'publication' => ['publication', PublicationActivityPage::class, Role::Publication],
+]);
+
 it('shows what COA decided, newest first, with the reason or the note', function (string $panel, string $page, Role $role): void {
     Filament::setCurrentPanel($panel);
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
@@ -42,7 +46,7 @@ it('shows what COA decided, newest first, with the reason or the note', function
         ->assertSee('Note')
         ->assertSee('Rejected')
         ->assertSee('13:30');
-})->with('verification activity pages');
+})->with('every decision activity page');
 
 it('shows a system decision as done by the system', function (string $panel, string $page, Role $role): void {
     Filament::setCurrentPanel($panel);
@@ -52,7 +56,7 @@ it('shows a system decision as done by the system', function (string $panel, str
     actingAs(Users::with($role));
 
     Livewire::test($page)->assertSee('System')->assertSee('Claim released');
-})->with('verification activity pages');
+})->with('every decision activity page');
 
 it('can be narrowed to the COA notes', function (string $panel, string $page, Role $role): void {
     Filament::setCurrentPanel($panel);
@@ -66,7 +70,7 @@ it('can be narrowed to the COA notes', function (string $panel, string $page, Ro
         ->filterTable('kind', 'notes')
         ->assertSee('Referee confirmed the final order.')
         ->assertDontSee('The sheet does not match the ranks.');
-})->with('verification activity pages');
+})->with('every decision activity page');
 
 it('encodes a note and never renders it as markup', function (string $panel, string $page, Role $role): void {
     Filament::setCurrentPanel($panel);
@@ -75,7 +79,7 @@ it('encodes a note and never renders it as markup', function (string $panel, str
     actingAs(Users::with($role));
 
     Livewire::test($page)->assertDontSeeHtml('<script>alert(1)</script>');
-})->with('verification activity pages');
+})->with('every decision activity page');
 
 it('only shows decisions of events of the current edition', function (string $panel, string $page, Role $role): void {
     Filament::setCurrentPanel($panel);
@@ -88,7 +92,7 @@ it('only shows decisions of events of the current edition', function (string $pa
     Livewire::test($page)
         ->assertSee('A note on the real edition.')
         ->assertDontSee('A note on the rehearsal.');
-})->with('verification activity pages');
+})->with('every decision activity page');
 
 it('pages the decisions at 25 rows', function (string $panel, string $page, Role $role): void {
     Filament::setCurrentPanel($panel);
@@ -107,7 +111,7 @@ it('pages the decisions at 25 rows', function (string $panel, string $page, Role
         ->call('gotoPage', 2)
         ->assertSee('Note number 02')
         ->assertSee('Note number 01');
-})->with('verification activity pages');
+})->with('every decision activity page');
 
 it('opens at its panel address for its own role and turns the others away', function (string $panel, string $page, Role $role): void {
     VerificationWorld::event();
@@ -137,3 +141,25 @@ it('shows the page to nobody who cannot read decisions', function (string $panel
     'organizer' => ['organizer', OrganizerActivityPage::class],
     'publication' => ['publication', PublicationActivityPage::class],
 ]);
+
+it('shows SSG only the approvals, corrections and locks, never a rejection, a note or a claim', function (): void {
+    Filament::setCurrentPanel('organizer');
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    $event = VerificationWorld::event();
+    $rejectedId = VerificationWorld::version($event, VersionState::Rejected);
+    $approvedId = VerificationWorld::version($event, VersionState::Approved, number: 2);
+    DecisionFactory::new()->forVersion($rejectedId)->rejected('The sheet does not match the ranks.')->createOne();
+    DecisionFactory::new()->forVersion($rejectedId)->note('Referee is checking the order.')->createOne();
+    DecisionFactory::new()->forVersion($rejectedId)->of(VerificationDecision::Opened, VersionState::Submitted, VersionState::UnderReview)->createOne();
+    DecisionFactory::new()->forVersion($approvedId)->of(VerificationDecision::Approved, VersionState::UnderReview, VersionState::Approved, 'Matches the sheet.')->createOne();
+    actingAs(Users::with(Role::Organizer));
+
+    Livewire::test(OrganizerActivityPage::class)
+        ->assertOk()
+        ->assertSee('Matches the sheet.')
+        ->assertSee('Final ranking, version 2')
+        ->assertDontSee('The sheet does not match the ranks.')
+        ->assertDontSee('Referee is checking the order.')
+        ->assertDontSee('version 1')
+        ->assertCountTableRecords(1);
+});

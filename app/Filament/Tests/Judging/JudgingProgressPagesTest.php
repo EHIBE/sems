@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Judging\Enums\JudgeMethod;
 use App\Features\Judging\Models\Criterion;
 use App\Features\Judging\Models\JudgeRoundLock;
@@ -14,15 +15,18 @@ use App\Features\Judging\Tests\Support\JudgingPageUsers;
 use App\Features\Judging\Tests\Support\JudgingWorld;
 use App\Features\Judging\Tests\Support\Scene;
 use App\Features\Judging\Tests\Support\TallyPhotos;
+use App\Features\Reporting\Tests\Support\ReportFiles;
 use App\Filament\Organizer\Pages\JudgingProgressPage as OrganizerPage;
 use App\Filament\Publication\Pages\JudgingProgressPage as PublicationPage;
 use App\Filament\Tabulator\Pages\JudgingProgressPage as TabulatorPage;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventFactory;
+use Database\Factories\ResultVersionFactory;
 use Database\Factories\UserFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -133,19 +137,81 @@ it('shows the scores of each judge by handle to every staff role and never a nam
     $component = Livewire::test($page)->mountAction(TestAction::make('viewScores')->table((string) $scene->roundId()));
 
     $component->assertMountedActionModalSee([
-        'HYS-J01 - Locked (revision 1)',
-        'HYS-J02 - Drafting (revision 1)',
-        'HYS-J03 - Not started',
-        'BC: Stage presence 9, Technique 9, Audience impact 9. Total: 90 of 100',
-        'CEAT: Stage presence 8.5, Technique 8.5, Audience impact 8.5. Total: 85 of 100',
-        'BC: Stage presence 6, Technique -, Audience impact -. Total: scores missing',
+        'Judge scores: ',
+        'Totals by judge',
+        'HYS-J01 · Locked (revision 1)',
+        'HYS-J02 · Drafting (revision 1)',
+        'HYS-J03 · Not started',
+        'Stage presence',
+        'Audience impact',
+        '90',
+        '85',
+        '1st',
+        '2nd',
+        'Missing',
     ]);
     $component->assertMountedActionModalDontSee(['Judge 1', 'Judge 2', 'Judge 3']);
 })->with([
-    'organizer' => ['organizer', OrganizerPage::class, 'organizer'],
-    'tabulator' => ['tabulator', TabulatorPage::class, 'tabulator'],
     'publication' => ['publication', PublicationPage::class, 'publication'],
 ]);
+
+it('shows SSG the judge scores of a round only once its result is approved', function (): void {
+    Filament::setCurrentPanel('organizer');
+    $scene = JudgingWorld::scene();
+    JudgingFlow::scoreAndLock($scene, $scene->seat(0), $scene->roundId(), [9000, 8500, 7000]);
+    actingAs(JudgingPageUsers::with('organizer'));
+
+    Livewire::test(OrganizerPage::class)->assertActionHidden(TestAction::make('viewScores')->table((string) $scene->roundId()));
+
+    $versionId = ResultVersionFactory::new()->forEvent($scene->eventId)->forRound($scene->roundId())->approved()->createOne()->id;
+    DB::table('rounds')->where('id', $scene->roundId())->update(['official_version_id' => $versionId]);
+
+    $component = Livewire::test(OrganizerPage::class)->mountAction(TestAction::make('viewScores')->table((string) $scene->roundId()));
+
+    $component->assertMountedActionModalSee('HYS-J01 · Locked (revision 1)');
+    $component->assertMountedActionModalDontSee('Judge 1');
+});
+
+function printedSheetText(mixed $effects): string
+{
+    $content = data_get($effects, 'download.content');
+    $bytes = is_string($content) ? base64_decode($content, true) : false;
+
+    return is_string($bytes) ? ReportFiles::pdfText($bytes) : '';
+}
+
+it('prints the score sheet of one judge or of all judges on Letter with their full names and records each print', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    $scene = JudgingWorld::scene();
+    JudgingFlow::scoreAndLock($scene, $scene->seat(0), $scene->roundId(), [9000, 8500, 7000]);
+    DB::table('judges')->where('handle', 'HYS-J01')->update(['affiliation' => 'Notre Dame of Dadiangas University']);
+    actingAs(JudgingPageUsers::with('tabulator'));
+    $print = TestAction::make('printScoreSheet')->table((string) $scene->roundId());
+
+    $one = Livewire::test(TabulatorPage::class)->callAction($print, ['judge' => (string) $scene->seat(0)->assignmentId]);
+    $all = Livewire::test(TabulatorPage::class)->callAction($print, ['judge' => 'all']);
+    $onePdf = printedSheetText($one->__get('effects'));
+    $allPdf = printedSheetText($all->__get('effects'));
+
+    expect($onePdf)->toContain('Judge 1')->toContain('Notre Dame of Dadiangas University')->toContain('Judge: HYS-J01')
+        ->and(str_contains($onePdf, 'Judge 2'))->toBeFalse()
+        ->and($allPdf)->toContain('Judge 1')->toContain('Judge 2')->toContain('Judge 3')->toContain('All judges (consolidated)')
+        ->and(AuditLogEntry::query()->where('action', 'report.exported')->count())->toBe(2);
+});
+
+it('lets SSG print a score sheet only once the round is approved', function (): void {
+    Filament::setCurrentPanel('organizer');
+    $scene = JudgingWorld::scene();
+    actingAs(JudgingPageUsers::with('organizer'));
+    $print = TestAction::make('printScoreSheet')->table((string) $scene->roundId());
+
+    Livewire::test(OrganizerPage::class)->assertActionHidden($print);
+
+    $versionId = ResultVersionFactory::new()->forEvent($scene->eventId)->forRound($scene->roundId())->approved()->createOne()->id;
+    DB::table('rounds')->where('id', $scene->roundId())->update(['official_version_id' => $versionId]);
+
+    Livewire::test(OrganizerPage::class)->assertActionVisible($print);
+});
 
 it('totals a sheet scored out of the weight as the sum of its scores', function (): void {
     Filament::setCurrentPanel('tabulator');
@@ -155,10 +221,18 @@ it('totals a sheet scored out of the weight as the sum of its scores', function 
 
     Livewire::test(TabulatorPage::class)
         ->mountAction(TestAction::make('viewScores')->table((string) $scene->roundId()))
-        ->assertMountedActionModalSee([
-            'BC: Stage presence 27, Technique 27, Audience impact 27. Total: 81 of 100',
-            'CEAT: Stage presence 25.5, Technique 25.5, Audience impact 25.5. Total: 76.5 of 100',
-        ]);
+        ->assertMountedActionModalSee(['27', '25.5', '81', '76.5']);
+});
+
+it('names each judge in a tooltip on the handle for COA only', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    $scene = JudgingWorld::scene();
+    JudgingFlow::scoreAndLock($scene, $scene->seat(0), $scene->roundId(), [9000, 8500, 7000]);
+    actingAs(JudgingPageUsers::with('tabulator'));
+
+    Livewire::test(TabulatorPage::class)
+        ->mountAction(TestAction::make('viewScores')->table((string) $scene->roundId()))
+        ->assertMountedActionModalSeeHtml('title="Judge 1"');
 });
 
 it('lets COA unlock a judge with a reason', function (): void {

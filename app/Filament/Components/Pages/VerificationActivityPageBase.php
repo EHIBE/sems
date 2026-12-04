@@ -110,18 +110,26 @@ abstract class VerificationActivityPageBase extends Page implements HasTable
                     ->toggleable()
                     ->visibleFrom('md'),
             ])
-            ->filters([
+            ->filters($this->decisionKinds() === [] ? [
                 SelectFilter::make('kind')
                     ->label('Show')
                     ->options(['notes' => BrandingLabel::tabulator().' notes only'])
                     ->placeholder('Every decision'),
-            ])
+            ] : [])
             ->defaultPaginationPageOption(Decisions::DEFAULT_PER_PAGE)
             ->paginationPageOptions([Decisions::DEFAULT_PER_PAGE, 50, Decisions::MAX_PER_PAGE])
             ->poll('30s')
             ->emptyStateIcon(Heroicon::OutlinedClipboardDocumentCheck)
             ->emptyStateHeading('No '.BrandingLabel::tabulator().' decisions yet')
             ->emptyStateDescription('Decisions and notes appear here as '.BrandingLabel::tabulator().' reviews results.');
+    }
+
+    /**
+     * @return list<VerificationDecision> The kinds of decision this panel may read, every kind when empty
+     */
+    protected function decisionKinds(): array
+    {
+        return [];
     }
 
     /**
@@ -134,7 +142,7 @@ abstract class VerificationActivityPageBase extends Page implements HasTable
         $feed = resolve(ActivityFeed::class)->page(
             is_numeric($page) ? (int) $page : 1,
             is_numeric($recordsPerPage) ? (int) $recordsPerPage : Decisions::DEFAULT_PER_PAGE,
-            $kind === 'notes',
+            $this->decisionKinds() === [] && $kind === 'notes' ? [VerificationDecision::Note] : $this->decisionKinds(),
         );
 
         $records = [];

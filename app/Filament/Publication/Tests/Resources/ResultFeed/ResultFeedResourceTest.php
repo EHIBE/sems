@@ -12,7 +12,9 @@ use App\Filament\Publication\Resources\ResultFeed\ResultFeedResource;
 use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
 use Database\Factories\ResultVersionFactory;
+use Database\Factories\RoundFactory;
 use Database\Factories\UserFactory;
+use Database\Factories\VenueFactory;
 use Filament\Facades\Filament;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Support\Facades\DB;
@@ -143,7 +145,7 @@ it('builds the copy summary from the template of the notification document', fun
 
     $component = Livewire::test(ListResultFeed::class);
 
-    expect(feedSummary(Pages::feed($component), $verified))->toBe("[VERIFIED] Basketball (Sports)\n1 BC, 2 CEAT, 3 CEAS\nVerified by COA at 14:05. Public release at 16:05.");
+    expect(feedSummary(Pages::feed($component), $verified))->toBe("[VERIFIED] Basketball (Sports)\nChampion: BC\n1st Runner Up: CEAT\n2nd Runner Up: CEAS\nVerified by COA at 14:05. Public release at 16:05.");
 });
 
 it('builds the copy summary of an unverified and of a corrected result', function (): void {
@@ -154,8 +156,8 @@ it('builds the copy summary of an unverified and of a corrected result', functio
     $corrected = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(2)->approved(CarbonImmutable::parse('2026-12-14 06:20:00', 'UTC'), CarbonImmutable::parse('2026-12-14 08:20:00', 'UTC'))->corrected()->withRankedEntries(...array_reverse($event->entryIds))->createOne();
     $page = Pages::feed(Livewire::test(ListResultFeed::class));
 
-    expect(feedSummary($page, $submitted))->toBe("[SUBMITTED] Chess (Sports)\n1 BC, 2 CEAT\nSubmitted at 14:02. Unverified, can change.");
-    expect(feedSummary($page, $corrected))->toBe("[CORRECTED] Chess (Sports)\n1 CEAT, 2 BC\nCorrected and verified by COA at 14:20. Public release at 16:20.");
+    expect(feedSummary($page, $submitted))->toBe("[SUBMITTED] Chess (Sports)\nChampion: BC\n1st Runner Up: CEAT\nSubmitted at 14:02. Unverified, can change.");
+    expect(feedSummary($page, $corrected))->toBe("[CORRECTED] Chess (Sports)\nChampion: CEAT\n1st Runner Up: BC\nCorrected and verified by COA at 14:20. Public release at 16:20.");
 });
 
 it('copies the summary with the clipboard support of the table, not custom script', function (): void {
@@ -299,4 +301,23 @@ it('shows the match score with each period under the result', function (): void 
     ])->createOne();
 
     Livewire::test(ListResultFeed::class)->assertSee('2 – 0')->assertSee('25-20, 25-18');
+});
+
+it('copies a match summary with the matchup, the winner, every quarter and the venue, on a phone too', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    DB::table('events')->where('id', $event->eventId)->update(['period_count' => 4, 'final_period_count' => 4, 'period_label' => 'Quarter', 'extra_period_label' => 'Overtime', 'period_winner_rule' => 'highest_total']);
+    $venue = VenueFactory::new()->createOne(['name' => 'Covered Area 1']);
+    $roundId = RoundFactory::new()->forEvent($event->eventId)->match()->scheduled(CarbonImmutable::parse('2026-12-14 05:00:00', 'UTC'), venueId: $venue->id)->createOne(['name' => 'Championship Game'])->id;
+    [$home, $away] = $event->entryIds;
+    $record = ResultVersionFactory::new()->forEvent($event->eventId)->forRound($roundId)->state(['submitted_at' => CarbonImmutable::parse('2026-12-14 06:02:00', 'UTC')])->submitted()->withEntries([
+        ['event_entry_id' => $home, 'rank' => 1, 'raw_score' => '92', 'period_scores' => [20, 18, 24, 18, 12]],
+        ['event_entry_id' => $away, 'rank' => 2, 'raw_score' => '88', 'period_scores' => [18, 20, 16, 26, 8]],
+    ])->createOne();
+    [$homeCode, $awayCode] = [$event->codes[$home], $event->codes[$away]];
+    $page = Pages::feed(Livewire::test(ListResultFeed::class));
+
+    $summary = feedSummary($page, $record);
+
+    expect($summary)->toContain("{$homeCode} (92) vs. {$awayCode} (88)\nWinner: {$homeCode}\nQ1 20-18, Q2 18-20, Q3 24-16, Q4 18-26, OT 12-8\nVenue: Covered Area 1\nSubmitted at 14:02. Unverified, can change.")
+        ->and($page->getTable()->getColumn('summary')?->getVisibleFrom())->toBeNull();
 });

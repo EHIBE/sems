@@ -47,7 +47,7 @@ Install these first. If you already have them, check the versions.
 You also need a database. Pick one:
 
 - **SQLite** is the easiest. Nothing to install, and it is what the automated tests use.
-- **MySQL 8.4** is what production uses. Use it if you want to match the real setup.
+- **MySQL 8.4** works for local development. Production runs MariaDB 10.11 (ADR-47), so keep SQL that both accept.
 
 On Windows, [Laravel Herd](https://herd.laravel.com) installs PHP, Composer and a fast local web server in one go. It is the easiest route if you are starting from nothing.
 

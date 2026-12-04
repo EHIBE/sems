@@ -36,7 +36,7 @@ it('writes the verified template of the notification document in Manila time', f
         CarbonImmutable::parse('2026-12-14 08:05:00', 'UTC'),
     ));
 
-    expect($text)->toBe("[VERIFIED] Basketball (Sports)\n1 BC, 2 CEAT, 3 CEAS, 4 SHS, 5 CHS\nVerified by COA at 14:05. Public release at 16:05.");
+    expect($text)->toBe("[VERIFIED] Basketball (Sports)\nChampion: BC\n1st Runner Up: CEAT\n2nd Runner Up: CEAS\n3rd Runner Up: SHS\n4th Runner Up: CHS\nVerified by COA at 14:05. Public release at 16:05.");
 });
 
 it('tags a correction and says it was corrected', function (): void {
@@ -113,4 +113,66 @@ it('knows which tags are unverified', function (): void {
         ->and(SummaryTag::Verified->isUnverified())->toBeFalse()
         ->and(SummaryTag::Corrected->isUnverified())->toBeFalse()
         ->and(SummaryTag::Rejected->isUnverified())->toBeFalse();
+});
+
+/**
+ * @param  list<int>  $firstPeriods
+ * @param  list<int>  $secondPeriods
+ */
+function basketballFinal(SummaryTag $tag, int $first, int $second, array $firstPeriods, array $secondPeriods): SummaryInput
+{
+    return new SummaryInput(
+        'Basketball (Men)',
+        'Sports',
+        'Championship Game',
+        $tag,
+        [
+            new SummaryLine('BC', EntryStatus::Competing, $first >= $second ? 1 : 2, (string) $first, $firstPeriods),
+            new SummaryLine('CEAT', EntryStatus::Competing, $second >= $first ? 1 : 2, (string) $second, $secondPeriods),
+        ],
+        CarbonImmutable::parse('2026-12-14 06:02:00', 'UTC'),
+        null,
+        isMatch: true,
+        periodLabel: 'Quarter',
+        regularPeriods: 4,
+        venue: 'Covered Area 1',
+    );
+}
+
+it('writes a match as the matchup, the winner and every quarter', function (): void {
+    $text = new SummaryText('Asia/Manila', 'COA')->build(basketballFinal(SummaryTag::Submitted, 84, 72, [20, 18, 24, 22], [18, 20, 16, 18]));
+
+    expect($text)->toBe("[SUBMITTED] Basketball (Men) - Championship Game (Sports)\nBC (84) vs. CEAT (72)\nWinner: BC\nQ1 20-18, Q2 18-20, Q3 24-16, Q4 22-18\nVenue: Covered Area 1\nSubmitted at 14:02. Unverified, can change.");
+});
+
+it('names overtime periods after the regular ones', function (): void {
+    $input = basketballFinal(SummaryTag::Verified, 90, 88, [20, 20, 20, 20, 5, 5], [20, 20, 20, 20, 5, 3]);
+
+    expect(new SummaryText('Asia/Manila', 'COA')->periods($input))->toBe('Q1 20-20, Q2 20-20, Q3 20-20, Q4 20-20, OT 5-5, OT2 5-3');
+});
+
+it('calls a match with two winners a draw', function (): void {
+    $text = new SummaryText('Asia/Manila', 'COA')->build(basketballFinal(SummaryTag::Verified, 70, 70, [], []));
+
+    expect($text)->toContain("BC (70) vs. CEAT (70)\nDraw\n");
+});
+
+it('names the side that did not play and the side that won by forfeit', function (): void {
+    $input = new SummaryInput('Chess', 'Sports', 'Round 1', SummaryTag::Verified, [
+        new SummaryLine('BC', EntryStatus::Forfeit, null),
+        new SummaryLine('CHS', EntryStatus::Competing, 1),
+    ], null, null, isMatch: true);
+
+    expect(new SummaryText('Asia/Manila', 'COA')->build($input))->toContain("BC (forfeit) vs. CHS\nWinner: CHS");
+});
+
+it('lists the places of a ranked round with their scores', function (): void {
+    $input = new SummaryInput('Dance', 'Cultural', 'Heats', SummaryTag::Submitted, [
+        new SummaryLine('CHS', EntryStatus::Competing, 2, '88.5'),
+        new SummaryLine('BC', EntryStatus::Competing, 1, '91.25'),
+        new SummaryLine('SHS', EntryStatus::NoShow, null),
+    ], null, null);
+
+    expect(new SummaryText('Asia/Manila', 'COA')->build($input))
+        ->toBe("[SUBMITTED] Dance - Heats (Cultural)\n1st: BC (91.25)\n2nd: CHS (88.5)\nSHS (no show)\nSubmitted. Unverified, can change.");
 });

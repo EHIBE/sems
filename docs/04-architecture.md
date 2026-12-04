@@ -7,13 +7,13 @@
 | Owns IDs | Rules `ARC-01` to `ARC-19` |
 | Decisions | ADR-01, ADR-03, ADR-08, ADR-09, ADR-16, ADR-20, ADR-25, ADR-27, ADR-28, ADR-33 to ADR-44 in [25-adrs.md](25-adrs.md). D38, D39, D43, D54, D55, D64 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (features and contracts), [07-data-model.md](07-data-model.md), [08-api.md](08-api.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
-| Status | Matches the code as of 2026-11-01, after SEMS-15, and the SEMS-19 Directory follow-up as of 2026-11-03, with the SEMS-20 corrections of 2026-11-06. Panel layout, panel ids and roles as of 2026-11-09 (SEMS-33, ADR-44, D54, D55). Public schedule page `/schedule` as of 2026-11-12 (SEMS-45, D64). The Telegram feature, its webhook and its Bot API calls as of 2026-11-25 (SEMS-60, D117 to D119). Where they differ the code wins. History in [30-change-log.md](30-change-log.md) sections L, O, R and AJ |
+| Status | Matches the code as of 2026-11-01, after SEMS-15, and the SEMS-19 Directory follow-up as of 2026-11-03, with the SEMS-20 corrections of 2026-11-06. Panel layout, panel ids and roles as of 2026-11-09 (SEMS-33, ADR-44, D54, D55). Public schedule page `/schedule` as of 2026-11-12 (SEMS-45, D64). The Telegram feature, its webhook and its Bot API calls as of 2026-11-25 (SEMS-60, D117 to D119). The database is MariaDB 10.11 in production as of 2026-12-04 (SEMS-81, D223, ADR-47). The Coverage feature as of 2026-12-04 (SEMS-81, D224 to D229). Where they differ the code wins. History in [30-change-log.md](30-change-log.md) sections L, O, R and AJ |
 
 ## Style
 
 One Laravel application, one deployment, one database, organised as a **vertical slice modular monolith in Feature-Action style** (ADR-01). Each business capability is a feature folder that owns its actions, models (with the traits that build their Filament forms, tables and infolists), API, enums, DTOs, events and provider. The Filament panel classes live in `app/Filament`, one folder per panel (ADR-44). There is no global `app/Http/Controllers` or `app/Models` for domain code, and a Pest `arch()` test fails the build if one appears.
 
-All sixteen features exist. Reporting was added in SEMS-53 and Telegram in SEMS-60. What every feature needs and none owns (actors and roles, audit entry types, settings keys, the clock, problem+json, the photo store) lives in the shared kernel `app/Shared` (ADR-33).
+All seventeen features exist. Reporting was added in SEMS-53, Telegram in SEMS-60 and Coverage in SEMS-81. What every feature needs and none owns (actors and roles, audit entry types, settings keys, the clock, problem+json, the photo store) lives in the shared kernel `app/Shared` (ADR-33).
 
 The starter kit's global files are resolved. `User` moved into Accounts, `AdminPanelProvider` was replaced by four panel providers, the empty base controller was deleted, and `app/Http/Middleware/HandleInertiaRequests.php` stays because Inertia needs it. It shares only the application name. The public pages share no user.
 
@@ -49,7 +49,7 @@ flowchart LR
         NGX[nginx]
         APP[Laravel app: Actions, Filament, API, Inertia]
         WS[Reverb]
-        DB[(MySQL 8.4)]
+        DB[(MariaDB 10.11)]
         FS[(Private storage: score-sheet photos)]
         SNAP[[standings.json snapshot file]]
     end
@@ -84,7 +84,7 @@ flowchart TB
     Q[Queue worker x2, database driver]
     CRON[cron: schedule:run every minute, sems:health:check every 5 minutes]
     RVB[Reverb on 127.0.0.1:8080]
-    DB[(MySQL 8.4 LTS)]
+    DB[(MariaDB 10.11 LTS)]
     CS[(Cache and sessions: database driver)]
     BUILD[Static PWA builds: public/volunteer, public/judge]
     SNAP[[Snapshot file: standings.json]]
@@ -180,7 +180,7 @@ SOLID mapped to this codebase:
 
 ```text
 app/
-  Features/<Feature>/                 16 features
+  Features/<Feature>/                 17 features
     Actions/                          <Verb><Noun>Action.php, one public execute()
       Engines/                        pure engines, final, one public execute()
     Api/

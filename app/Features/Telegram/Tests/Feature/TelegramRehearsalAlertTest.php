@@ -22,7 +22,7 @@ it('skips every group of a rehearsal edition and sends nothing', function (): vo
 
     $rows = NotificationLogEntry::query()->where('channel', 'telegram')->orderBy('recipient_type')->get();
 
-    expect($rows->pluck('recipient_type')->all())->toBe(['telegram.organizer', 'telegram.publication', 'telegram.tabulator'])
+    expect($rows->pluck('recipient_type')->all())->toBe(['telegram.publication', 'telegram.tabulator'])
         ->and($rows->pluck('status')->map->value->unique()->all())->toBe(['skipped'])
         ->and($rows->pluck('error')->unique()->all())->toBe([ChannelPolicy::REHEARSAL_REASON]);
 });
