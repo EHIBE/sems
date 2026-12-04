@@ -41,7 +41,7 @@ it('deletes an unused round and audits its previous values with the edition of i
         ->and($audit[0]['subject_type'])->toBe('round')
         ->and($audit[0]['subject_id'])->toBe($round->id)
         ->and($audit[0]['after'])->toBeNull()
-        ->and($audit[0]['before'])->toEqual(['event_id' => 7, 'name' => 'Final', 'sequence' => 2, 'kind' => 'judged', 'entry_order' => [12, 11], 'format' => 'ranked', 'venue_id' => null, 'starts_at' => null, 'ends_at' => null, 'day_number' => null]);
+        ->and($audit[0]['before'])->toEqual(['event_id' => 7, 'name' => 'Final', 'sequence' => 2, 'kind' => 'judged', 'entry_order' => [12, 11], 'format' => 'ranked', 'weight' => null, 'venue_id' => null, 'starts_at' => null, 'ends_at' => null, 'day_number' => null]);
 });
 
 it('refuses a JPG admin, keeps the round and audits the denied deletion', function (): void {

@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 final readonly class EloquentRoundCatalog implements RoundCatalog
 {
-    private const array COLUMNS = ['id', 'event_id', 'name', 'sequence', 'kind', 'official_version_id', 'entry_order', 'format', 'bracket', 'bracket_round', 'bracket_position', 'is_conditional', 'is_tiebreaker', 'venue_id', 'starts_at', 'ends_at', 'day_number'];
+    private const array COLUMNS = ['id', 'event_id', 'name', 'sequence', 'kind', 'official_version_id', 'entry_order', 'format', 'bracket', 'bracket_round', 'bracket_position', 'is_conditional', 'is_tiebreaker', 'weight', 'venue_id', 'starts_at', 'ends_at', 'day_number'];
 
     private const array SIDE_COLUMNS = ['id', 'round_id', 'side', 'event_entry_id', 'source_round_id', 'source_outcome'];
 

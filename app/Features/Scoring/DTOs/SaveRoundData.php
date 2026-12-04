@@ -29,6 +29,7 @@ final readonly class SaveRoundData
         public ?CarbonImmutable $endsAt = null,
         public ?string $dayNumber = null,
         public array $sides = [],
+        public ?int $weight = null,
     ) {}
 
     /**
@@ -54,6 +55,7 @@ final readonly class SaveRoundData
             endsAt: self::moment($data['ends_at'] ?? null, 'ends_at'),
             dayNumber: is_scalar($data['day_number'] ?? null) && trim((string) $data['day_number']) !== '' ? trim((string) $data['day_number']) : null,
             sides: $format === RoundFormat::Match ? self::sides($data) : [],
+            weight: self::optionalInteger($data['weight'] ?? null, 'weight'),
         );
     }
 

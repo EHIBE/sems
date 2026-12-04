@@ -89,6 +89,7 @@ it('lists the audited values of a round with the kind as text and the entry orde
         'kind' => 'judged',
         'entry_order' => [2, 1],
         'format' => 'ranked',
+        'weight' => null,
         'venue_id' => null,
         'starts_at' => null,
         'ends_at' => null,

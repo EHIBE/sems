@@ -34,6 +34,7 @@ final readonly class RoundData
         public ?int $bracketPosition = null,
         public bool $isConditional = false,
         public bool $isTiebreaker = false,
+        public ?int $weight = null,
     ) {}
 
     public function isGenerated(): bool

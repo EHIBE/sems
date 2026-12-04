@@ -35,6 +35,8 @@ dataset('scoring invalid round inputs', fn (): array => [
     'a sequence beyond the storage limit' => [RoundInputs::make(sequence: 65536), 'sequence'],
     'an entry of another event' => [RoundInputs::make(entryOrder: [11, 99]), 'entry_order'],
     'an entry listed twice' => [RoundInputs::make(entryOrder: [11, 12, 11]), 'entry_order'],
+    'a weight of zero' => [RoundInputs::make(weight: 0), 'weight'],
+    'a weight above 100' => [RoundInputs::make(weight: 101), 'weight'],
 ]);
 
 it('creates a round and audits the new values with the edition of its event', function (): void {
@@ -64,7 +66,18 @@ it('creates a round and audits the new values with the edition of its event', fu
         ->and($audit[0]['subject_type'])->toBe('round')
         ->and($audit[0]['subject_id'])->toBe($saved->id)
         ->and($audit[0]['before'])->toBeNull()
-        ->and($audit[0]['after'])->toEqual(['event_id' => 7, 'name' => 'Heat 1', 'sequence' => 1, 'kind' => 'judged', 'entry_order' => [13, 11], 'format' => 'ranked', 'venue_id' => null, 'starts_at' => null, 'ends_at' => null, 'day_number' => null, 'sides' => []]);
+        ->and($audit[0]['after'])->toEqual(['event_id' => 7, 'name' => 'Heat 1', 'sequence' => 1, 'kind' => 'judged', 'entry_order' => [13, 11], 'format' => 'ranked', 'weight' => null, 'venue_id' => null, 'starts_at' => null, 'ends_at' => null, 'day_number' => null, 'sides' => []]);
+});
+
+it('stores and audits the weight of a judged round', function (): void {
+    $user = User::factory()->organizer()->create();
+    ScoringWorld::event(ScoringWorld::catalog(3), 7, [11, 12, 13], editionId: 3);
+
+    $saved = app(SaveRoundAction::class)->execute($user->toActorData(), RoundInputs::make(kind: RoundKind::Judged, weight: 40));
+
+    expect($saved->weight)->toBe(40);
+    assertDatabaseHas('rounds', ['id' => $saved->id, 'weight' => 40]);
+    expect(AuditLogReader::all()[0]['after'])->toHaveKey('weight', 40);
 });
 
 it('lets an SSG officer and a JPG admin save a round', function (User $user): void {

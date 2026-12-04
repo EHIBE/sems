@@ -82,6 +82,10 @@ final readonly class SaveRoundAction
         if ($input->sequence < 1 || $input->sequence > InvalidRoundException::SEQUENCE_MAX) {
             throw InvalidRoundException::sequenceOutOfRange($input->sequence);
         }
+
+        if ($input->weight !== null && ($input->weight < 1 || $input->weight > InvalidRoundException::WEIGHT_MAX)) {
+            throw InvalidRoundException::weightOutOfRange($input->weight);
+        }
     }
 
     private function guardEntryOrder(SaveRoundData $input): void
@@ -236,6 +240,7 @@ final readonly class SaveRoundAction
             'kind' => $input->kind,
             'entry_order' => $input->entryOrder === [] ? null : $input->entryOrder,
             'format' => $input->format,
+            'weight' => $input->weight,
             'venue_id' => $input->startsAt instanceof CarbonImmutable ? $input->venueId : null,
             'starts_at' => $input->startsAt?->utc(),
             'ends_at' => $input->endsAt?->utc(),
