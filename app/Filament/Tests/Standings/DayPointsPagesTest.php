@@ -119,3 +119,27 @@ it('says so when there is no edition', function (): void {
 
     Livewire::test(OrganizerDayPointsPage::class)->assertSee('There is no active or selected edition');
 });
+
+it('compares two days side by side with the points of each day, the difference and both ranks', function (string $panel, string $page, Role $role): void {
+    Filament::setCurrentPanel($panel);
+    StandingsWorld::forDayPoints();
+    actingAs(Users::with($role));
+
+    Livewire::test($page)
+        ->assertSet('compare', false)
+        ->set('compare', true)
+        ->assertSet('dayA', '2026-12-14')
+        ->assertSet('dayB', '2026-12-15')
+        ->assertSee(['Day 1 · Mon 14 Dec', 'Day 2 · Tue 15 Dec', 'Difference', 'Rank after Day 1 · Mon 14 Dec', 'Orange Foxes'])
+        ->assertDontSee('Projected day points');
+})->with('day points pages');
+
+it('says compare days needs two days when the edition has fewer than two', function (): void {
+    Filament::setCurrentPanel('publication');
+    StandingsWorld::forPages();
+    actingAs(Users::with(Role::Publication));
+
+    Livewire::test(PublicationDayPointsPage::class)
+        ->set('compare', true)
+        ->assertSee('No days to compare yet');
+});
