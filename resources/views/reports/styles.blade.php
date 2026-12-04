@@ -268,6 +268,13 @@
         padding-left: 4mm;
     }
 
+    .section-heading {
+        margin: 5mm 0 1.5mm 0;
+        font-size: 9pt;
+        color: #0b5d33;
+        page-break-after: avoid;
+    }
+
     .notes li {
         margin-bottom: 0.8mm;
         word-wrap: break-word;

@@ -70,28 +70,15 @@
         </tr>
     </table>
 
-    <table class="report">
-        <thead>
-            <tr>
-                @foreach ($table->columns as $index => $column)
-                    <th class="align-{{ $alignments[$index] }}" style="width: {{ $widths[$index] }}%;">{{ $column }}</th>
-                @endforeach
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($rows as $row)
-                <tr>
-                    @foreach ($table->columns as $index => $column)
-                        <td class="align-{{ $alignments[$index] }}">{{ $row[$index] ?? '' }}</td>
-                    @endforeach
-                </tr>
-            @empty
-                <tr>
-                    <td class="empty" colspan="{{ count($table->columns) }}">{{ \App\Features\Reporting\DTOs\ReportTable::EMPTY_LINE }}</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+    @foreach ($sections as $section)
+        <h2 class="section-heading">{{ $section['heading'] }}</h2>
+        @include('reports.grid', ['columns' => $section['columns'], 'rows' => $section['rows'], 'widths' => $section['widths'], 'alignments' => $section['alignments']])
+    @endforeach
+
+    @if ($sections !== [])
+        <h2 class="section-heading">{{ $table->title }}</h2>
+    @endif
+    @include('reports.grid', ['columns' => $table->columns, 'rows' => $rows, 'widths' => $widths, 'alignments' => $alignments])
 
     @if ($table->notes !== [])
         <div class="notes">

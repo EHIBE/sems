@@ -14,13 +14,16 @@ use App\Features\Judging\Tests\Support\JudgingFlow;
 use App\Features\Judging\Tests\Support\JudgingPageUsers;
 use App\Features\Judging\Tests\Support\JudgingWorld;
 use App\Features\Judging\Tests\Support\Scene;
+use App\Features\Judging\Tests\Support\Seat;
 use App\Features\Judging\Tests\Support\TallyPhotos;
 use App\Features\Reporting\Tests\Support\ReportFiles;
+use App\Filament\Components\Support\ScoreSheetReport;
 use App\Filament\Organizer\Pages\JudgingProgressPage as OrganizerPage;
 use App\Filament\Publication\Pages\JudgingProgressPage as PublicationPage;
 use App\Filament\Tabulator\Pages\JudgingProgressPage as TabulatorPage;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventFactory;
+use Database\Factories\JudgeAssignmentFactory;
 use Database\Factories\ResultVersionFactory;
 use Database\Factories\UserFactory;
 use Filament\Actions\Testing\TestAction;
@@ -418,4 +421,41 @@ it('keeps the tally and unlock actions off a volunteer even with forged calls', 
     Livewire::test(TabulatorPage::class)->assertForbidden();
 
     expect(JudgeRoundLock::query()->sole()->unlocked_at)->toBeNull();
+});
+
+/**
+ * @return array{0: int, 1: string}
+ */
+function pageantOfTwoSegments(): array
+{
+    $first = JudgingWorld::scene(eventName: 'Talent');
+    $second = JudgingWorld::scene(handlePrefix: 'ZZ', eventName: 'Gown');
+    $pageant = EventFactory::new()->forEdition($first->editionId)->pageant()->createOne(['name' => 'Search for the Face']);
+    DB::table('events')->where('id', $first->eventId)->update(['parent_event_id' => $pageant->id, 'segment_weight' => '40.00']);
+    DB::table('events')->where('id', $second->eventId)->update(['parent_event_id' => $pageant->id, 'segment_weight' => '60.00']);
+    $assignment = JudgeAssignmentFactory::new()->forSetup($second->setupId)->forJudge($first->seat(0)->judgeId)->withPin('222222')->createOne();
+    $shared = new Seat($assignment->id, $first->seat(0)->judgeId, $second->eventId, $first->seat(0)->handle, '222222');
+    JudgingFlow::scoreAndLock($first, $first->seat(0), $first->roundId(), [9000, 8000, 7000]);
+    JudgingFlow::scoreAndLock($second, $shared, $second->roundId(), [8000, 8000, 6000]);
+
+    return [$pageant->id, $first->seat(0)->handle];
+}
+
+it('prints every segment of a pageant for one judge with the weighted final and a signature line, and records the print', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    [$pageantId, $handle] = pageantOfTwoSegments();
+    actingAs(JudgingPageUsers::with('tabulator'));
+
+    $component = Livewire::test(TabulatorPage::class)->callAction('printPageantSheets', ['pageant' => $pageantId, 'judge' => $handle]);
+    $pdf = printedSheetText($component->__get('effects'));
+
+    expect($pdf)->toContain('Talent (40%)')->toContain('Gown (60%)')->toContain('WEIGHTED')->toContain('Judge 1')->toContain('84')->toContain('64')
+        ->and(AuditLogEntry::query()->where('action', 'report.exported')->count())->toBe(1);
+});
+
+it('computes the weighted final in hundredths and gives nothing while a segment total is missing', function (): void {
+    expect(ScoreSheetReport::weightedFinal([9000, 8000], [4000, 6000]))->toBe(8400)
+        ->and(ScoreSheetReport::weightedFinal([8333, 7777], [3333, 6667]))->toBe(7962)
+        ->and(ScoreSheetReport::weightedFinal([9000, null], [4000, 6000]))->toBeNull()
+        ->and(ScoreSheetReport::weightedFinal([], []))->toBeNull();
 });
