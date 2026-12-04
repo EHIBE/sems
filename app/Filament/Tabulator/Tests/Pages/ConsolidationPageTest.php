@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Judging\Tests\Support\JudgingFlow;
 use App\Features\Judging\Tests\Support\JudgingPageUsers;
 use App\Features\Judging\Tests\Support\JudgingWorld;
@@ -130,4 +131,24 @@ it('shows every entry of a college in one event and counts them all in the categ
     $board = resolve(ConsolidationBoard::class)->of($world->editionId, StandingView::Official);
 
     expect($board['rows']['event_'.StandingsWorld::FUTSAL]['team_'.Scene::BC])->toBe('1st, 10.0; 3rd, 6.0');
+});
+
+it('prints the result sheet of an event from its row and audits the export, and offers none on the overall row', function (): void {
+    $scene = JudgingWorld::scene();
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
+    actingAs(JudgingPageUsers::with('tabulator'));
+    $print = TestAction::make('printResultSheet');
+
+    $component = Livewire::test(ConsolidationPage::class)
+        ->assertActionHidden($print->table('overall'))
+        ->callAction($print->table('event_'.$scene->eventId), ['format' => 'json']);
+
+    $name = data_get($component->__get('effects'), 'download.name');
+    $content = data_get($component->__get('effects'), 'download.content');
+    $decoded = is_string($content) ? json_decode((string) base64_decode($content, true), true) : null;
+
+    expect($name)->toBeString()->toEndWith('.json')
+        ->and(data_get($decoded, 'report'))->toBe('Result sheet')
+        ->and(data_get($decoded, 'rows', []))->not->toBe([])
+        ->and(AuditLogEntry::query()->where('action', 'report.exported')->count())->toBe(1);
 });
