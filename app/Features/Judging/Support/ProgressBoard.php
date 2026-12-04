@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Judging\Support;
 
 use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\Contracts\PageantFinalists;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Judging\DTOs\CriterionData;
@@ -14,6 +15,7 @@ use App\Features\Judging\DTOs\JudgeSheetData;
 use App\Features\Judging\DTOs\JudgingSetupData;
 use App\Features\Judging\DTOs\RoundProgressRow;
 use App\Features\Judging\DTOs\ScaleData;
+use App\Features\Judging\Enums\JudgeMethod;
 use App\Features\Judging\Models\Criterion;
 use App\Features\Judging\Models\Judge;
 use App\Features\Judging\Models\JudgeAssignment;
@@ -32,6 +34,7 @@ final readonly class ProgressBoard
         private RoundCatalog $rounds,
         private SetupReader $setups,
         private LockLedger $ledger,
+        private PageantFinalists $finalists,
     ) {}
 
     /**
@@ -162,7 +165,31 @@ final readonly class ProgressBoard
 
         usort($columns, static fn (JudgeColumnData $left, JudgeColumnData $right): int => $left->handle <=> $right->handle);
 
-        return new JudgeBreakdownData($columns, $entries, $setup->criteria, $this->isScaled($setup->criteria, $setup->scale), $scores, $totals);
+        return new JudgeBreakdownData($columns, $entries, $setup->criteria, $this->isScaled($setup->criteria, $setup->scale), $scores, $totals, $setup->method === JudgeMethod::TrimmedMean ? $this->dropped($entries, $totals) : []);
+    }
+
+    /**
+     * @param  array<int, EntryData>  $entries
+     * @param  array<int, array<int, int|null>>  $totals
+     * @return array<int, list<int>>
+     */
+    private function dropped(array $entries, array $totals): array
+    {
+        $dropped = [];
+
+        foreach ($entries as $entry) {
+            $own = [];
+
+            foreach ($totals as $assignmentId => $byEntry) {
+                if (($byEntry[$entry->id] ?? null) !== null) {
+                    $own[$assignmentId] = $byEntry[$entry->id];
+                }
+            }
+
+            $dropped[$entry->id] = TrimmedMeanDrops::of($own);
+        }
+
+        return $dropped;
     }
 
     /**
@@ -174,7 +201,9 @@ final readonly class ProgressBoard
         $round = $roundId === null ? null : $this->rounds->find($roundId);
 
         if (! $round instanceof RoundData || ! $round->isTiebreaker) {
-            return $entries;
+            $finalists = $this->finalists->entryIdsOf($eventId);
+
+            return $finalists === null ? $entries : array_filter($entries, static fn (EntryData $entry): bool => in_array($entry->id, $finalists, true));
         }
 
         return array_filter($entries, static fn (EntryData $entry): bool => in_array($entry->id, $round->entryOrder, true));

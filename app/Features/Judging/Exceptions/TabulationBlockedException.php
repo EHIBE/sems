@@ -17,6 +17,8 @@ final class TabulationBlockedException extends ProblemException
 
     public const string RESULT_REFUSED = 'result_refused';
 
+    public const string ROUNDS_PENDING = 'rounds_pending';
+
     public function __construct(string $detail, public readonly string $reason)
     {
         parent::__construct($detail, ['reason' => $reason]);
@@ -35,6 +37,11 @@ final class TabulationBlockedException extends ProblemException
     public static function setupIncomplete(): self
     {
         return new self('The scale or the criteria of this event are not set, so the round cannot be tabulated.', self::SETUP_INCOMPLETE);
+    }
+
+    public static function roundsPending(): self
+    {
+        return new self('This event combines its rounds, and an earlier judged round is not tabulated yet. Tabulate the earlier rounds first.', self::ROUNDS_PENDING);
     }
 
     public static function resultRefused(string $detail): self

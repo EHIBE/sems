@@ -6,8 +6,10 @@ namespace App\Features\Judging\Actions;
 
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EventData;
+use App\Features\Events\Enums\RoundRule;
 use App\Features\Judging\Actions\Engines\TabulateAverage;
 use App\Features\Judging\Actions\Engines\TabulateRankSum;
+use App\Features\Judging\Actions\Engines\TabulateTrimmedMean;
 use App\Features\Judging\DTOs\JudgingSetupData;
 use App\Features\Judging\DTOs\TabulatedEntry;
 use App\Features\Judging\DTOs\TabulationData;
@@ -21,6 +23,7 @@ use App\Features\Judging\Models\Tabulation;
 use App\Features\Judging\Policies\JudgingAccess;
 use App\Features\Judging\Support\JudgingAuthorizer;
 use App\Features\Judging\Support\LoadedTabulation;
+use App\Features\Judging\Support\RoundCombiner;
 use App\Features\Judging\Support\RoundEntries;
 use App\Features\Judging\Support\RoundProgress;
 use App\Features\Judging\Support\SetupReader;
@@ -51,9 +54,11 @@ final readonly class TabulateRoundAction
         private SetupReader $setups,
         private RoundProgress $progress,
         private RoundScope $scopes,
+        private RoundCombiner $combiner,
         private TabulationInputs $inputs,
         private TabulateAverage $average,
         private TabulateRankSum $rankSum,
+        private TabulateTrimmedMean $trimmedMean,
         private SubmitResultAction $submit,
         private Dispatcher $dispatcher,
         private Clock $clock,
@@ -95,13 +100,22 @@ final readonly class TabulateRoundAction
         $entryIds = $this->roundEntries->idsOf($round);
         $loaded = $this->inputs->load($setup, $setup->method, $round->id, $entryIds, $snapshot);
         $isFinalRanking = $this->scopes->resultRoundId($event, $round) === null;
-        $existing = Tabulation::query()->where('round_id', $round->id)->where('inputs_hash', $loaded->inputsHash)->first();
+        $combined = $this->scopes->combinedRounds($event, $round);
+
+        try {
+            $earlier = $combined === [] ? [] : $this->combiner->earlier($combined, $round->id);
+        } catch (TabulationBlockedException $tabulationBlockedException) {
+            return $this->blocked($event, $round, $tabulationBlockedException);
+        }
+
+        $inputsHash = $combined === [] ? $loaded->inputsHash : $this->combiner->hash($loaded->inputsHash, $earlier);
+        $existing = Tabulation::query()->where('round_id', $round->id)->where('inputs_hash', $inputsHash)->first();
 
         if ($existing instanceof Tabulation) {
             return new TabulationData($existing->id, $existing->result_version_id, $isFinalRanking, true);
         }
 
-        return $this->store($actor, $event, $round, $setup, $loaded, $isFinalRanking);
+        return $this->store($actor, $event, $round, $setup, $loaded, $isFinalRanking, $combined, $earlier, $inputsHash);
     }
 
     private function refusal(JudgingSetupData $setup): ?TabulationBlockedException
@@ -115,6 +129,10 @@ final readonly class TabulateRoundAction
         return $setup->isReadyForScoring() ? null : TabulationBlockedException::setupIncomplete();
     }
 
+    /**
+     * @param  list<RoundData>  $combined
+     * @param  array<int, Tabulation>  $earlier
+     */
     private function store(
         ActorData $actor,
         EventData $event,
@@ -122,10 +140,19 @@ final readonly class TabulateRoundAction
         JudgingSetupData $setup,
         LoadedTabulation $loaded,
         bool $isFinalRanking,
+        array $combined,
+        array $earlier,
+        string $inputsHash,
     ): TabulationData|TabulationBlockedException {
         try {
-            $result = $setup->method === JudgeMethod::RankSum ? $this->rankSum->execute($loaded->input) : $this->average->execute($loaded->input);
-            $version = $this->submit->execute($actor, $this->newResult($event, $round, $result->entries, $result->judgeCount, $isFinalRanking, $setup->method));
+            $result = match ($setup->method) {
+                JudgeMethod::RankSum => $this->rankSum->execute($loaded->input),
+                JudgeMethod::TrimmedMean => $this->trimmedMean->execute($loaded->input),
+                default => $this->average->execute($loaded->input),
+            };
+            $version = $this->submit->execute($actor, $combined === []
+                ? $this->newResult($event, $round, $result->entries, $this->remarks($result->judgeCount, $setup->method), $isFinalRanking)
+                : $this->newResult($event, $round, $this->combiner->combine($event->roundRule, $loaded->input->entryIds, $combined, $earlier, $round->id, $result), $this->combinedRemarks($event->roundRule, count($combined)), $isFinalRanking));
         } catch (ProblemException $problemException) {
             return $this->blocked($event, $round, TabulationBlockedException::resultRefused($problemException->problemDetail()));
         }
@@ -134,7 +161,7 @@ final readonly class TabulateRoundAction
         $tabulation->fill([
             'round_id' => $round->id,
             'method' => $setup->method,
-            'inputs_hash' => $loaded->inputsHash,
+            'inputs_hash' => $inputsHash,
             'output' => $result->toArray(),
             'result_version_id' => $version->id,
         ]);
@@ -146,23 +173,54 @@ final readonly class TabulateRoundAction
         return new TabulationData($tabulation->id, $version->id, $isFinalRanking, false);
     }
 
+    private function remarks(int $judgeCount, JudgeMethod $method): string
+    {
+        return "Tabulated from {$judgeCount} judges by the ".mb_strtolower($method->getLabel()).' method.';
+    }
+
+    private function combinedRemarks(RoundRule $rule, int $roundCount): string
+    {
+        return "Combined from {$roundCount} judged rounds by the ".mb_strtolower($rule->getLabel()).' rule.';
+    }
+
     /**
      * @param  list<TabulatedEntry>  $entries
      */
-    private function newResult(EventData $event, RoundData $round, array $entries, int $judgeCount, bool $isFinalRanking, JudgeMethod $method): NewResultData
+    private function newResult(EventData $event, RoundData $round, array $entries, string $remarks, bool $isFinalRanking): NewResultData
     {
         return new NewResultData(
             eventId: $event->id,
             roundId: $isFinalRanking ? null : $round->id,
             clientUuid: null,
             clientCreatedAt: null,
-            entries: array_map(
-                static fn (TabulatedEntry $entry): ResultEntryData => new ResultEntryData($entry->entryId, EntryStatus::Competing, $entry->rank, $entry->totalThousandths),
-                $entries,
-            ),
-            remarks: "Tabulated from {$judgeCount} judges by the ".mb_strtolower($method->getLabel()).' method.',
+            entries: [
+                ...array_map(
+                    static fn (TabulatedEntry $entry): ResultEntryData => new ResultEntryData($entry->entryId, EntryStatus::Competing, $entry->rank, $entry->totalThousandths),
+                    $entries,
+                ),
+                ...($round->isTiebreaker ? [] : $this->cutEntries($event, $entries)),
+            ],
+            remarks: $remarks,
             photosExpected: 0,
         );
+    }
+
+    /**
+     * @param  list<TabulatedEntry>  $entries
+     * @return list<ResultEntryData> The entries a pageant cut left out of this segment, listed without a place
+     */
+    private function cutEntries(EventData $event, array $entries): array
+    {
+        $scored = array_map(static fn (TabulatedEntry $entry): int => $entry->entryId, $entries);
+        $absent = [];
+
+        foreach ($this->events->entries($event->id) as $entry) {
+            if (! in_array($entry->id, $scored, true)) {
+                $absent[] = new ResultEntryData($entry->id, EntryStatus::NoShow, null, null);
+            }
+        }
+
+        return $absent;
     }
 
     private function blocked(EventData $event, RoundData $round, TabulationBlockedException $exception): TabulationBlockedException
