@@ -23,6 +23,7 @@ final readonly class ReportTable
      * @param  iterable<int, list<int|float|string|null>>  $rows
      * @param  list<string>  $filters
      * @param  list<string>  $notes
+     * @param  list<array{name: string, affiliation: string|null}>  $signatures
      */
     public function __construct(
         public string $title,
@@ -40,6 +41,8 @@ final readonly class ReportTable
         public iterable $rows,
         public ReportOrientation $orientation,
         public array $notes = [],
+        public string $paper = 'a4',
+        public array $signatures = [],
     ) {}
 
     /**

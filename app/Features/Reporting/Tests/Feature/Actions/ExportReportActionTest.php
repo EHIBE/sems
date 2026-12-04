@@ -162,6 +162,28 @@ describe('pdf', function (): void {
             ->and(ReportFiles::pdfText($bytes))->toContain('Page '.$pages.' of '.$pages)->toContain('T500');
     });
 
+    it('prints a score sheet on US Letter portrait with a signature line for each judge', function (): void {
+        $data = new ExportReportData(
+            kind: ReportKind::ScoreSheet,
+            format: ReportFormat::Pdf,
+            columns: ['Entry', 'Stage presence', 'Technique', 'Audience impact', 'Communication', 'Poise', 'Total', 'Place', 'Note'],
+            rows: [['BC', '9', '9', '9', '9', '9', '90', '1st', '']],
+            rowCount: 1,
+            filters: ['Judge: HYS-J01'],
+            signatures: [['name' => 'Maria Santos', 'affiliation' => 'Notre Dame of Dadiangas University'], ['name' => 'Jose Cruz', 'affiliation' => null]],
+        );
+
+        $bytes = ReportFiles::bytes(exportReport($data, Users::actor(Role::Tabulator)));
+        $text = ReportFiles::pdfText($bytes);
+
+        expect($bytes)->toMatch('/MediaBox \[0\.?0* 0\.?0* 612\.?0* 792\.?0*\]/')
+            ->and($text)->toContain('Score sheet')
+            ->toContain('Maria Santos')
+            ->toContain('Notre Dame of Dadiangas University')
+            ->toContain('Jose Cruz')
+            ->and(AuditRows::all('report.exported')[0]['after']['report'] ?? null)->toBe('score-sheet');
+    });
+
     it('prints the projected and rehearsal bands', function (): void {
         DB::table('editions')->update(['kind' => 'rehearsal']);
 

@@ -104,6 +104,25 @@
         </div>
     @endif
 
+    @if ($table->signatures !== [])
+        <table class="layout signatures">
+            @foreach (array_chunk($table->signatures, 2) as $pair)
+                <tr>
+                    @foreach ($pair as $signature)
+                        <td class="signature">
+                            <div class="signature-line"></div>
+                            <div class="signature-name">{{ $signature['name'] }}</div>
+                            <div class="signature-affiliation">{{ $signature['affiliation'] ?? '' }}</div>
+                        </td>
+                    @endforeach
+                    @if (count($pair) === 1)
+                        <td class="signature"></td>
+                    @endif
+                </tr>
+            @endforeach
+        </table>
+    @endif
+
     <p class="end-note">End of report · {{ count($rows) }} {{ count($rows) === 1 ? 'row' : 'rows' }}</p>
 </body>
 </html>

@@ -20,6 +20,7 @@ enum ReportKind: string
     case Venues = 'venues';
     case ResultFeed = 'result-feed';
     case AuditLog = 'audit-log';
+    case ScoreSheet = 'score-sheet';
 
     private const int ROW_CAP = 5000;
 
@@ -44,6 +45,7 @@ enum ReportKind: string
             self::Venues => 'Venues',
             self::ResultFeed => 'Result feed',
             self::AuditLog => 'Audit log',
+            self::ScoreSheet => 'Score sheet',
         };
     }
 
@@ -54,6 +56,11 @@ enum ReportKind: string
         }
 
         return $this === self::AuditLog ? self::AUDIT_ROW_CAP : self::ROW_CAP;
+    }
+
+    public function paper(): string
+    {
+        return $this === self::ScoreSheet ? 'letter' : 'a4';
     }
 
     public function needsDateRange(): bool

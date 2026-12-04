@@ -53,7 +53,7 @@ final readonly class PdfReportWriter implements ReportWriter
             'defaultFont' => self::FONT,
             'defaultPaperSize' => self::PAPER,
         ]));
-        $dompdf->setPaper(self::PAPER, $table->orientation === ReportOrientation::Landscape ? 'landscape' : 'portrait');
+        $dompdf->setPaper($table->paper, $table->orientation === ReportOrientation::Landscape ? 'landscape' : 'portrait');
         $dompdf->loadHtml($this->html($table, $rows));
         $dompdf->render();
         $this->numberPages($dompdf);
