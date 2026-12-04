@@ -47,11 +47,11 @@ The full runbook, with every command, is [23 Event-day runbook](../23-runbook.md
 
 - The incident lead keeps the **System health** page open on their phone.
 - COA works the queue oldest first.
-- SSG watches the public board. TVP posts verified results.
+- SSG watches the public board and its **Result monitor**, which shows results once COA approves them. TVP posts verified results.
 - A schedule change made by the SSG liaison shows publicly on `/schedule` when viewers reload, within about a minute and a half, with a Rescheduled tag.
 - Paper results go to the COA desk and are entered with the reason "late entry from paper".
 - A round robin and final whose Final reads **Waiting for the league tie** needs COA: decide with the event officials and use **Settle league tie** with the reason.
-- The Telegram groups get the same short alerts as the bell, and `/pending` in the COA or SSG group lists what waits. The panel stays the place to act. If Telegram stops, nothing else stops.
+- The Telegram groups get the same alerts as the bell. The SSG group hears only about approved, corrected and locked results (D217). `/pending` in the COA group lists what waits. The panel stays the place to act. If Telegram stops, nothing else stops.
 
 ## Pageant day
 
@@ -107,4 +107,4 @@ Before the event the level is set at the 20 November checkpoint. On the day, the
 - [ ] After the last event day: COA locks every scored event, then runs the final deliberation, approves or rejects every pending deduction report, assigns every award winner (**Assign award winner** on the consolidation board) and finalizes it with a note.
 - [ ] Next day: check every approved result is published and the final deliberation is finalized, then SSG closes the edition. The close is refused while the deliberation is in progress. The final snapshot carries the totals after deductions. Write the after-action notes, rotate the secrets (the Telegram bot token too), and hold the retrospective within a week.
 
-Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), OI-42, D64, D79 to D96, D117 to D119, D134, D152, D154, OI-250, FR-PUB-015, D174 to D179, D183 to D187, D192 to D198.
+Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D216, D217, OI-42, D64, D79 to D96, D117 to D119, D134, D152, D154, OI-250, FR-PUB-015, D174 to D179, D183 to D187, D192 to D198.

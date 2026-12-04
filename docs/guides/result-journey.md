@@ -18,12 +18,12 @@ The staff screens show the same three checkpoints: **Sent**, **Verified**, **Rel
 ## Step by step
 
 1. **At the venue.** The referee or scorer fills in the paper score sheet as usual. The volunteer enters the final ranking in the volunteer app and takes a photo of the sheet. With no signal, the result waits in the app's **Queue** and goes out on its own when the phone is back online. The volunteer can also press **Sync now**.
-2. **Sent.** The result is now in the COA queue. For about 10 minutes after sending, the volunteer can still change it. After that, only COA can.
+2. **Sent.** The result is now in the COA queue. TVP sees it at once, marked unverified. SSG does not see it yet (D216). For about 10 minutes after sending, the volunteer can still change it. After that, only COA can.
 3. **Checked by COA.** A COA member opens the result. It is then reserved for that member for a short time, so two people do not check the same thing. COA compares it with the photo and either:
    - **approves** it, or
    - **corrects** it, with a written reason, and approves the corrected version, or
    - **rejects** it with a reason. The volunteer sees the reason and sends a new version.
-4. **Verified.** An approved result counts in the official standings at once. SSG, COA and TVP see it in their panels. TVP sees it marked as verified.
+4. **Verified.** An approved result counts in the official standings at once. SSG, COA and TVP see it in their panels; for SSG this is the first time it appears, and SSG's Telegram group gets its first alert about it (D216, D217). TVP sees it marked as verified.
 5. **Released.** The public page waits for the release delay that SSG sets (120 minutes unless SSG changes it). A timer runs every minute and publishes every result whose time has come. The public page checks for news every 30 seconds, so a viewer sees the change within about two minutes of the release time.
 
 How a verified result moves the standings depends on the edition's method, which SSG sets.
@@ -106,4 +106,4 @@ stateDiagram-v2
 
 The full state machine, with every rule and every transition, is in [11 Verification and audit](../11-verification-and-audit.md).
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, D133 to D136, D151 to D153, PUB-09, D174, D175, D177, D179, D183 to D187, D192 to D198.
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, D133 to D136, D151 to D153, PUB-09, D174, D175, D177, D179, D183 to D187, D192 to D198, D216, D217.
