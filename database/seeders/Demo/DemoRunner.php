@@ -33,6 +33,7 @@ final readonly class DemoRunner
         private EventCatalog $catalog,
         private FileDeductionReportAction $fileDeductionReport,
         private RecordAdditionRankingAction $recordAdditionRanking,
+        private DemoCoverage $coverage,
     ) {}
 
     public function seed(ScenarioClock $clock, DemoCalendar $calendar, DemoCredentials $credentials, CarbonImmutable $now): bool
@@ -43,6 +44,7 @@ final readonly class DemoRunner
         $this->seedAwards($world, $cast);
         $this->history->play($world, $clock, $now);
         $this->seedCategoryDeductionAndWow($world, $cast, $now);
+        $this->coverage->seed($world);
 
         return $noticeWasSeeded;
     }

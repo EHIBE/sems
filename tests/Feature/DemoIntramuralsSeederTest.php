@@ -23,6 +23,7 @@ use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\Demo\DemoBracketSpec;
+use Database\Seeders\Demo\DemoCoverage;
 use Database\Seeders\Demo\DemoEventSpec;
 use Database\Seeders\Demo\DemoGuard;
 use Database\Seeders\Demo\DemoResultSteps;
@@ -272,6 +273,25 @@ function demoBracketStates(string $event): array
 
     return $states;
 }
+
+it('seeds TVP staff with one deactivated writer, covers most rounds of today and marks two official rounds for the pubmat flow', function (): void {
+    seed(DemoIntramuralsSeeder::class);
+
+    $ids = static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0;
+    $today = DB::table('rounds')->where('day_number', DemoScenario::TODAY_DAY)->pluck('id')->map($ids)->all();
+    $covered = DB::table('coverage_assignments')->distinct()->pluck('round_id')->map($ids)->all();
+    $statuses = DB::table('round_editorial_statuses')->join('rounds', 'rounds.id', '=', 'round_editorial_statuses.round_id')->orderBy('status')->get(['round_editorial_statuses.status', 'round_editorial_statuses.post_url', 'rounds.official_version_id']);
+
+    expect(DB::table('publication_staff')->count())->toBe(6)
+        ->and(DB::table('publication_staff')->where('is_active', false)->pluck('name')->all())->toBe([DemoCoverage::INACTIVE_WRITER])
+        ->and(array_diff($covered, $today))->toBe([])
+        ->and(count($covered))->toBe(count($today) - intdiv(count($today), 4))
+        ->and(DB::table('coverage_assignments')->count())->toBe(2 * count($covered))
+        ->and($statuses->pluck('status')->all())->toBe(['posted', 'pubmat_created'])
+        ->and($statuses->first()?->post_url)->toBe(DemoCoverage::POST_URL)
+        ->and($statuses->every(fn (object $row): bool => $row->official_version_id !== null))->toBeTrue()
+        ->and(DB::table('audit_log')->where('action', 'editorial_status.changed')->count())->toBe(2);
+});
 
 it('seeds five double elimination events and a round robin event through the bracket generator, with the matches played so far', function (): void {
     seed(DemoIntramuralsSeeder::class);
