@@ -5,9 +5,9 @@
 | Topic | Which events notify whom, through which channels, with what payload, retry and fallback |
 | Answers | Who is told when a result changes. Which channels are MVP, R2 or Stretch and what each costs and risks. What happens when a channel fails. Why Telegram and not Messenger |
 | Owns IDs | Rules `NTF-01` to `NTF-08`. Requirements are `FR-NTF-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D3 (notifications through all four channels), D117 to D119 (Telegram), ADR-17 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D3 (notifications through all four channels), D117 to D119 (Telegram), D217 and D219 (SEMS-81), ADR-17 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (domain events), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [18-privacy.md](18-privacy.md) |
-| Status | Reverb and database notifications are built. Telegram staff group alerts and the read-only bot are built in SEMS-60 on 2026-11-25 (D117 to D119), not checked with a real bot (OI-210), and deployed only with the approval of COA and the SSG liaison (INF-10). Web push, Messenger, email, preferences and the digest are not (OI-67). Checked 2026-11-01, the SEMS-19 republish on 2026-11-03, channel names, recipient groups and deep links on 2026-11-09 (SEMS-33, D55). History in [30-change-log.md](30-change-log.md) sections L, O (SEMS-19) and AJ (SEMS-60) |
+| Status | Reverb and database notifications are built. Telegram staff group alerts and the read-only bot are built in SEMS-60 on 2026-11-25 (D117 to D119), not checked with a real bot (OI-210), and deployed only with the approval of COA and the SSG liaison (INF-10). Web push, Messenger, email, preferences and the digest are not (OI-67). Checked 2026-11-01, the SEMS-19 republish on 2026-11-03, channel names, recipient groups and deep links on 2026-11-09 (SEMS-33, D55). Updated 2026-12-04 in SEMS-81: SSG gets no notice of a result that is not approved, `/pending` answers in the tabulator group only (D217), and result alerts on Telegram carry a status tag and a result block (D219). History in [30-change-log.md](30-change-log.md) sections L, O (SEMS-19), AJ (SEMS-60) and AX (SEMS-81) |
 
 ## Rules
 
@@ -53,26 +53,26 @@ The feature flags `flags.notifications.database` and `flags.notifications.reverb
 
 ## Events and recipients
 
-"Yes" means the role is notified. The NDDU labels of the staff columns are SSG (organizer), COA (tabulator), TVP (publication) and JPG (admin). A `super_admin` gets what an admin gets. The domain event that triggers each row is in [05-feature-map.md](05-feature-map.md). The type column is the `NotificationType` value that appears in `notification_log` and in the realtime message name. Since SEMS-60 every "Yes" in a staff column also goes to that role's Telegram group when an admin has set its chat id and the Telegram flag is on (D117). The volunteer and judge columns never reach Telegram (NTF-08).
+"Yes" means the role is notified. The NDDU labels of the staff columns are SSG (organizer), COA (tabulator), TVP (publication) and JPG (admin). A `super_admin` gets what an admin gets. The domain event that triggers each row is in [05-feature-map.md](05-feature-map.md). The type column is the `NotificationType` value that appears in `notification_log` and in the realtime message name. Since SEMS-60 every "Yes" in a staff column also goes to that role's Telegram group when an admin has set its chat id and the Telegram flag is on (D117). The volunteer and judge columns never reach Telegram (NTF-08). Since SEMS-81 the Organizer column is "-" for every result that is not approved, and for the forfeit, round tabulated and queue age rows, on every channel (`NotificationType::reachesOrganizer()`, D217). SSG keeps approved, corrected and locked results and the judging alerts.
 
 | Event | Type | Organizer | Tabulator | Publication | Volunteer (owner) | Judge | Admin |
 |---|---|---|---|---|---|---|---|
-| Result submitted | `result.submitted` | Yes | Yes | Yes | Confirmation | - | - |
+| Result submitted | `result.submitted` | - (D217) | Yes | Yes | Confirmation | - | - |
 | Result under review | `result.under_review` | - | Yes (claimant shown) | Yes | Yes (the owner, or the assigned volunteers when there is none) | - | - |
 | Result approved | `result.approved` | Yes | Yes | Yes | Yes | - | - |
 | Result corrected | `result.corrected` | Yes | Yes | Yes | Yes (with the changed fields, up to 5, and the reason) | - | - |
-| Result rejected | `result.rejected` | Yes | Yes | Yes | Yes (with reason) | - | - |
-| Result reopened | `result.reopened` | Yes | Yes | Yes | - | - | - |
+| Result rejected | `result.rejected` | - (D217) | Yes | Yes | Yes (with reason) | - | - |
+| Result reopened | `result.reopened` | - (D217) | Yes | Yes | - | - | - |
 | Result locked | `result.locked` | Yes | Yes | Yes | - | - | - |
 | Late evidence attached | `result.late_evidence` | - | Yes | - | - | - | - |
-| Forfeit reported | `forfeit.reported` | Yes | Yes | Yes | Confirmation | - | - |
+| Forfeit reported | `forfeit.reported` | - (D217) | Yes | Yes | Confirmation | - | - |
 | Judge locked a round | `judging.round_locked` | Yes | Yes | Yes | - | Confirmation | - |
-| Round tabulated | `judging.round_tabulated` | Yes | Yes | Yes | - | - | - |
+| Round tabulated | `judging.round_tabulated` | - (D217) | Yes | Yes | - | - | - |
 | Tabulation blocked | `judging.tabulation_blocked` | Yes | Yes | - | - | - | - |
 | Judge unlocked | `judging.unlocked` | Yes | Yes | - | - | Yes | - |
 | Public release done (only when the run released at least one result) | `release.completed` | Yes | Yes | Yes | - | - | - |
 | Schedule changed | `schedule.changed` | Yes | Yes | Yes | Assigned volunteers | Assigned judges | - |
-| Queue age over threshold | `verification.queue_age_exceeded` | Yes | Yes (cannot mute) | - | - | - | - |
+| Queue age over threshold | `verification.queue_age_exceeded` | - (D217) | Yes (cannot mute) | - | - | - | - |
 | Release lag, failed jobs, scheduler stale, late backup or low disk space | `health.alert` | - | - | - | - | - | Yes |
 
 The queue-age and health alerts repeat at most every 30 minutes while the condition lasts. Their thresholds are the settings `verification.sla_minutes` (30), `health.release_lag_minutes` (5), `health.failed_jobs_threshold` (1) and `health.scheduler_stale_minutes` (3) ([07-data-model.md](07-data-model.md)).
@@ -109,11 +109,11 @@ All channels derive from one notification object (`NotificationMessage`). The re
 | url | Deep link to the panel page or PWA screen, for example `/tabulator/review/502` for a tabulator, `/volunteer/events/42` for a volunteer, `/judge/rounds/7` for a judge. As built `DeepLinks` turns the path into an absolute URL on the application URL (`UrlGenerator::to`), so the stored value is the full address, not the bare path. Notifications stored before SEMS-33 keep links to the old paths (`/coa/...`), which now answer 404 (OI-146) |
 | occurred_at | ISO 8601 with offset +08:00 |
 
-Summaries are one line and never list scores. Reasons are cut at 200 characters, correction changes at 5 lines of 60 characters, and a health alert at 280. The `status` is a short label of the type (Submitted, Under review, Verified, Corrected, Rejected, Reopened, Late evidence, Forfeit reported, Locked, Tabulated, Blocked, Unlocked, Rescheduled, Released, Overdue, or the alert severity). The Filament database notification stores the title, body, status, icon and an Open button built from the same message, with the text escaped.
+Summaries are one line and never list scores. The Telegram result block is built apart from the summary and does list them (D219, below). Reasons are cut at 200 characters, correction changes at 5 lines of 60 characters, and a health alert at 280. The `status` is a short label of the type (Submitted, Under review, Verified, Corrected, Rejected, Reopened, Late evidence, Forfeit reported, Locked, Tabulated, Blocked, Unlocked, Rescheduled, Released, Overdue, or the alert severity). The Filament database notification stores the title, body, status, icon and an Open button built from the same message, with the text escaped.
 
 Web push payload stays under about 4 KB (planned, not built). Telegram text stays within the 4,096 character message limit (Bot API 10.5, checked in SEMS-60): a reply drops whole lines and ends with "More not shown." when it would pass 4,096 bytes.
 
-Telegram alert as built (D117). The template planned before SEMS-60 listed the ranks and is not used, because summaries never list scores or ranks:
+Telegram alert as built (D117). The template planned before SEMS-60 listed the ranks and was not used. Since SEMS-81 this three-line form is kept for alerts that are not about a result (schedule, judging, release, health):
 
 ```
 <b>[VERIFIED]</b> Basketball (Sports)
@@ -122,6 +122,8 @@ Basketball final ranking verified. Public release at 16:05.
 ```
 
 Line 1 is the status label in capitals, the event and the category. Line 2 is the summary. Line 3 is the edition and the time in Manila. An **Open** button carries the deep link. The text is sent in HTML parse mode with link previews off, and every stored text is escaped.
+
+Telegram result alerts as built in SEMS-81 (D219), in all four groups. Every alert starts with `<b>[STATUS]</b>`. A submitted, approved or corrected result adds a result block built by `MessageFormatter` from the same `SummaryInput` as the copy summary (`ResultSummaries::forVersion`, D218): `🎯 <b>CATEGORY EVENTS</b>`, the event in capitals (with "FINAL RESULTS" for the final ranking), the round, then for a match the two teams over their scores in a `<pre>` block, "Winner: <b>BC</b> ❤️" (or "Draw") and the periods, or for a ranking one place line per team with its heart. The heart comes from the team fill colour by hue; grey fills give 🤍 or 🖤. Every other result alert is one line: `<b>[REJECTED]</b> Basketball (Men) · Championship Game` (the round, or "Final ranking"). The block names no volunteer or judge. Worked example: EX-N in [09-scoring-rules.md](09-scoring-rules.md).
 
 ## Retry, rate limits and fallback
 
@@ -172,7 +174,7 @@ Commands (registry `TelegramFeatureProvider::COMMANDS`, so `/help`, `/start` and
 | `/schedule [today\|tomorrow\|YYYY-MM-DD]` | The sessions of a Manila day with Previous day and Next day buttons |
 | `/live` | Sessions started and not ended, or started today with no end time |
 | `/upcoming` | The next 10 sessions, grouped by day |
-| `/pending` | Only in the chat set as the tabulator or organizer group, checked on every call. The results in the review queue (event, category, scope, state, age in minutes) and today's scored, non-judged events of the current edition whose session started today and that have no final ranking yet, or only a draft, rejected or discarded version. Elsewhere: "This command works only in the tabulator or organizer group linked to SEMS." Only for a sender on `TELEGRAM_AUTHORIZED_USERS` (D120) |
+| `/pending` | Only in the chat set as the tabulator group, checked on every call (D217, SEMS-81; the organizer group lost it). The results in the review queue (event, category, scope, state, age in minutes) and today's scored, non-judged events of the current edition whose session started today and that have no final ranking yet, or only a draft, rejected or discarded version. Elsewhere: "This command works only in the tabulator group linked to SEMS." Only for a sender on `TELEGRAM_AUTHORIZED_USERS` (D120) |
 | `/link` | The chat id, the chat kind, the roles whose alerts the chat gets, and how an admin links it. Only for a sender on `TELEGRAM_AUTHORIZED_USERS` (D120) |
 
 The standings, medal, department and result commands read only the newest released public snapshot through PublicRanking's `ShowPublishedSnapshotAction`, the same document as the public page. While the standings curtain is on (D101 to D106) they answer "Standings are hidden" with the headline, the message and the reveal time; `/results` still lists `recent`, which stays public under the curtain (OI-198). Before the first release they answer "No standings yet. Standings appear after the first verified result is released." The schedule commands read the Events contract `PublicSchedule`, the same source as `/schedule`. Session lines show the time, event, category, round or session label, venue and teams, and a two-team session as "A vs B". Since SEMS-67 the scheduled rounds are listed beside the sessions, a match round reads "CEAT vs SHS" or "Winner of Round 1 vs Winner of Round 2" while a side is not known, and the category carries the event span only for a multi-day event, for example "Basketball (Men) (Sports, Day 1 to Day 5)" (D133, D137). Scores and round results are never shown.
