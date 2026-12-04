@@ -8,7 +8,7 @@ use App\Features\Notifications\DTOs\PlannedNotification;
 use App\Features\Notifications\Enums\DeliveryStatus;
 use App\Features\Notifications\Enums\NotificationChannel;
 use App\Features\Notifications\Events\NotificationPrepared;
-use App\Features\Notifications\Listeners\BroadcastRealtimeOnPrepared;
+use App\Features\Notifications\Listeners\DeliverNotificationOnPrepared;
 use App\Features\Notifications\Listeners\PrepareNotificationsOnDomainEvent;
 use App\Features\Notifications\Listeners\StoreDatabaseNotificationsOnPrepared;
 use App\Features\Notifications\Models\NotificationLogEntry;
@@ -265,7 +265,7 @@ it('lets the broadcast listener fail so that the queue retries while the databas
     $prepared = new NotificationPrepared($plan);
 
     $attempt = function () use ($prepared): void {
-        resolve(BroadcastRealtimeOnPrepared::class)->handle($prepared);
+        resolve(DeliverNotificationOnPrepared::class)->handle($prepared);
     };
 
     expect($attempt)->toThrow(BroadcastException::class);
