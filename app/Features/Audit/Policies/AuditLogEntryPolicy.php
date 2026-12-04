@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Audit\Policies;
 
 use App\Features\Audit\Models\AuditLogEntry;
+use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\Actor;
 use App\Shared\Authorization\Role;
@@ -41,6 +42,26 @@ final class AuditLogEntryPolicy
         AuditSubject::Venue,
     ];
 
+    /**
+     * The result subjects whose rows the organizer reads only for these actions (D216).
+     */
+    public const array RESULT_SUBJECTS = [
+        AuditSubject::ResultVersion,
+        AuditSubject::ResultEntry,
+    ];
+
+    /**
+     * The result actions the organizer reads: approval and what follows it.
+     */
+    public const array OFFICIAL_RESULT_ACTIONS = [
+        AuditAction::ResultApproved,
+        AuditAction::ResultCorrected,
+        AuditAction::ResultLocked,
+        AuditAction::ResultReopenApproved,
+        AuditAction::ResultPublished,
+        AuditAction::ResultReleaseScheduled,
+    ];
+
     public function viewAny(Actor $user): bool
     {
         return $user->toActorData()->hasRole(Role::Tabulator, Role::Admin);
@@ -57,7 +78,15 @@ final class AuditLogEntryPolicy
             return false;
         }
 
-        return ! $entry instanceof AuditLogEntry || in_array($entry->subject_type, self::SCOPED_SUBJECTS, true);
+        if (! $entry instanceof AuditLogEntry) {
+            return true;
+        }
+
+        if (in_array($entry->subject_type, self::RESULT_SUBJECTS, true)) {
+            return in_array($entry->action, self::OFFICIAL_RESULT_ACTIONS, true);
+        }
+
+        return in_array($entry->subject_type, self::SCOPED_SUBJECTS, true);
     }
 
     public function create(): bool

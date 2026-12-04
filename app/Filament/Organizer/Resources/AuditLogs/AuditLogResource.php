@@ -11,6 +11,7 @@ use App\Filament\Components\Queries\EditionScope;
 use App\Filament\Components\Resources\AuditLogResourceBase;
 use App\Filament\Components\Tables\AuditLogTable;
 use App\Filament\Organizer\Resources\AuditLogs\Pages\ListAuditLogEntries;
+use App\Shared\Audit\AuditSubject;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Auth\Access\Response;
@@ -38,7 +39,10 @@ final class AuditLogResource extends AuditLogResourceBase
         $editionId = EditionScope::current()?->id;
 
         return parent::getEloquentQuery()->where(static function (Builder $query) use ($editionId): void {
-            $query->where(static fn (Builder $inEdition): Builder => $inEdition->where('edition_id', $editionId ?? 0)->whereIn('subject_type', AuditLogEntryPolicy::SCOPED_SUBJECTS))
+            $query->where(static fn (Builder $inEdition): Builder => $inEdition->where('edition_id', $editionId ?? 0)->where(static function (Builder $readable): void {
+                $readable->whereIn('subject_type', array_filter(AuditLogEntryPolicy::SCOPED_SUBJECTS, static fn (AuditSubject $subject): bool => ! in_array($subject, AuditLogEntryPolicy::RESULT_SUBJECTS, true)))
+                    ->orWhere(static fn (Builder $result): Builder => $result->whereIn('subject_type', AuditLogEntryPolicy::RESULT_SUBJECTS)->whereIn('action', AuditLogEntryPolicy::OFFICIAL_RESULT_ACTIONS));
+            }))
                 ->orWhere(static fn (Builder $shared): Builder => $shared->whereNull('edition_id')->whereIn('subject_type', AuditLogEntryPolicy::SHARED_SUBJECTS));
         });
     }
