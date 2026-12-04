@@ -31,6 +31,10 @@ final readonly class RateLimiters
 
     public const int TELEGRAM_WEBHOOK_PER_MINUTE = 300;
 
+    public const string PUSH_SUBSCRIPTION = 'sems-push-subscription';
+
+    public const int PUSH_SUBSCRIPTION_PER_MINUTE = 10;
+
     public function __construct(private Repository $config) {}
 
     public function register(): void
@@ -50,6 +54,11 @@ final readonly class RateLimiters
             self::API_READ,
             fn (Request $request): Limit => Limit::perMinute($this->limit('read_per_minute', 240))
                 ->by($this->tokenKey($request)),
+        );
+
+        RateLimiter::for(
+            self::PUSH_SUBSCRIPTION,
+            fn (Request $request): Limit => Limit::perMinute(self::PUSH_SUBSCRIPTION_PER_MINUTE)->by($this->tokenKey($request)),
         );
 
         RateLimiter::for(
