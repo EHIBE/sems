@@ -5,9 +5,9 @@
 | Topic | Server sizing, hosting options, processes, backups, environments, deployment and cost |
 | Answers | What server is the minimum. What breaks first. What to ask NDDU IT. Which processes run. How backups and restores work. How a release is deployed and rolled back. What it costs |
 | Owns IDs | Rules `INF-01` to `INF-10` |
-| Decisions | D19, D20, D29, ADR-05, ADR-21, ADR-22, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D19, D20, D29, D223, ADR-05, ADR-21 (superseded), ADR-22, ADR-27, ADR-47 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [06-tech-stack.md](06-tech-stack.md), [14-public-ranking.md](14-public-ranking.md), [17-security.md](17-security.md), [23-runbook.md](23-runbook.md) |
-| Status | Matches `deploy/` as of 2026-11-01, with `location = /schedule` added on 2026-11-12 (SEMS-45, D64). The Jenkins test server and `TRUSTED_PROXIES` added on 2026-11-19 (SEMS-55, D97 to D100). The Telegram keys, egress and webhook added on 2026-11-25 (SEMS-60, D119). **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Matches `deploy/` as of 2026-11-01, with `location = /schedule` added on 2026-11-12 (SEMS-45, D64). The Jenkins test server and `TRUSTED_PROXIES` added on 2026-11-19 (SEMS-55, D97 to D100). The Telegram keys, egress and webhook added on 2026-11-25 (SEMS-60, D119). The production database corrected to MariaDB 10.11 on 2026-12-04 (SEMS-81, D223, ADR-47). **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Hosting decision
 
@@ -17,7 +17,7 @@ The target is a **university server** with a **VPS fallback** (D20, ADR-22). Lar
 
 | ID | Rule |
 |---|---|
-| INF-01 | One server, one deploy. The only daemons are nginx, PHP-FPM, MySQL, supervisor (which runs the queue workers and Reverb), the queue workers, Reverb and cron. Anything else needs approval |
+| INF-01 | One server, one deploy. The only daemons are nginx, PHP-FPM, MariaDB 10.11 (ADR-47), supervisor (which runs the queue workers and Reverb), the queue workers, Reverb and cron. Anything else needs approval |
 | INF-02 | Public traffic does not reach PHP while the cached shell and the snapshot file are valid |
 | INF-03 | Queue, cache and sessions use the `database` driver until the load test shows a need for Valkey or Redis (ADR-05) |
 | INF-04 | The open-file limit for Reverb is raised and checked in spike S5 |
@@ -65,7 +65,7 @@ The public page has the most requests and costs the least to serve. The expensiv
 | OS and agents | 400 MB |
 | nginx | 50 MB |
 | PHP-FPM, 12 workers at about 60 MB | 720 MB |
-| MySQL 8.4 with a small buffer pool | 512 MB |
+| MariaDB 10.11 with a small buffer pool (ADR-47) | 512 MB |
 | Reverb process | 150 MB |
 | Queue worker and scheduler | 150 MB |
 | Cache (database driver, no daemon) | 0 MB |
@@ -82,7 +82,7 @@ The public page has the most requests and costs the least to serve. The expensiv
 
 A 2 GB machine is not recommended. It may survive with swap, but swapping during the event is a failure mode.
 
-Software needs: PHP 8.4 or 8.5 with extensions (`bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `gd` for photo re-encoding, `exif` for photo orientation when present, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip` for the backup archive, `pcntl` for Reverb), MySQL 8.4 LTS, nginx, supervisor or systemd for the queue worker and Reverb, cron for the scheduler, outbound HTTPS for Telegram, push and the password breach check ([17-security.md](17-security.md)), and the `mysqldump` client for backups (`DB_DUMP_BINARY_PATH` names its folder when it is not on the PATH).
+Software needs: PHP 8.4 or 8.5 with extensions (`bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `gd` for photo re-encoding, `exif` for photo orientation when present, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip` for the backup archive, `pcntl` for Reverb), MariaDB 10.11 LTS (ADR-47, D223; the app SQL also runs on MySQL 8.4), nginx, supervisor or systemd for the queue worker and Reverb, cron for the scheduler, outbound HTTPS for Telegram, push and the password breach check ([17-security.md](17-security.md)), and the `mysqldump` client for backups (`DB_DUMP_BINARY_PATH` names its folder when it is not on the PATH).
 
 ## Processes
 
@@ -171,7 +171,7 @@ Questions for NDDU IT (OI-35, OI-36):
 | 1 | Is a VM or shared hosting offered | VM with root or sudo |
 | 2 | vCPU, RAM, disk and bandwidth available | Meets the server specs above |
 | 3 | PHP version available | 8.4 or 8.5 |
-| 4 | Can MySQL 8.4 LTS be installed or provided | Yes |
+| 4 | Is MariaDB 10.11 LTS provided | Yes. The owner confirmed the server runs it (D223, ADR-47) |
 | 5 | Can we run long-lived processes (queue, Reverb) | Yes |
 | 6 | Can we open a websocket port or proxy `/app` through nginx | Yes |
 | 7 | Can nginx page caching be configured | Yes |
@@ -213,7 +213,7 @@ DigitalOcean lists Singapore among its data centres (the pricing page does not s
 
 | Environment | Purpose |
 |---|---|
-| Local | Development. PHP 8.5 (Herd), Node 22, MySQL 8.4 (a container or a local install). Tests run on SQLite in memory |
+| Local | Development. PHP 8.5 (Herd), Node 22, MySQL 8.4 (a container or a local install), while production runs MariaDB 10.11, so SQL stays portable to both (D223, `MariaDbSyntaxTest`). Tests run on SQLite in memory |
 | Staging | Mirror of production, used for the Rehearsal edition and the load tests |
 | Production | Event use |
 | Test (Jenkins) | QA at `https://test.sems-nddu.site`. One Docker container (nginx, PHP-FPM, supervisor) built and run by the `Jenkinsfile` on the merge into `testing`, behind the host nginx that ends TLS. See [Test server](#test-server) |
@@ -255,7 +255,7 @@ The host nginx ends TLS and proxies plain HTTP to the container, which Jenkins p
 | `APP_URL` | `https://test.sems-nddu.site` | Literal. No `ASSET_URL` |
 | `TRUSTED_PROXIES` | `172.16.0.0/12` | Literal (D98) |
 | `LOG_CHANNEL`, `LOG_LEVEL` | `stack`, `info` | Literal |
-| `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_FOREIGN_KEYS` | `mysql`, `host.docker.internal`, `3306`, `sems-db-testing`, `laravel`, `true` | Literal. MySQL runs on the host |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_FOREIGN_KEYS` | `mysql`, `host.docker.internal`, `3306`, `sems-db-testing`, `laravel`, `true` | Literal. MariaDB 10.11 runs on the host (OI-298); the `mysql` driver connects to it |
 | `DB_PASSWORD` | | Literal, a test-only value (D100) |
 | `SESSION_DRIVER`, `SESSION_SECURE_COOKIE`, `SESSION_EXPIRE_ON_CLOSE` | `database`, `true`, `true` | Literal |
 | `CACHE_STORE`, `QUEUE_CONNECTION`, `FILESYSTEM_DISK` | `database`, `database`, `local` | Literal |

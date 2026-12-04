@@ -96,7 +96,7 @@ Design
 
 Data
 
-- Every schema change is a new reversible migration made with `php artisan make:migration`. Never edit an applied one. Read the live schema first (`php artisan db:table <table>`). Migrations run on MySQL 8.4 and SQLite, so engine-specific SQL needs a driver guard ([07](../07-data-model.md)).
+- Every schema change is a new reversible migration made with `php artisan make:migration`. Never edit an applied one. Read the live schema first (`php artisan db:table <table>`). Migrations run on MariaDB 10.11 in production, MySQL 8.4 in CI and SQLite in tests, so engine-specific SQL needs a driver guard ([07](../07-data-model.md)).
 - Back every validation rule with a storage constraint. Index lookups and joins. No query per item in a loop. Paginate every list: cursor pagination for feeds, 25 by default, 100 at most. Short lists such as assignments and rounds are exempt (API-06 in [08](../08-api.md#conventions)).
 - One `DB::transaction` per multi-step write, with its audit row inside. Events dispatch after commit.
 - Result versions, result entries, verification decisions, locked judge scores, tie decisions and audit rows are append-only. Only the lifecycle columns of `result_versions` move (D26). Standings are recomputed, never edited ([11](../11-verification-and-audit.md)).
@@ -199,7 +199,7 @@ Reference: `database/migrations/2026_10_10_000730_create_attachments_table.php`,
 
 1. Read the table in [07](../07-data-model.md) and the live schema first (`php artisan db:table <table>`, or the migration files).
 2. `php artisan make:migration --no-interaction`. Never edit an applied migration. Every validation rule has a storage constraint, every lookup column an index.
-3. A CHECK constraint goes behind `if (DB::getDriverName() === 'mysql')`. SQLite runs the tests, MySQL 8.4 runs production and the CI job `mysql`.
+3. A CHECK constraint goes behind `if (DB::getDriverName() === 'mysql')`. SQLite runs the tests, MySQL 8.4 runs the CI job `mysql` and may run locally, and MariaDB 10.11 runs production (ADR-47). Keep SQL portable to both: `MariaDbSyntaxTest` refuses `JSON_` functions, `GROUP_CONCAT`, `FIELD(` and `ON DUPLICATE`. A server on the `mariadb` driver skips the guarded checks (OI-301).
 4. The model is `final`, has `#[Fillable([...])]`, `casts()` and `newFactory()`. It lives in the feature's `Models` folder, with no relation to another feature's model.
 5. The factory is `final` in `database/factories` with the states tests need.
 6. Run `php artisan migrate` locally before committing, because the pre-commit hook rewrites the model docblock from the schema (`ide-helper:models -RW`).

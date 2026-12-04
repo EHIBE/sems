@@ -12,7 +12,7 @@ flowchart LR
     N -->|"PHP requests"| P["PHP-FPM: Laravel"]
     N -->|"cached files"| F["standings.json and built assets"]
     N -->|"websocket proxy"| R["Reverb on 127.0.0.1:8080"]
-    P -->|"reads and writes"| M["MySQL 8.4"]
+    P -->|"reads and writes"| M["MariaDB 10.11"]
     Q["2 queue workers"] -->|"jobs"| M
     S["supervisor"] -->|"keeps alive"| Q
     S -->|"keeps alive"| R
@@ -56,7 +56,7 @@ There is no restore command. These are the manual steps.
 1. COA stops approving. Run `php artisan down`.
 2. Pick the newest good archive in `storage/app/private/backups`, or on the off-server copy once one exists.
 3. Unzip it with the archive password that JPG and SSG hold.
-4. Import the database dump into an empty MySQL 8.4 database with the `mysql` client, and point `.env` at it.
+4. Import the database dump into an empty MariaDB 10.11 database with the `mysql` client, and point `.env` at it. Production runs MariaDB 10.11 (ADR-47). Your laptop may run MySQL 8.4.
 5. For a full archive, copy the photos back under `storage/app/private`.
 6. Run `php artisan migrate --force` if the release is newer than the dump, then `php artisan up`.
 7. Run `php artisan sems:release-due` and check the **System health** cards. The public standings file is rebuilt.
