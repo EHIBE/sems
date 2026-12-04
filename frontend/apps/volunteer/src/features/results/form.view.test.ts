@@ -712,6 +712,32 @@ describe('match result form (SEMS-67)', () => {
         expect(html).toContain('Score sheet photos');
     });
 
+    it('names the sides Home and Away, or Government and Opposition for a debate', async () => {
+        const home = await openForm(
+            worldWith({ event: matchEvent() }),
+            params({ scope: 'round-9' }),
+        );
+        const debate = await openForm(
+            worldWith({
+                event: {
+                    ...matchEvent(),
+                    side_labels: {
+                        first: 'Government',
+                        second: 'Opposition',
+                    },
+                },
+            }),
+            params({ scope: 'round-9' }),
+        );
+
+        expect(home.text).toContain(
+            'Home is BC Red Lions. Away is CEAT Orange Foxes.',
+        );
+        expect(debate.text).toContain(
+            'Government is BC Red Lions. Opposition is CEAT Orange Foxes.',
+        );
+    });
+
     it('asks who won before review', async () => {
         const { text } = await openForm(
             worldWith({ event: matchEvent() }),

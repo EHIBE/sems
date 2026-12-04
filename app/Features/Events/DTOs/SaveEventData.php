@@ -9,6 +9,7 @@ use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\PeriodWinnerRule;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
+use App\Features\Events\Enums\SideLabels;
 use App\Features\Events\Enums\TiePolicy;
 use App\Features\Events\Exceptions\EventValidationException;
 use Illuminate\Support\Arr;
@@ -71,6 +72,7 @@ final readonly class SaveEventData
     private static function matchSettings(array $data): MatchSettingsData
     {
         $rule = Arr::get($data, 'period_winner_rule', PeriodWinnerRule::MostPeriodsWon);
+        $labels = Arr::get($data, 'side_labels', SideLabels::HomeAndAway);
 
         return new MatchSettingsData(
             hasGrandFinalReset: (bool) Arr::get($data, 'has_grand_final_reset', true),
@@ -80,6 +82,8 @@ final readonly class SaveEventData
             extraPeriodLabel: self::label($data, 'extra_period_label'),
             periodWinnerRule: $rule instanceof PeriodWinnerRule ? $rule : ((is_string($rule) ? PeriodWinnerRule::tryFrom($rule) : null)
                 ?? throw EventValidationException::field('period_winner_rule', 'The period winner rule is not valid.')),
+            sideLabels: $labels instanceof SideLabels ? $labels : ((is_string($labels) ? SideLabels::tryFrom($labels) : null)
+                ?? throw EventValidationException::field('side_labels', 'The side labels are not valid.')),
         );
     }
 

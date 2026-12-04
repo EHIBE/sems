@@ -186,7 +186,7 @@ it('shows the event with sessions, entries, the points table and the latest vers
 
     $response = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
 
-    expect(Json::keys($response))->toBe(['id', 'name', 'category', 'rehearsal', 'sessions', 'entries', 'points_table', 'rounds', 'latest', 'whole_event', 'periods']);
+    expect(Json::keys($response))->toBe(['id', 'name', 'category', 'rehearsal', 'sessions', 'entries', 'points_table', 'rounds', 'latest', 'whole_event', 'periods', 'side_labels']);
     expect($response->json('id'))->toBe($event->eventId)
         ->and($response->json('name'))->toBe('Basketball')
         ->and($response->json('category'))->toBe('Sports')

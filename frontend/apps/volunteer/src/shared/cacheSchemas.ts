@@ -6,6 +6,7 @@ import {
     roundFormatSchema,
     roundKindSchema,
     roundSideSchema,
+    sideLabelsSchema,
     versionStateSchema,
     type Assignment,
     type VolunteerEvent,
@@ -92,6 +93,7 @@ export const cachedEventSchema = z.object({
         }),
     ),
     periods: periodSettingsSchema.nullable().default(null),
+    side_labels: sideLabelsSchema.default({ first: 'Home', second: 'Away' }),
 }) satisfies z.ZodType<VolunteerEvent>;
 
 export const cachedVersionSchema = z.object({

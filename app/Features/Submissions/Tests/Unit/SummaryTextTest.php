@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Events\Enums\SideLabels;
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Submissions\Support\SummaryInput;
@@ -175,4 +176,14 @@ it('lists the places of a ranked round with their scores', function (): void {
 
     expect(new SummaryText('Asia/Manila', 'COA')->build($input))
         ->toBe("[SUBMITTED] Dance - Heats (Cultural)\n1st: BC (91.25)\n2nd: CHS (88.5)\nSHS (no show)\nSubmitted. Unverified, can change.");
+});
+
+it('names the sides of a debate match and leaves a home and away match as it was', function (): void {
+    $lines = [new SummaryLine('CEAS', EntryStatus::Competing, 1, '3'), new SummaryLine('BC', EntryStatus::Competing, 2, '0')];
+    $debate = new SummaryInput('Debate', 'Academic', 'Championship', SummaryTag::Submitted, $lines, null, null, isMatch: true, sideLabels: SideLabels::GovernmentAndOpposition);
+    $home = new SummaryInput('Debate', 'Academic', 'Championship', SummaryTag::Submitted, $lines, null, null, isMatch: true);
+    $text = new SummaryText('Asia/Manila', 'COA');
+
+    expect($text->matchup($debate))->toBe('Government CEAS (3) vs. Opposition BC (0)')
+        ->and($text->matchup($home))->toBe('CEAS (3) vs. BC (0)');
 });

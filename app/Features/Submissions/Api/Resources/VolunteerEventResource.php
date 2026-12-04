@@ -43,6 +43,7 @@ final class VolunteerEventResource extends JsonResource
             'latest' => array_map($this->latest(...), $this->detail->latest),
             'whole_event' => $this->detail->isWholeEvent,
             'periods' => $this->periods($event->event->match),
+            'side_labels' => ['first' => $event->event->match->sideLabels->first(), 'second' => $event->event->match->sideLabels->second()],
         ];
     }
 

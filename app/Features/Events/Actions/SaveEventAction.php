@@ -321,6 +321,7 @@ final readonly class SaveEventAction
             'period_label' => $input->match->hasPeriods() ? $input->match->periodLabel : null,
             'extra_period_label' => $input->match->hasPeriods() ? $input->match->extraPeriodLabel : null,
             'period_winner_rule' => $input->match->periodWinnerRule,
+            'side_labels' => $input->match->sideLabels,
             'one_place_per_college' => $input->isOnePlacePerCollege,
         ];
     }

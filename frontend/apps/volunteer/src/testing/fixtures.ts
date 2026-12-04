@@ -60,6 +60,7 @@ export function eventDetail(
         rounds: [],
         latest: [],
         periods: null,
+        side_labels: { first: 'Home', second: 'Away' },
         ...overrides,
     };
 }

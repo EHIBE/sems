@@ -9,6 +9,7 @@ use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\DTOs\MatchSettingsData;
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\PeriodWinnerRule;
+use App\Features\Events\Enums\SideLabels;
 use App\Features\Events\Models\Event;
 use App\Filament\Components\Labels\EventLabels;
 use App\Shared\Settings\BrandingLabel;
@@ -155,6 +156,19 @@ trait EventFormTrait
                         ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::hasResults($record, $results))
                         ->dehydrated()
                         ->columnSpanFull(),
+                ]),
+            Section::make('Side labels')
+                ->columnSpanFull()
+                ->description('How the two sides of a match are named on the volunteer match form, the bracket, the review page, exports and Telegram. Debate uses Government and Opposition.')
+                ->icon(Heroicon::OutlinedUsers)
+                ->hidden(fn (?Event $record, Get $get): bool => self::isSegmentRecord($record) || $get('is_pageant') === true || $get('is_judged') === true)
+                ->schema([
+                    Radio::make('side_labels')
+                        ->label('Side labels')
+                        ->options(SideLabels::class)
+                        ->default(SideLabels::HomeAndAway->value)
+                        ->required()
+                        ->dehydrated(),
                 ]),
             Section::make('Scoring policy')
                 ->columnSpanFull()

@@ -110,6 +110,9 @@ export const useResultFormStore = defineStore('result-form', () => {
             ? { settings, deciding: round.value.is_deciding_match }
             : null;
     });
+    const sideLabels = computed(
+        () => event.value?.side_labels ?? { first: 'Home', second: 'Away' },
+    );
     const matchSides = computed(() =>
         round.value === null || event.value === null
             ? []
@@ -868,6 +871,7 @@ export const useResultFormStore = defineStore('result-form', () => {
         waitingFor,
         isMatch,
         periodRule,
+        sideLabels,
         matchSides,
         validation,
         scope,

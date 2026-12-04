@@ -27,6 +27,7 @@ const props = defineProps<{
     errors: DraftErrors;
     picked: boolean;
     periods: PeriodRule | null;
+    sideLabels: { first: string; second: string };
 }>();
 
 const emit = defineEmits<{
@@ -202,6 +203,11 @@ function pickOutcome(value: string | undefined): void {
                 />
                 <span v-else class="text-base font-bold">{{ row.name }}</span>
             </template>
+        </p>
+        <p class="text-fg-muted text-base" data-testid="side-labels">
+            {{
+                `${sideLabels.first} is ${first}. ${sideLabels.second} is ${second}.`
+            }}
         </p>
 
         <FormField label="Did both sides play?" group>

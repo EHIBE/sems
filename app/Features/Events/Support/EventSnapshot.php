@@ -34,6 +34,7 @@ final class EventSnapshot
             'period_label' => $event->period_label,
             'extra_period_label' => $event->extra_period_label,
             'period_winner_rule' => $event->period_winner_rule->value,
+            'side_labels' => $event->side_labels->value,
             'one_place_per_college' => $event->one_place_per_college,
         ];
     }
