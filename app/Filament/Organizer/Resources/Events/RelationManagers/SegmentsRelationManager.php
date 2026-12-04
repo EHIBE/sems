@@ -102,6 +102,14 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
                             ->label('Judged')
                             ->default(true)
                             ->inline(false),
+                        TextInput::make('cut_size')
+                            ->label('Cut to top N after this segment')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->placeholder('No cut')
+                            ->helperText('Later segments list and score only the top N. Candidates tied at the line all stay. The crown then counts only the segments after the cut.')
+                            ->columnSpanFull(),
                     ]),
                 Text::make(fn (Get $get): string => 'Total '.WeightFormat::toDecimal($this->totalHundredths($get('segments'))).' of 100 %')
                     ->weight(FontWeight::Bold)
@@ -181,7 +189,7 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
     }
 
     /**
-     * @return list<array{id: int|null, label: string, weight: string, is_judged: bool}>
+     * @return list<array{id: int|null, label: string, weight: string, is_judged: bool, cut_size: int|null}>
      */
     private function currentRows(SegmentRules $rules): array
     {
@@ -189,14 +197,14 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
         $rows = [];
 
         foreach ($owner->segments()->orderBy('id')->get() as $segment) {
-            $rows[] = ['id' => $segment->id, 'label' => $rules->label($owner, $segment), 'weight' => (string) $segment->segment_weight, 'is_judged' => $segment->is_judged];
+            $rows[] = ['id' => $segment->id, 'label' => $rules->label($owner, $segment), 'weight' => (string) $segment->segment_weight, 'is_judged' => $segment->is_judged, 'cut_size' => $segment->cut_size];
         }
 
         if ($rows !== []) {
             return $rows;
         }
 
-        return array_map(static fn (array $row): array => ['id' => null, ...$row], SegmentTemplate::hiyas2026());
+        return array_map(static fn (array $row): array => ['id' => null, ...$row, 'cut_size' => null], SegmentTemplate::hiyas2026());
     }
 
     private function totalHundredths(mixed $rows): int

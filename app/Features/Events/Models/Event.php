@@ -12,6 +12,7 @@ use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\PeriodWinnerRule;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
+use App\Features\Events\Enums\SideLabels;
 use App\Features\Events\Enums\TiePolicy;
 use App\Features\Events\Models\Traits\Forms\EventFormTrait;
 use App\Features\Events\Models\Traits\Infolists\EventInfolistTrait;
@@ -39,6 +40,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $period_label
  * @property string|null $extra_period_label
  * @property PeriodWinnerRule $period_winner_rule
+ * @property SideLabels $side_labels
  * @property bool $one_place_per_college
  * @property bool $is_scored
  * @property bool $is_judged
@@ -47,6 +49,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property bool $is_pageant
  * @property int|null $parent_event_id
  * @property numeric|null $segment_weight
+ * @property int|null $cut_size
  * @property TiePolicy $tie_policy
  * @property ForfeitPolicy $forfeit_policy
  * @property RoundRule $round_rule
@@ -87,6 +90,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'period_label',
     'extra_period_label',
     'period_winner_rule',
+    'side_labels',
     'one_place_per_college',
     'is_scored',
     'is_judged',
@@ -95,6 +99,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'is_pageant',
     'parent_event_id',
     'segment_weight',
+    'cut_size',
     'tie_policy',
     'forfeit_policy',
     'round_rule',
@@ -210,6 +215,7 @@ final class Event extends Model
             releasesResults: $this->releases_results,
             match: $this->matchSettings(),
             isOnePlacePerCollege: $this->one_place_per_college,
+            cutSize: $this->cut_size,
         );
     }
 
@@ -222,6 +228,7 @@ final class Event extends Model
             periodLabel: $this->period_label,
             extraPeriodLabel: $this->extra_period_label,
             periodWinnerRule: $this->period_winner_rule,
+            sideLabels: $this->side_labels,
         );
     }
 
@@ -239,6 +246,7 @@ final class Event extends Model
             'period_count' => 'integer',
             'final_period_count' => 'integer',
             'period_winner_rule' => PeriodWinnerRule::class,
+            'side_labels' => SideLabels::class,
             'one_place_per_college' => 'boolean',
             'is_scored' => 'boolean',
             'is_judged' => 'boolean',
@@ -247,6 +255,7 @@ final class Event extends Model
             'is_pageant' => 'boolean',
             'parent_event_id' => 'integer',
             'segment_weight' => 'decimal:2',
+            'cut_size' => 'integer',
             'tie_policy' => TiePolicy::class,
             'forfeit_policy' => ForfeitPolicy::class,
             'round_rule' => RoundRule::class,

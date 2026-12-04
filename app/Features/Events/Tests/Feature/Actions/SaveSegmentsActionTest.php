@@ -68,6 +68,23 @@ it('creates the segments of a pageant with their weights, entries and an audit r
         ->and($audit[0]['after'])->toBe(['segments' => [['label' => 'Talent', 'weight' => '40.00'], ['label' => 'Final Q and A', 'weight' => '60.00']]]);
 });
 
+it('saves and audits a cut and refuses a cut the pageant cannot make', function (): void {
+    $pageant = hiyasPageant();
+    $input = static fn (?int $cut, bool $onLast = false): SaveSegmentsData => new SaveSegmentsData($pageant->id, [
+        new SegmentInputData(null, 'Talent', 4000, cutSize: $onLast ? null : $cut),
+        new SegmentInputData(null, 'Final Q and A', 6000, cutSize: $onLast ? $cut : null),
+    ]);
+
+    foreach ([[0, false], [3, false], [1, true]] as [$cut, $onLast]) {
+        Thrown::by(fn (): array => app(SaveSegmentsAction::class)->execute(Support::actor(Role::Organizer), $input($cut, $onLast)), InvalidSegmentException::class);
+    }
+
+    $ids = app(SaveSegmentsAction::class)->execute(Support::actor(Role::Organizer), $input(1));
+
+    expect(Event::query()->whereKey($ids[0])->value('cut_size'))->toBe(1)
+        ->and(Support::audit('event.updated')[0]['after'])->toBe(['segments' => [['label' => 'Talent', 'weight' => '40.00', 'cut' => 1], ['label' => 'Final Q and A', 'weight' => '60.00']]]);
+});
+
 it('refuses weights that do not total 100', function (): void {
     $pageant = hiyasPageant();
 

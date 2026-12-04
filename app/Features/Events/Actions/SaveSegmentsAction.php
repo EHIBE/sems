@@ -149,7 +149,8 @@ final readonly class SaveSegmentsAction
             fn (SegmentInputData $segment): bool => $segment->id !== null
                 && $this->rules->label($pageant, $existing->get($segment->id) ?? new Event) === $segment->label
                 && $existing->get($segment->id)?->segmentWeightHundredths() === $segment->weightHundredths
-                && $existing->get($segment->id)->is_judged === $segment->isJudged,
+                && $existing->get($segment->id)->is_judged === $segment->isJudged
+                && $existing->get($segment->id)->cut_size === $segment->cutSize,
         );
 
         if (! $unchanged) {
@@ -185,6 +186,7 @@ final readonly class SaveSegmentsAction
             'is_pageant' => false,
             'parent_event_id' => $pageant->id,
             'segment_weight' => WeightFormat::toDecimal($segment->weightHundredths),
+            'cut_size' => $segment->cutSize,
             'tie_policy' => $pageant->tie_policy,
             'forfeit_policy' => $pageant->forfeit_policy,
             'round_rule' => RoundRule::None,
@@ -209,6 +211,7 @@ final readonly class SaveSegmentsAction
             'name' => $this->rules->name($pageant, $segment->label),
             'segment_weight' => WeightFormat::toDecimal($segment->weightHundredths),
             'is_judged' => $segment->isJudged,
+            'cut_size' => $segment->cutSize,
         ]);
 
         if ($model->isDirty('is_judged') && ($this->results->hasResults($model->id) || $this->judgeScores->hasJudgeScores($model->id))) {
@@ -255,7 +258,7 @@ final readonly class SaveSegmentsAction
 
     /**
      * @param  iterable<Event>  $segments
-     * @return list<array{label: string, weight: string, judged?: false}>
+     * @return list<array{label: string, weight: string, judged?: false, cut?: int}>
      */
     private function describe(Event $pageant, iterable $segments): array
     {
@@ -263,6 +266,7 @@ final readonly class SaveSegmentsAction
 
         foreach ($segments as $segment) {
             $row = ['label' => $this->rules->label($pageant, $segment), 'weight' => WeightFormat::toDecimal($segment->segmentWeightHundredths() ?? 0)];
+            $row = $segment->cut_size === null ? $row : [...$row, 'cut' => $segment->cut_size];
             $described[] = $segment->is_judged ? $row : [...$row, 'judged' => false];
         }
 

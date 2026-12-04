@@ -37,6 +37,7 @@ final readonly class EventData
         public bool $releasesResults = true,
         public MatchSettingsData $match = new MatchSettingsData,
         public bool $isOnePlacePerCollege = false,
+        public ?int $cutSize = null,
     ) {}
 
     public function isLocked(): bool
