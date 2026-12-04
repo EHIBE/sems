@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $edition_id
  * @property int $team_id
  * @property int|null $event_id
+ * @property int|null $deduction_report_id
  * @property int $points_tenths
  * @property string $title
  * @property CarbonImmutable $awarded_on
@@ -35,7 +36,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['edition_id', 'team_id', 'event_id', 'points_tenths', 'title', 'awarded_on', 'place', 'note', 'recorded_by', 'active_key', 'removed_at', 'removed_by', 'removal_reason'])]
+#[Fillable(['edition_id', 'team_id', 'event_id', 'deduction_report_id', 'points_tenths', 'title', 'awarded_on', 'place', 'note', 'recorded_by', 'active_key', 'removed_at', 'removed_by', 'removal_reason'])]
 final class Addition extends Model
 {
     /** @use HasFactory<AdditionFactory> */
@@ -88,6 +89,7 @@ final class Addition extends Model
             'edition_id' => 'integer',
             'team_id' => 'integer',
             'event_id' => 'integer',
+            'deduction_report_id' => 'integer',
             'points_tenths' => 'integer',
             'awarded_on' => 'immutable_date',
             'place' => 'integer',

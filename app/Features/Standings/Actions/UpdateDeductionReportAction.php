@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Standings\Actions;
 
 use App\Features\Standings\DTOs\DeductionReportData;
+use App\Features\Standings\Exceptions\InvalidDeductionReportException;
 use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Policies\StandingsAccess;
 use App\Features\Standings\Support\DeductionReportPhotos;
@@ -53,6 +54,10 @@ final readonly class UpdateDeductionReportAction
         $this->rules->assertOpen($data->editionId);
 
         $report = $this->rules->lockedOwnPendingReport($actor, $data->editionId, $reportId);
+
+        if ($report->direction !== $data->direction) {
+            throw InvalidDeductionReportException::directionLocked();
+        }
 
         $this->rules->assertScope($data);
 

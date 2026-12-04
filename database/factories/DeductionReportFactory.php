@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Features\Standings\Enums\DeductionReportStatus;
+use App\Features\Standings\Enums\ReportDirection;
 use App\Features\Standings\Models\DeductionReport;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -46,6 +47,11 @@ final class DeductionReportFactory extends Factory
     public function forCategory(int $editionId, int $categoryId, int $teamId): static
     {
         return $this->state(fn (array $attributes): array => ['edition_id' => $editionId, 'event_id' => null, 'category_id' => $categoryId, 'team_id' => $teamId, 'round_id' => null]);
+    }
+
+    public function addition(?int $eventId = null): static
+    {
+        return $this->state(fn (array $attributes): array => ['direction' => ReportDirection::Addition, 'event_id' => $eventId, 'category_id' => null, 'round_id' => null, 'guideline_article' => 'War on Waste']);
     }
 
     public function tenths(int $pointsTenths): static

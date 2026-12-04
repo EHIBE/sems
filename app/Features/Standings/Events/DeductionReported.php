@@ -21,5 +21,6 @@ final readonly class DeductionReported implements ShouldDispatchAfterCommit
         public string $guidelineArticle,
         public ?int $percentHundredths = null,
         public ?int $categoryId = null,
+        public bool $isAddition = false,
     ) {}
 }

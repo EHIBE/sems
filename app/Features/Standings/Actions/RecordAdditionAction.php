@@ -61,6 +61,7 @@ final readonly class RecordAdditionAction
             'edition_id' => $data->editionId,
             'team_id' => $data->teamId,
             'event_id' => $data->eventId,
+            'deduction_report_id' => $data->deductionReportId,
             'points_tenths' => $data->pointsTenths,
             'title' => $title,
             'awarded_on' => $data->awardedOn,
@@ -82,6 +83,7 @@ final readonly class RecordAdditionAction
                 'awarded_on' => $data->awardedOn,
                 'place' => $data->place,
                 'points_tenths' => $data->pointsTenths,
+                ...($data->deductionReportId === null ? [] : ['deduction_report_id' => $data->deductionReportId]),
             ],
             reason: $title,
         ));

@@ -44,6 +44,11 @@ final class ForbiddenException extends ProblemException
         return new self('You are not allowed to file, change or withdraw a deduction report.');
     }
 
+    public static function ownReport(): self
+    {
+        return new self('You cannot review a report you filed yourself.');
+    }
+
     public static function forDeductionReportView(): self
     {
         return new self('You are not allowed to view deduction reports.');

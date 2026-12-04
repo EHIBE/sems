@@ -8,6 +8,7 @@ use App\Features\Editions\Support\WeightFormat;
 use App\Features\Standings\DTOs\DeductionData;
 use App\Features\Standings\Enums\DeductionKind;
 use App\Features\Standings\Enums\DeductionReportStatus;
+use App\Features\Standings\Enums\ReportDirection;
 use App\Features\Standings\Support\PointsText;
 use App\Shared\Core\Exceptions\ImmutableRecordException;
 use Carbon\CarbonImmutable;
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * @property int $id
  * @property int $edition_id
+ * @property ReportDirection $direction
  * @property int|null $event_id
  * @property int|null $category_id
  * @property int $team_id
@@ -47,7 +49,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['edition_id', 'event_id', 'category_id', 'team_id', 'round_id', 'kind', 'points_tenths', 'percent_hundredths', 'guideline_article', 'note', 'occurred_at', 'status', 'filed_by', 'reviewed_by', 'reviewed_at', 'review_reason'])]
+#[Fillable(['edition_id', 'direction', 'event_id', 'category_id', 'team_id', 'round_id', 'kind', 'points_tenths', 'percent_hundredths', 'guideline_article', 'note', 'occurred_at', 'status', 'filed_by', 'reviewed_by', 'reviewed_at', 'review_reason'])]
 final class DeductionReport extends Model
 {
     /** @use HasFactory<DeductionReportFactory> */
@@ -58,7 +60,7 @@ final class DeductionReport extends Model
     /**
      * @var array<string, mixed>
      */
-    protected $attributes = ['kind' => 'fixed'];
+    protected $attributes = ['kind' => 'fixed', 'direction' => 'deduction'];
 
     /**
      * @return HasMany<DeductionReportPhoto, $this>
@@ -93,6 +95,11 @@ final class DeductionReport extends Model
         $amount = ['points_tenths' => $this->points_tenths];
 
         return $this->kind === DeductionKind::Fixed ? $amount : [...$amount, 'kind' => $this->kind->value, 'percent_hundredths' => $this->percent_hundredths];
+    }
+
+    public function isAddition(): bool
+    {
+        return $this->direction->isAddition();
     }
 
     public function reason(): string
@@ -134,6 +141,7 @@ final class DeductionReport extends Model
     {
         return [
             'edition_id' => 'integer',
+            'direction' => ReportDirection::class,
             'event_id' => 'integer',
             'category_id' => 'integer',
             'team_id' => 'integer',

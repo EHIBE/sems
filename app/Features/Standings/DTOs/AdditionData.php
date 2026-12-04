@@ -32,6 +32,7 @@ final readonly class AdditionData
         public ?int $eventId = null,
         public ?int $place = null,
         public ?string $note = null,
+        public ?int $deductionReportId = null,
     ) {}
 
     public function isEventLinked(): bool

@@ -7,6 +7,8 @@ namespace App\Features\Standings\Actions;
 use App\Features\Standings\DTOs\DeductionData;
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Enums\DeliberationStatus;
+use App\Features\Standings\Enums\ReportDirection;
+use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Exceptions\DeliberationStateException;
 use App\Features\Standings\Exceptions\ForbiddenException;
 use App\Features\Standings\Exceptions\InvalidDeductionException;
@@ -39,6 +41,7 @@ final readonly class StartDeliberationAction
         private DeliberationRules $rules,
         private DeductionReportRules $reports,
         private RecordDeductionAction $record,
+        private RecomputeStandingsAction $recompute,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
         private Clock $clock,
@@ -88,6 +91,7 @@ final readonly class StartDeliberationAction
         ));
 
         $this->applyApprovedReports($actor, $editionId);
+        $this->recompute->execute($actor, $editionId, StandingView::Official, StandingView::Projected);
 
         return $deliberation;
     }
@@ -98,6 +102,7 @@ final readonly class StartDeliberationAction
         $reports = DeductionReport::query()
             ->where('edition_id', $editionId)
             ->where('status', DeductionReportStatus::Approved)
+            ->where('direction', ReportDirection::Deduction)
             ->where(static fn (Builder $query): Builder => $query->whereNull('event_id')->orWhereNotIn('event_id', $segmentIds))
             ->orderBy('id')
             ->lockForUpdate()

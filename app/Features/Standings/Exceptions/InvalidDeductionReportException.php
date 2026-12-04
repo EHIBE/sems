@@ -95,6 +95,21 @@ final class InvalidDeductionReportException extends ProblemException
         return new self('That team has no entry in any scored event of that category.', ['rule' => 'team_not_in_category', 'category_id' => $categoryId, 'team_id' => $teamId]);
     }
 
+    public static function additionTarget(): self
+    {
+        return new self('An addition report adds fixed points to one team, in one event or in the team total. It takes no round, no category and no segment.', ['rule' => 'addition_target']);
+    }
+
+    public static function additionEventNotReportable(int $eventId): self
+    {
+        return new self('Additions can be reported only for a scored event of the current edition.', ['rule' => 'addition_event_not_reportable', 'event_id' => $eventId]);
+    }
+
+    public static function directionLocked(): self
+    {
+        return new self('A report cannot change from a deduction to an addition or back. File a new report.', ['rule' => 'direction_locked']);
+    }
+
     public static function notFound(int $reportId): self
     {
         return new self('That deduction report was not found.', ['rule' => 'not_found', 'deduction_report_id' => $reportId]);

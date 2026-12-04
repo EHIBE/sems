@@ -53,6 +53,7 @@ final readonly class RejectDeductionReportAction
         $report = $this->rules->lockedReport($editionId, $reportId);
 
         $this->rules->assertPending($report);
+        $this->rules->assertNotOwn($actor, $report);
 
         $report->update([
             'status' => DeductionReportStatus::Rejected,

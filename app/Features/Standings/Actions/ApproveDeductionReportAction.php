@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Standings\Actions;
 
 use App\Features\Events\DTOs\EventData;
+use App\Features\Standings\DTOs\AdditionData;
 use App\Features\Standings\DTOs\DeductionData;
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Enums\DeliberationStatus;
@@ -31,6 +32,7 @@ final readonly class ApproveDeductionReportAction
         private StandingsAuthorizer $authorizer,
         private DeductionReportRules $rules,
         private RecordDeductionAction $record,
+        private RecordAdditionAction $recordAddition,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
         private Clock $clock,
@@ -55,14 +57,16 @@ final readonly class ApproveDeductionReportAction
         $report = $this->rules->lockedReport($editionId, $reportId);
 
         $this->rules->assertPending($report);
+        $this->rules->assertNotOwn($actor, $report);
 
-        $segment = $this->rules->segmentOf($report);
+        $segment = $report->isAddition() ? null : $this->rules->segmentOf($report);
 
         if ($segment instanceof EventData) {
             $this->rules->assertCrownOpen($segment);
         }
 
-        $deductionId = ! $segment instanceof EventData && $deliberation?->status === DeliberationStatus::InDeliberation
+        $additionId = $report->isAddition() ? $this->addFor($actor, $report) : null;
+        $deductionId = ! $report->isAddition() && ! $segment instanceof EventData && $deliberation?->status === DeliberationStatus::InDeliberation
             ? $this->record->execute($actor, new DeductionData($editionId, $report->event_id, $report->team_id, $report->points_tenths ?? 0, $report->reason(), $report->id, $report->category_id))->id
             : null;
 
@@ -86,7 +90,7 @@ final readonly class ApproveDeductionReportAction
                 ...($report->category_id === null ? [] : ['category_id' => $report->category_id]),
                 'team_id' => $report->team_id,
                 ...$report->amountAudit(),
-                'deduction_id' => $deductionId,
+                ...($additionId === null ? ['deduction_id' => $deductionId] : ['direction' => $report->direction->value, 'addition_id' => $additionId]),
             ],
         ));
 
@@ -95,5 +99,19 @@ final readonly class ApproveDeductionReportAction
         }
 
         return $report;
+    }
+
+    private function addFor(ActorData $actor, DeductionReport $report): int
+    {
+        return $this->recordAddition->execute($actor, new AdditionData(
+            editionId: $report->edition_id,
+            teamId: $report->team_id,
+            pointsTenths: $report->points_tenths ?? 0,
+            title: $report->guideline_article,
+            awardedOn: $report->occurred_at->setTimezone(AdditionData::TIMEZONE)->toDateString(),
+            eventId: $report->event_id,
+            note: $report->note,
+            deductionReportId: $report->id,
+        ))->id;
     }
 }
