@@ -5,9 +5,9 @@
 | Topic | Screens, navigation, design tokens, wireframes and accessibility for the three surfaces that people touch: panels, PWAs and the public page |
 | Answers | Which screens exist and for whom. Which colours, fonts and spacing apply. How team colours stay readable. What the key screens look like. What accessibility is required |
 | Owns IDs | Screens `SC-*` (to SC-PUB-05, SC-SSG-30, SC-COA-21, SC-TVP-08, SC-VOL-10, SC-JDG-07 and SC-ALL-01), rules `UX-01` to `UX-06` |
-| Decisions | D16, D18, D48, D51, D63, D155, D156, D183, D184, D187, D189, D190, D192 to D199, D201 to D204, D208, D210 to D214 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
+| Decisions | D16, D18, D48, D51, D63, D155, D156, D183, D184, D187, D189, D190, D192 to D199, D201 to D204, D208, D210 to D214, D216, D218, D220 to D222 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). The round form, the volunteer round cards and match form, and the volunteer View page added 2026-11-28 in SEMS-67 (D133 to D137). The competition format on the event form, the organizer event View page, the Rounds tabs, the bracket pages and the infolist pass added 2026-11-30 in SEMS-70 (D148 to D156). The Day points pages, Today's points, the curtain schedule, the curtain drop and follow link, the resource widgets and the table column and action rule added 2026-12-01 in SEMS-73 (D176 to D182). The segment Judged toggle and Scored by column, Enter scores, the deduction report kind and percent, award places and Best in segments, the Consolidation Place select and the Pageant monitor tiebreaker and Best in sections added 2026-12-02 in SEMS-77 (D183 to D190); not yet checked by hand (OI-279). The event form match settings, the volunteer period fields and score lines, the COA and TVP score lines and Settle league tie added 2026-12-03 in SEMS-78 (D192 to D199); not yet checked by hand (OI-282). The judge sheet, entry and review out of the weight, the judging setup form wording and spacing, the PWA shell width, the deduction report target and the ranking modal for every team added 2026-12-03 in SEMS-79 (D201 to D204, D208); not yet checked by hand (OI-287). History in [30-change-log.md](30-change-log.md) sections L, N, W, AM, AP, AS, AU and AV |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). The round form, the volunteer round cards and match form, and the volunteer View page added 2026-11-28 in SEMS-67 (D133 to D137). The competition format on the event form, the organizer event View page, the Rounds tabs, the bracket pages and the infolist pass added 2026-11-30 in SEMS-70 (D148 to D156). The Day points pages, Today's points, the curtain schedule, the curtain drop and follow link, the resource widgets and the table column and action rule added 2026-12-01 in SEMS-73 (D176 to D182). The segment Judged toggle and Scored by column, Enter scores, the deduction report kind and percent, award places and Best in segments, the Consolidation Place select and the Pageant monitor tiebreaker and Best in sections added 2026-12-02 in SEMS-77 (D183 to D190); not yet checked by hand (OI-279). The event form match settings, the volunteer period fields and score lines, the COA and TVP score lines and Settle league tie added 2026-12-03 in SEMS-78 (D192 to D199); not yet checked by hand (OI-282). The judge sheet, entry and review out of the weight, the judging setup form wording and spacing, the PWA shell width, the deduction report target and the ranking modal for every team added 2026-12-03 in SEMS-79 (D201 to D204, D208); not yet checked by hand (OI-287). The SSG dashboard, monitor and standings limited to official results, the copy summary on phones, the judge scores slide-over, the crown table scroll and the score sheet added 2026-12-04 in SEMS-81 (D216, D218, D220 to D222). History in [30-change-log.md](30-change-log.md) sections L, N, W, AM, AP, AS, AU, AV and AX |
 
 ## Rules
 
@@ -48,7 +48,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-JPG-03 | JPG | Judge reset tools (as built judge only; volunteer passwords are reset in the SSG panel) | JPG | M |
 | SC-JPG-04 | JPG | Failed jobs | JPG | M |
 | SC-JPG-05 | JPG | Settings and feature flags | JPG | M |
-| SC-SSG-01 | SSG | Dashboard (today, awaiting results, queue size) | SSG | M |
+| SC-SSG-01 | SSG | Dashboard (today, awaiting results, queue size). Since SEMS-81 approved and locked results only, with no awaiting results or queue figure (D216) | SSG | M |
 | SC-SSG-02 | SSG | Edition settings and release delay | SSG | M |
 | SC-SSG-03 | SSG | Departments, categories, venues | SSG | M |
 | SC-SSG-04 | SSG | Events list and event form (format, points, entries) | SSG | M |
@@ -137,7 +137,7 @@ Built screens that have no SC id yet (read from `app/Filament/<Panel>` and the P
 |---|---|
 | Every panel | "Change password" (`/{panel}/change-password`), the notification bell, the dashboard |
 | JPG | "System health", "Backups", "Failed jobs", "Notification log", "Audit log", "System settings" (with the "Telegram groups" section since SEMS-60, D117), "Branding" (`/admin/branding`, `super_admin` only, D58) |
-| SSG | "Rounds" (with the Schedule and Matchup sections since SEMS-67), "Standings" (Official and Projected tabs), "COA activity" (`/organizer/tabulator-activity`, labelled with the tabulator panel label from branding), "Judging progress", "Unlock requests", "Privacy notice", "Sessions calendar" |
+| SSG | "Rounds" (with the Schedule and Matchup sections since SEMS-67), "Standings" (official only since SEMS-81, D216), "COA activity" (`/organizer/tabulator-activity`, labelled with the tabulator panel label from branding), "Judging progress", "Unlock requests", "Privacy notice", "Sessions calendar" |
 | COA | "Event lifecycle", "Events" (read-only, with the "Volunteers" tab where COA assigns volunteers, D63, and a "Days" column since SEMS-67), "Volunteer accounts" (SC-SSG-06, D63, with the "Rounds" row action to the volunteer View page since SEMS-67), "Unlock requests", "Dashboard" (`/tabulator/dashboard`) |
 | TVP | "Events" (read-only), "Judging progress" (read-only), "COA activity", "Dashboard" (`/publication/dashboard`) |
 | Volunteer app | "Change password", "Privacy notice", "Account", "History". The outbox is labelled "Queue" (`/queue`) and the home screen "My events" |
@@ -148,7 +148,7 @@ Labels that differ from the inventory above: SC-SSG-09 is "Result monitor", SC-T
 ## Navigation rules
 
 - COA panel opens on the queue. A badge on the menu shows the count, in the warning colour when a result is overdue. As built since SEMS-15 `/tabulator` redirects to the verification queue (`/tabulator/queue`) and the COA dashboard is at `/tabulator/dashboard`.
-- SSG panel opens on the dashboard with "awaiting results" highlighted. As built the "Awaiting results" widget is the first one on `/organizer`.
+- SSG panel opens on the dashboard with "awaiting results" highlighted. As built the "Awaiting results" widget was the first one on `/organizer` until SEMS-81 removed it, because SSG reads approved and locked results only (D216).
 - TVP panel opens on the live feed. As built since SEMS-15 `/publication` redirects to the live feed (`/publication/result-feed`) and the TVP dashboard is at `/publication/dashboard`.
 - JPG panel opens on its dashboard at `/admin`, led by the health widget.
 - Volunteer PWA opens on Today. A sticky banner shows the outbox count when above zero.
@@ -435,7 +435,7 @@ The accent is the 4 px top border of the header band and of the login layout, an
 | Panel | Widgets, in their order on the dashboard (SEMS-15) |
 |---|---|
 | jpg | Health summary (reading rows, poll 30 s), release status, submissions over time (line), edition overview, users by role, recent audit activity |
-| ssg | Awaiting results (reading rows, poll 30 s), event status overview (reading rows), upcoming releases, standings by department (bar), results by state (bar), edition overview |
+| ssg | Event status overview (reading rows), upcoming releases, standings by department (bar), results by state (bar, Approved and Locked only), edition overview. Awaiting results was removed in SEMS-81 (D216) |
 | coa | Queue overview with the age bands (reading rows, poll 15 s), final deliberation (full width, not polled, SEMS-51), judged events awaiting lock, recent decisions, decisions over time (bar) |
 | tvp | Release status, upcoming releases, standings preview, recent results |
 
@@ -741,7 +741,7 @@ The PDF is one layout in the infield world of DESIGN.md, `resources/views/report
 - The table: an infield green header that repeats on every page, zebra rows, no row split across pages, widths balanced from the content, numbers right aligned, rank centred and bold, line breaks kept. An empty table prints "No records".
 - The verification record of a result sheet in a boxed list under the table, and "End of report · N rows".
 
-Portrait for six columns or fewer, landscape above. DejaVu Sans (shipped with DomPDF) renders ñ and accents. Emoji print as missing glyphs (OI-173).
+Portrait for six columns or fewer, landscape above. The score sheet (SEMS-81, D222) always prints on US Letter portrait and adds a signature line per judge; every other report stays A4. DejaVu Sans (shipped with DomPDF) renders ñ and accents. Emoji print as missing glyphs (OI-173).
 
 ## Responsive pass (SEMS-58)
 
@@ -840,6 +840,23 @@ As built on branch `feature/SEMS-80-public-page-corrections`, 2026-12-03. The ru
 | Audit log (SC-SSG-30) | The subheading "Changes to this edition's events, results, standings, slides and directory. Entries cannot be edited or removed." The subject type filter lists only the scoped subjects |
 
 Not checked by hand: these screens at 390, 768, 1280 and 1920 px, light and dark, reduced motion and keyboard only (OI-296). Vitest and Pest cover the markup, labels, escaping and scope.
+
+## TVP panel corrections (SEMS-81)
+
+As built on branch `feature/SEMS-81-tvp-panel-corrections`, 2026-12-04. The rules are D216 to D222 and FR-TVP-012, FR-JDG-027 and FR-JDG-028 in [02-functional-requirements.md](02-functional-requirements.md).
+
+| Screen | As built |
+|---|---|
+| SSG dashboard (`/organizer`) | The Awaiting results widget is removed. Results by state charts Approved and Locked only (D216) |
+| SSG result monitor (SC-SSG-09) | The newest official version of each scope. The state filter offers Approved and Locked only (D216) |
+| SSG standings and day points (SC-SSG standings, SC-SSG-20) | No Projected tab and no projected column (D216) |
+| SSG COA activity | Approvals, corrections, locks and approved reopens only (D216) |
+| TVP live feed (SC-TVP-01, SC-TVP-02) | The Copy summary column also shows on phones. The text follows FR-TVP-012 (D218, EX-N in [09-scoring-rules.md](09-scoring-rules.md)) |
+| Judge scores slide-over | A "Judge scores" row action on judging progress (SSG, COA, TVP), on a segment row of the COA event page and on the COA pageant monitor (a tab per judged segment). It opens a slide-over: the locked count, entries and criteria, a matrix of entries by judges (handle, total out of 100, place on that judge's sheet), then one tab per judge with the criterion scores. A missing score reads Missing. In the COA panel the handle has the full name as a tooltip. SSG sees the action only once the round has an official version (D216, D220) |
+| Crown table and judge matrix | `.sems-crown-table` keeps the table on phones: it scrolls sideways in a focusable region (focus ring in the primary colour), pins the first column and uses tabular numerals (D221) |
+| Score sheet | A "Score sheet" row action on judging progress (COA any round, SSG a round with an official version). The modal picks one judge or all judges. The PDF uses the report layout of [Exports](#exports-sems-53) on US Letter portrait, with a signature line, full name and affiliation per judge (D222) |
+
+Not checked by hand: these screens at 390, 768, 1280 and 1920 px, light and dark, reduced motion and keyboard only. Pest covers the state scopes, the slide-over content and the score sheet rows.
 
 ## Rounds, matches and per-round assignment (SEMS-67)
 
