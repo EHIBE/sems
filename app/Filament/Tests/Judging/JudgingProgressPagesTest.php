@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Judging\Enums\JudgeMethod;
 use App\Features\Judging\Models\Criterion;
 use App\Features\Judging\Models\JudgeRoundLock;
@@ -14,6 +15,7 @@ use App\Features\Judging\Tests\Support\JudgingPageUsers;
 use App\Features\Judging\Tests\Support\JudgingWorld;
 use App\Features\Judging\Tests\Support\Scene;
 use App\Features\Judging\Tests\Support\TallyPhotos;
+use App\Features\Reporting\Tests\Support\ReportFiles;
 use App\Filament\Organizer\Pages\JudgingProgressPage as OrganizerPage;
 use App\Filament\Publication\Pages\JudgingProgressPage as PublicationPage;
 use App\Filament\Tabulator\Pages\JudgingProgressPage as TabulatorPage;
@@ -168,6 +170,47 @@ it('shows SSG the judge scores of a round only once its result is approved', fun
 
     $component->assertMountedActionModalSee('HYS-J01 · Locked (revision 1)');
     $component->assertMountedActionModalDontSee('Judge 1');
+});
+
+function printedSheetText(mixed $effects): string
+{
+    $content = data_get($effects, 'download.content');
+    $bytes = is_string($content) ? base64_decode($content, true) : false;
+
+    return is_string($bytes) ? ReportFiles::pdfText($bytes) : '';
+}
+
+it('prints the score sheet of one judge or of all judges on Letter with their full names and records each print', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    $scene = JudgingWorld::scene();
+    JudgingFlow::scoreAndLock($scene, $scene->seat(0), $scene->roundId(), [9000, 8500, 7000]);
+    DB::table('judges')->where('handle', 'HYS-J01')->update(['affiliation' => 'Notre Dame of Dadiangas University']);
+    actingAs(JudgingPageUsers::with('tabulator'));
+    $print = TestAction::make('printScoreSheet')->table((string) $scene->roundId());
+
+    $one = Livewire::test(TabulatorPage::class)->callAction($print, ['judge' => (string) $scene->seat(0)->assignmentId]);
+    $all = Livewire::test(TabulatorPage::class)->callAction($print, ['judge' => 'all']);
+    $onePdf = printedSheetText($one->__get('effects'));
+    $allPdf = printedSheetText($all->__get('effects'));
+
+    expect($onePdf)->toContain('Judge 1')->toContain('Notre Dame of Dadiangas University')->toContain('Judge: HYS-J01')
+        ->and(str_contains($onePdf, 'Judge 2'))->toBeFalse()
+        ->and($allPdf)->toContain('Judge 1')->toContain('Judge 2')->toContain('Judge 3')->toContain('All judges (consolidated)')
+        ->and(AuditLogEntry::query()->where('action', 'report.exported')->count())->toBe(2);
+});
+
+it('lets SSG print a score sheet only once the round is approved', function (): void {
+    Filament::setCurrentPanel('organizer');
+    $scene = JudgingWorld::scene();
+    actingAs(JudgingPageUsers::with('organizer'));
+    $print = TestAction::make('printScoreSheet')->table((string) $scene->roundId());
+
+    Livewire::test(OrganizerPage::class)->assertActionHidden($print);
+
+    $versionId = ResultVersionFactory::new()->forEvent($scene->eventId)->forRound($scene->roundId())->approved()->createOne()->id;
+    DB::table('rounds')->where('id', $scene->roundId())->update(['official_version_id' => $versionId]);
+
+    Livewire::test(OrganizerPage::class)->assertActionVisible($print);
 });
 
 it('totals a sheet scored out of the weight as the sum of its scores', function (): void {

@@ -4,20 +4,28 @@ declare(strict_types=1);
 
 namespace App\Filament\Components\Pages;
 
+use App\Features\Judging\DTOs\JudgeBreakdownData;
 use App\Features\Judging\DTOs\RoundProgressRow;
 use App\Features\Judging\Enums\JudgeMethod;
 use App\Features\Judging\Enums\RoundStatus;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\ProgressBoard;
+use App\Features\Reporting\Actions\ExportReportAction;
 use App\Features\Reporting\Enums\ReportKind;
 use App\Filament\Components\Actions\ExportTableAction;
 use App\Filament\Components\Actions\JudgeScoresAction;
 use App\Filament\Components\Actions\RowActionGroup;
+use App\Filament\Components\Concerns\PanelActor;
+use App\Filament\Components\Notification\ActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
+use App\Filament\Components\Support\ScoreSheetReport;
 use App\Shared\Authorization\Actor;
+use App\Shared\Core\Problems\ProblemException;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Schema;
@@ -28,6 +36,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use UnitEnum;
 
 abstract class JudgingProgressPageBase extends Page implements HasTable
@@ -105,7 +114,7 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
                     ->icon(fn (mixed $record): ?Heroicon => $this->statusOf($record)?->getIcon())
                     ->color(fn (mixed $record): string => $this->statusOf($record)?->getColor() ?? 'gray'),
             ])
-            ->recordActions(RowActionGroup::wrap([$this->scoresAction(), ...$this->extraRecordActions()]))
+            ->recordActions(RowActionGroup::wrap([$this->scoresAction(), $this->scoreSheetAction(), ...$this->extraRecordActions()]))
             ->paginated(false)
             ->poll('30s')
             ->emptyStateIcon(Heroicon::OutlinedClipboardDocumentCheck)
@@ -209,5 +218,52 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
             fn (mixed $record): array => [$this->eventIdOf($record), $this->roundIdOf($record)],
             fn (mixed $record): string => $this->headingOf($record),
         )->visible(fn (mixed $record): bool => JudgeScoresAction::allows() && $this->showsScoresOf($record));
+    }
+
+    private function scoreSheetAction(): Action
+    {
+        return Action::make('printScoreSheet')
+            ->label('Score sheet')
+            ->icon(Heroicon::OutlinedPrinter)
+            ->color('gray')
+            ->visible(fn (mixed $record): bool => ExportTableAction::allows(ReportKind::ScoreSheet) && $this->showsScoresOf($record))
+            ->modalHeading(fn (mixed $record): string => 'Print the score sheet: '.$this->headingOf($record))
+            ->modalDescription('A PDF on US Letter, portrait, with a signature line and the full name of each judge. Every print is recorded in the audit log.')
+            ->modalIcon(Heroicon::OutlinedPrinter)
+            ->modalSubmitActionLabel('Download PDF')
+            ->modalWidth('md')
+            ->schema(fn (mixed $record): array => [
+                Select::make('judge')
+                    ->label('Judges')
+                    ->options($this->scoreSheetJudges($record))
+                    ->default(ScoreSheetReport::ALL_JUDGES)
+                    ->required()
+                    ->native(false),
+            ])
+            ->action(function (array $data, mixed $record, ExportReportAction $export): ?BinaryFileResponse {
+                $breakdown = $this->board->breakdown($this->eventIdOf($record), $this->roundIdOf($record));
+
+                if (! $breakdown instanceof JudgeBreakdownData || $breakdown->judges === [] || $breakdown->entries === []) {
+                    Notification::make()->warning()->title('Nothing to print yet')->body('This round has no judges or no entries.')->send();
+
+                    return null;
+                }
+
+                try {
+                    return $export->execute(PanelActor::current(), ScoreSheetReport::data($breakdown, $this->headingOf($record), is_int($data['judge'] ?? null) || is_string($data['judge'] ?? null) ? (string) $data['judge'] : ScoreSheetReport::ALL_JUDGES));
+                } catch (ProblemException $problemException) {
+                    ActionFeedback::halt($problemException);
+                }
+            });
+    }
+
+    /**
+     * @return array<int|string, string>
+     */
+    private function scoreSheetJudges(mixed $record): array
+    {
+        $breakdown = $this->board->breakdown($this->eventIdOf($record), $this->roundIdOf($record));
+
+        return $breakdown instanceof JudgeBreakdownData ? ScoreSheetReport::judgeOptions($breakdown) : [ScoreSheetReport::ALL_JUDGES => 'All judges (consolidated)'];
     }
 }
