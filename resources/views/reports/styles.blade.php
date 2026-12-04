@@ -270,7 +270,7 @@
 
     .section-heading {
         margin: 5mm 0 1.5mm 0;
-        font-size: 9pt;
+        font-size: 11pt;
         color: #0b5d33;
         page-break-after: avoid;
     }
