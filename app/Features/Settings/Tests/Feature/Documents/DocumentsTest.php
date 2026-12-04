@@ -114,19 +114,19 @@ it('shows guidelines in every staff panel and refuses a volunteer', function (Ro
     [Role::Volunteer, 403],
 ]);
 
-it('serves a manual only to its own panel and to admin', function (Role $role, int $status): void {
+it('serves a manual only to its own panel and to admin and hides it from the others', function (Role $role, int $status): void {
     $document = Document::factory()->manualFor(DocumentPanel::Tabulator)->create();
     Storage::disk(Document::DISK)->put($document->path, MINIMAL_PDF);
 
     actingAs(documentActor($role))->get(route(Document::SHOW_ROUTE, ['document' => $document->id]))->assertStatus($status);
 
-    expect(documentAuditCount('auth.denied'))->toBe($status === 403 ? 1 : 0);
+    expect(documentAuditCount('auth.denied'))->toBe($status === 404 ? 1 : 0);
 })->with([
     [Role::Tabulator, 200],
     [Role::Admin, 200],
     [Role::SuperAdmin, 200],
-    [Role::Organizer, 403],
-    [Role::Publication, 403],
+    [Role::Organizer, 404],
+    [Role::Publication, 404],
 ]);
 
 it('answers a guest with 401 and an unknown document with 404', function (): void {

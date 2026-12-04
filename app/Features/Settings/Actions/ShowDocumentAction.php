@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Settings\Actions;
 
 use App\Features\Settings\DTOs\DocumentFileData;
+use App\Features\Settings\Exceptions\ForbiddenException;
 use App\Features\Settings\Exceptions\InvalidDocumentException;
 use App\Features\Settings\Models\Document;
 use App\Features\Settings\Policies\DocumentAccess;
@@ -27,7 +28,11 @@ final readonly class ShowDocumentAction
             throw InvalidDocumentException::notFound();
         }
 
-        $this->authorizer->authorizeView($actor, $document);
+        try {
+            $this->authorizer->authorizeView($actor, $document);
+        } catch (ForbiddenException) {
+            throw InvalidDocumentException::notFound();
+        }
 
         return new DocumentFileData(Document::DISK, $document->path, $document->original_name);
     }
