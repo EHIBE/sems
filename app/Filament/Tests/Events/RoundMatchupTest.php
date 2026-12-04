@@ -14,6 +14,7 @@ use App\Filament\Organizer\Resources\Events\RelationManagers\RoundsRelationManag
 use App\Filament\Publication\Resources\Events\Pages\ViewEvent as PublicationView;
 use App\Filament\Tabulator\Resources\Events\Pages\ViewEvent as TabulatorView;
 use App\Shared\Authorization\Role;
+use Database\Factories\ResultVersionFactory;
 use Database\Factories\TeamFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -137,3 +138,24 @@ it('opens a read-only view of the round with both teams, escaped', function (str
         ->and(str_contains($html, '<script>alert(1)</script>'))->toBeFalse()
         ->and(str_contains($html, 'Result state'))->toBe($panel !== 'publication');
 })->with('round panels');
+
+it('shows SSG the state of the approved result of a round and nothing of a newer submitted one', function (): void {
+    $event = Event::factory()->create();
+    $round = matchupRound($event->id, 1, 'Opening match', matchupEntry($event->id, 'CEAT'), matchupEntry($event->id, 'BC'));
+    ResultVersionFactory::new()->forEvent($event->id)->forRound($round->id)->numbered(1)->submitted()->createOne();
+    $view = TestAction::make('view')->table($round);
+
+    $before = matchupModalHtml(matchupManager('organizer', Role::Organizer, RoundsRelationManager::class, EditEvent::class, $event)->mountAction($view));
+
+    expect($before)->toContain('No result yet')
+        ->and(str_contains($before, 'Submitted'))->toBeFalse();
+
+    $approved = ResultVersionFactory::new()->forEvent($event->id)->forRound($round->id)->numbered(2)->approved()->createOne();
+    ResultVersionFactory::new()->forEvent($event->id)->forRound($round->id)->numbered(3)->submitted()->createOne();
+    DB::table('rounds')->where('id', $round->id)->update(['official_version_id' => $approved->id]);
+
+    $after = matchupModalHtml(matchupManager('organizer', Role::Organizer, RoundsRelationManager::class, EditEvent::class, $event)->mountAction($view));
+
+    expect($after)->toContain('Approved')
+        ->and(str_contains($after, 'Submitted'))->toBeFalse();
+});
