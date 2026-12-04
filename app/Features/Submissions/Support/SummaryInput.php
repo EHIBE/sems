@@ -10,6 +10,8 @@ final readonly class SummaryInput
 {
     /**
      * @param  array<int, SummaryLine>  $lines
+     * @param  string|null  $periodLabel  The name of one period, such as "Quarter" or "Set"
+     * @param  int  $regularPeriods  The periods before overtime; 0 when the event has no overtime
      */
     public function __construct(
         public string $eventName,
@@ -20,5 +22,14 @@ final readonly class SummaryInput
         public ?CarbonImmutable $at,
         public ?CarbonImmutable $releaseAt,
         public bool $withheld = false,
+        public bool $isMatch = false,
+        public ?string $periodLabel = null,
+        public int $regularPeriods = 0,
+        public ?string $venue = null,
     ) {}
+
+    public function isFinalRanking(): bool
+    {
+        return $this->scopeLabel === null;
+    }
 }
