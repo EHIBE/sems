@@ -16,6 +16,7 @@
 >
     <header class="flex flex-wrap items-start justify-between gap-2">
         <div class="grid min-w-0 gap-0.5">
+            <p class="text-xs font-semibold text-gray-600 tabular-nums dark:text-gray-400" data-match-number>Game {{ $match->number }}</p>
             <h4 id="match-{{ $match->roundId }}-name" class="font-semibold text-gray-950 dark:text-white">{{ $match->name }}</h4>
             @if ($match->isConditional)
                 <p class="text-xs text-gray-600 dark:text-gray-400">{{ $match->state === \App\Features\Scoring\Enums\MatchState::NotNeeded ? 'Not needed' : 'If needed' }}</p>

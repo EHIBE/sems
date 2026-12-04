@@ -35,7 +35,7 @@ final readonly class ResolveBracket
 
         foreach ($input->rounds as $round) {
             $names[$round->id] = $round->name;
-            $match = $this->match($round, $input, $names, $resolved);
+            $match = $this->match($round, $input, $names, $resolved)->numbered(count($matches) + 1);
             $resolved[$round->id] = $match;
             $matches[] = $match;
             $isWhatIf = $isWhatIf || $match->state === MatchState::WhatIf;

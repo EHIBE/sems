@@ -21,7 +21,13 @@ final readonly class BracketMatchViewData
         public BracketSideViewData $second,
         public ?int $winnerEntryId = null,
         public ?int $loserEntryId = null,
+        public int $number = 0,
     ) {}
+
+    public function numbered(int $number): self
+    {
+        return new self($this->roundId, $this->name, $this->bracket, $this->bracketRound, $this->bracketPosition, $this->isConditional, $this->state, $this->first, $this->second, $this->winnerEntryId, $this->loserEntryId, $number);
+    }
 
     public function hasEntry(int $entryId): bool
     {
