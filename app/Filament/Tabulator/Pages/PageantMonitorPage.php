@@ -125,7 +125,7 @@ final class PageantMonitorPage extends Page
 
     public function getSubheading(): string
     {
-        return 'The newest result of every segment, approved or not, with the judges and a provisional crown order. It refreshes every 5 seconds. SSG and TVP see approved results only.';
+        return 'The newest result of every segment, approved or not, with the judges and a provisional crown order. It refreshes every 5 seconds. SSG sees approved results only.';
     }
 
     /**

@@ -19,6 +19,7 @@ use App\Filament\Organizer\Resources\Events\RelationManagers\SessionsRelationMan
 use App\Shared\Authorization\Role;
 use Database\Factories\EventFactory;
 use Database\Factories\EventSessionFactory;
+use Database\Factories\ResultVersionFactory;
 use Database\Factories\UserFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -89,6 +90,16 @@ it('lists the segments with weight, schedule, judges, volunteers and result stat
         ->assertSee('Not scheduled')
         ->assertSee('Locked')
         ->assertSee('No result');
+});
+
+it('shows SSG no result for a segment whose result waits for review', function (): void {
+    actingAs(Support::user(Role::Organizer));
+    [$pageant, $talent] = managedPageantWithTwoSegments();
+    ResultVersionFactory::new()->forEvent($talent->id)->submitted()->createOne();
+
+    segmentsManager($pageant)
+        ->assertTableColumnStateSet('result', 'No result', $talent)
+        ->assertDontSee('Awaiting review');
 });
 
 it('encodes a segment name that contains markup', function (): void {
