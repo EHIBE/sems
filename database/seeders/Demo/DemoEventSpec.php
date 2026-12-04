@@ -86,7 +86,7 @@ final readonly class DemoEventSpec
     }
 
     /**
-     * @param  array{name: string, category: string, scored: bool, outcome: DemoOutcome, sessions?: list<array{int, string, string|null, string|null, string|null}>, tier?: string, ranks?: array<string, int>, forfeit?: string, bracket?: BracketRow, pageant?: array{panel: string, played: array<string, array<string, int>>}, judging?: array{panel: string, method: JudgeMethod, judges: int, criteria: string}, rounds?:list<array{name: string, session: array{int, string, string|null, string}, judged?: bool, ranks?: array<string, int>, cumulative?: bool, matches?: list<array{string, int|float, string, int|float}>, scores?: array<string, int|float>, note?: string}>, match?: array{periodCount: int, finalPeriodCount: int, periodLabel: string, extraPeriodLabel?: string, periodWinnerRule?: PeriodWinnerRule}, one_place_per_college?: bool}  $row
+     * @param  array{name: string, category: string, scored: bool, outcome: DemoOutcome, sessions?: list<array{int, string, string|null, string|null, string|null}>, tier?: string, ranks?: array<string, int>, forfeit?: string, bracket?: BracketRow, pageant?: array{panel: string, played: array<string, array<string, int>>}, judging?: array{panel: string, method: JudgeMethod, judges: int, criteria: string}, rounds?:list<array{name: string, session: array{int, string, string|null, string}, judged?: bool, ranks?: array<string, int>, cumulative?: bool, matches?: list<array{string, int|float, string, int|float}>, scores?: array<string, int|float>, note?: string}>, match?: array{hasGrandFinalReset?: bool, periodCount: int, finalPeriodCount: int, periodLabel: string, extraPeriodLabel?: string, periodWinnerRule?: PeriodWinnerRule}, one_place_per_college?: bool}  $row
      */
     public static function fromRow(int $index, array $row): self
     {
@@ -97,7 +97,8 @@ final readonly class DemoEventSpec
         }
 
         $ranks = $row['ranks'] ?? [];
-        $bracket = isset($row['bracket']) ? DemoBracketSpec::fromRow($row['name'], $row['bracket']) : null;
+        $match = new MatchSettingsData(...$row['match'] ?? []);
+        $bracket = isset($row['bracket']) ? DemoBracketSpec::fromRow($row['name'], $row['bracket'], $match->hasGrandFinalReset) : null;
         $rounds = $bracket instanceof DemoBracketSpec ? $bracket->rounds : [];
         $lastPlayoff = [];
 
@@ -129,7 +130,7 @@ final readonly class DemoEventSpec
             $judging === null ? [] : DemoScenario::CRITERIA[$judging['criteria']],
             $bracket,
             isset($row['pageant']),
-            match: new MatchSettingsData(...$row['match'] ?? []),
+            match: $match,
             isOnePlacePerCollege: $row['one_place_per_college'] ?? false,
         );
     }

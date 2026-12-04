@@ -10,6 +10,7 @@ use App\Features\Scoring\Actions\Engines\PlanRoundRobin;
 use App\Features\Scoring\Actions\Engines\PlanRoundRobinFinal;
 use App\Features\Scoring\Actions\Engines\PlanSingleElimination;
 use App\Features\Scoring\DTOs\BracketPlanInput;
+use App\Features\Scoring\DTOs\PlannedMatchData;
 use App\Features\Scoring\DTOs\PlannedSideData;
 use App\Features\Scoring\Enums\SideOutcome;
 use App\Features\Scoring\Support\BracketPlanners;
@@ -35,24 +36,35 @@ final readonly class DemoBracketSpec
     /**
      * @param  BracketRow  $row  The result and the slot of each match in play order, with whether it is left awaiting approval today
      */
-    public static function fromRow(string $event, array $row): self
+    public static function fromRow(string $event, array $row, bool $hasGrandFinalReset = true): self
     {
         $seeding = $row['seeding'];
         $withThirdPlace = $row['third'] ?? false;
         $planner = new BracketPlanners(new PlanRoundRobin, new PlanSingleElimination, new PlanDoubleElimination, new PlanRoundRobinFinal(new PlanRoundRobin))->for($row['format']) ?? throw new RuntimeException('The demo event '.$event.' has no bracket format.');
-        $plan = $planner->execute(new BracketPlanInput(array_map(static fn (int $index): int => $index + 1, array_keys($seeding)), $withThirdPlace));
+        $plan = $planner->execute(new BracketPlanInput(array_map(static fn (int $index): int => $index + 1, array_keys($seeding)), $withThirdPlace, $hasGrandFinalReset));
+        $planned = $plan->matches;
+        $isResetOmitted = count($planned) === count($row['matches']) + 1 && end($planned)->isConditional;
 
-        if (count($plan->matches) !== count($row['matches'])) {
+        if ($isResetOmitted) {
+            array_pop($planned);
+        }
+
+        if (count($planned) !== count($row['matches'])) {
             throw new RuntimeException('The demo bracket of '.$event.' plans '.count($plan->matches).' matches, not '.count($row['matches']).'.');
         }
 
         $decided = [];
+        $winnerSides = [];
         $rounds = [];
 
-        foreach ($plan->matches as $index => $match) {
+        foreach ($planned as $index => $match) {
             [$slot, $result] = $row['matches'][$index];
             [$day, $startsAt, $endsAt, $venue] = $slot;
             [$winnerSide, $homeScore, $awayScore] = $result;
+            if ($match->isConditional && ($winnerSides[$match->first->sourceKey ?? 0] ?? 0) === 1) {
+                throw new RuntimeException('The demo bracket of '.$event.' plays the grand final reset although the winners champion won the grand final.');
+            }
+
             $home = self::team($match->first, $seeding, $decided, $event);
             $away = self::team($match->second, $seeding, $decided, $event);
 
@@ -60,6 +72,7 @@ final readonly class DemoBracketSpec
                 throw new RuntimeException('The demo match '.$match->name.' of '.$event.' is an elimination match and cannot be drawn.');
             }
 
+            $winnerSides[$match->key] = $winnerSide;
             $decided[$match->key] = ['winner' => [$home, $away][max($winnerSide, 1) - 1], 'loser' => [$away, $home][max($winnerSide, 1) - 1]];
             $rounds[] = DemoRoundSpec::bracketMatch(
                 $match->name,
@@ -73,6 +86,12 @@ final readonly class DemoBracketSpec
                 [self::side($match->first, $seeding), self::side($match->second, $seeding)],
                 $row['matches'][$index][2] ?? false,
             );
+        }
+
+        $grandFinal = end($planned);
+
+        if ($isResetOmitted && $grandFinal instanceof PlannedMatchData && ($winnerSides[$grandFinal->key] ?? 0) !== 1) {
+            throw new RuntimeException('The demo bracket of '.$event.' omits the grand final reset although the losers champion won the grand final.');
         }
 
         return new self($row['format'], $seeding, $withThirdPlace, $rounds);
