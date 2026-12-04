@@ -6,6 +6,7 @@ namespace App\Features\Judging\Providers;
 
 use App\Features\Events\Contracts\JudgeScoreGuard;
 use App\Features\Events\Events\JudgedEventSaved;
+use App\Features\Judging\Actions\CopyJudgingToRehearsalAction;
 use App\Features\Judging\Actions\PurgeJudgingAction;
 use App\Features\Judging\Contracts\JudgeSeats;
 use App\Features\Judging\Listeners\CreateJudgingSetupForEvent;
@@ -22,6 +23,7 @@ use App\Features\Judging\Policies\JudgeScorePolicy;
 use App\Features\Judging\Policies\JudgingSetupPolicy;
 use App\Features\Judging\Policies\UnlockRequestPolicy;
 use App\Shared\Http\ApiRouteGroup;
+use App\Shared\Rehearsal\RehearsalCopier;
 use App\Shared\Rehearsal\RehearsalPurger;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -34,6 +36,7 @@ final class JudgingFeatureProvider extends ServiceProvider
         $this->app->bind(JudgeSeats::class, EloquentJudgeSeats::class);
         $this->app->bind(JudgeScoreGuard::class, EloquentJudgeScoreGuard::class);
         $this->app->tag([PurgeJudgingAction::class], RehearsalPurger::class);
+        $this->app->tag([CopyJudgingToRehearsalAction::class], RehearsalCopier::class);
     }
 
     public function boot(Gate $gate, Dispatcher $events): void

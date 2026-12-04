@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Organizer\Resources\Editions;
 
+use App\Features\Accounts\DTOs\CredentialKey;
 use App\Features\Editions\Actions\ActivateEditionAction;
 use App\Features\Editions\Actions\CloseEditionAction;
 use App\Features\Editions\Actions\CreateRehearsalEditionAction;
@@ -14,6 +15,7 @@ use App\Features\Editions\Exceptions\ResultsWaitingForReleaseException;
 use App\Features\Editions\Models\Edition;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Forms\EditionFormData;
+use App\Filament\Components\Infolists\CredentialModal;
 use App\Filament\Components\Notification\ProblemNotification;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Organizer\Resources\Editions\Pages\CreateEdition;
@@ -24,6 +26,7 @@ use App\Filament\Organizer\Resources\Editions\Tables\EditionTable;
 use App\Shared\Core\Problems\ProblemException;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
@@ -132,11 +135,19 @@ final class EditionResource extends Resource
             ->authorize('createRehearsal', Edition::class)
             ->modalHeading('Create rehearsal edition')
             ->modalDescription('A rehearsal edition holds fake data for training. Its results never reach the public page or any real group.')
-            ->schema(self::fields())
-            ->action(function (array $data, CreateRehearsalEditionAction $createRehearsal): void {
+            ->schema([
+                ...self::fields(),
+                Toggle::make('copy_real')
+                    ->label('Copy the real edition')
+                    ->helperText('Copies the events, rounds, entries, points, judging setups with new PINs, awards and tie-break rules of the active real edition, never any result. Fake volunteer and judge accounts are created and shown once.')
+                    ->default(false),
+            ])
+            ->action(function (array $data, CreateRehearsalEditionAction $createRehearsal, ListEditions $livewire): void {
                 /** @var array<string, mixed> $data */
+                $sourceId = ($data['copy_real'] ?? false) === true ? Edition::query()->where('kind', EditionKind::Real->value)->where('status', EditionStatus::Active->value)->value('id') : null;
+
                 try {
-                    $createRehearsal->execute(PanelActor::current(), EditionFormData::rehearsal($data));
+                    $created = $createRehearsal->execute(PanelActor::current(), EditionFormData::rehearsal($data, is_int($sourceId) ? $sourceId : null));
                 } catch (ProblemException $problemException) {
                     ProblemNotification::make($problemException)->send();
 
@@ -144,6 +155,10 @@ final class EditionResource extends Resource
                 }
 
                 Notification::make()->success()->title('Rehearsal edition created')->send();
+
+                if ($created->volunteerUserIds !== [] || $created->judgeAssignmentIds !== []) {
+                    $livewire->replaceMountedAction(CredentialModal::NAME, CredentialModal::arguments(CredentialKey::PASSWORD, $created->volunteerUserIds, $created->judgeAssignmentIds));
+                }
             });
     }
 

@@ -22,16 +22,18 @@ final class CredentialModal
         return self::modal(Action::make(self::NAME), static fn (array $arguments): array => [
             is_string($arguments['kind'] ?? null) ? $arguments['kind'] : '',
             is_array($arguments['ids'] ?? null) ? array_values(array_filter($arguments['ids'], is_int(...))) : [],
+            is_array($arguments['pinIds'] ?? null) ? array_values(array_filter($arguments['pinIds'], is_int(...))) : [],
         ]);
     }
 
     /**
      * @param  list<int>  $ids
-     * @return array{kind: string, ids: list<int>}
+     * @param  list<int>  $pinIds
+     * @return array{kind: string, ids: list<int>, pinIds: list<int>}
      */
-    public static function arguments(string $kind, array $ids): array
+    public static function arguments(string $kind, array $ids, array $pinIds = []): array
     {
-        return ['kind' => $kind, 'ids' => $ids];
+        return ['kind' => $kind, 'ids' => $ids, 'pinIds' => $pinIds];
     }
 
     /**
@@ -40,7 +42,7 @@ final class CredentialModal
      */
     public static function showAction(string $kind, Closure $recordId, Closure $visible): Action
     {
-        return self::modal(Action::make(self::SHOW), static fn (array $arguments, mixed $record): array => [$kind, [$recordId($record)]])
+        return self::modal(Action::make(self::SHOW), static fn (array $arguments, mixed $record): array => [$kind, [$recordId($record)], []])
             ->label('Show credential')
             ->icon(Heroicon::OutlinedEye)
             ->color('gray')
@@ -48,12 +50,16 @@ final class CredentialModal
     }
 
     /**
-     * @param  Closure(array<mixed, mixed>, mixed): array{0: string, 1: list<int>}  $target
+     * @param  Closure(array<mixed, mixed>, mixed): array{0: string, 1: list<int>, 2: list<int>}  $target
      */
     private static function modal(Action $action, Closure $target): Action
     {
         return $action
-            ->modalHeading(static fn (array $arguments, mixed $record): string => $target($arguments, $record)[0] === CredentialKey::PIN ? 'Judge PIN card' : 'Password')
+            ->modalHeading(static fn (array $arguments, mixed $record): string => match (true) {
+                $target($arguments, $record)[2] !== [] => 'Rehearsal credentials',
+                $target($arguments, $record)[0] === CredentialKey::PIN => 'Judge PIN card',
+                default => 'Password',
+            })
             ->modalDescription('Copy it now or reopen it with Show credential until it expires. Only the issuer, or an administrator in the Admin panel, can reopen it.')
             ->modalSubmitAction(false)
             ->modalCancelActionLabel('Close')
@@ -65,11 +71,11 @@ final class CredentialModal
                     ->alpineClickHandler('window.print()'),
             ] : [])
             ->schema(static function (array $arguments, mixed $record) use ($target): array {
-                [$kind, $ids] = $target($arguments, $record);
+                [$kind, $ids, $pinIds] = $target($arguments, $record);
 
                 return [
-                    Livewire::make(CredentialCard::class, ['kind' => $kind, 'ids' => $ids])
-                        ->key('credential-'.$kind.'-'.implode('-', $ids)),
+                    Livewire::make(CredentialCard::class, ['kind' => $kind, 'ids' => $ids, 'pinIds' => $pinIds])
+                        ->key('credential-'.$kind.'-'.implode('-', $ids).'-'.implode('-', $pinIds)),
                 ];
             });
     }

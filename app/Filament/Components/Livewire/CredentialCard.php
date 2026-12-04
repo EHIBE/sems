@@ -35,6 +35,12 @@ final class CredentialCard extends Component
     #[Locked]
     public array $ids = [];
 
+    /**
+     * @var list<int>
+     */
+    #[Locked]
+    public array $pinIds = [];
+
     private ShowPasswordAction $passwords;
 
     private ShowJudgePinAction $pins;
@@ -50,10 +56,12 @@ final class CredentialCard extends Component
 
     /**
      * @param  array<mixed, mixed>  $ids
+     * @param  array<mixed, mixed>  $pinIds
      */
-    public function mount(string $kind, array $ids): void
+    public function mount(string $kind, array $ids, array $pinIds = []): void
     {
         $this->kind = $kind;
+        $this->pinIds = array_values(array_filter($pinIds, is_int(...)));
         $this->ids = array_values(array_filter($ids, is_int(...)));
     }
 
@@ -63,7 +71,10 @@ final class CredentialCard extends Component
         $panelId = Filament::getCurrentPanel()?->getId() ?? '';
 
         return view('filament.components.credential-card', [
-            'cards' => array_map(fn (int $id): array => $this->card($actor, $panelId, $id), $this->ids),
+            'cards' => [
+                ...array_map(fn (int $id): array => $this->card($actor, $panelId, $id, $this->kind), $this->ids),
+                ...array_map(fn (int $id): array => $this->card($actor, $panelId, $id, CredentialKey::PIN), $this->pinIds),
+            ],
             'expired' => self::EXPIRED,
             'zone' => DisplayTimezone::name(),
         ]);
@@ -72,10 +83,10 @@ final class CredentialCard extends Component
     /**
      * @return array{heading: string, lines: list<string>, value: string|null, expires: string, seconds: int}
      */
-    private function card(ActorData $actor, string $panelId, int $id): array
+    private function card(ActorData $actor, string $panelId, int $id, string $kind): array
     {
         try {
-            return $this->kind === CredentialKey::PIN
+            return $kind === CredentialKey::PIN
                 ? $this->pinCard($this->pins->execute($actor, $id, $panelId))
                 : $this->passwordCard($this->passwords->execute($actor, $id, $panelId));
         } catch (AuthorizationException|ProblemException|ModelNotFoundException) {

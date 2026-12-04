@@ -14,5 +14,6 @@ final readonly class CreateRehearsalEditionData
         public CarbonImmutable $startsOn,
         public CarbonImmutable $endsOn,
         public int $releaseDelayMinutes,
+        public ?int $copyFromEditionId = null,
     ) {}
 }

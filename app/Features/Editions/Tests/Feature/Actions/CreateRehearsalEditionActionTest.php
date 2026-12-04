@@ -22,7 +22,7 @@ use function Pest\Laravel\assertDatabaseHas;
 it('creates a draft rehearsal edition and audits it', function (): void {
     $actor = Users::actor(Role::Organizer);
 
-    $created = app(CreateRehearsalEditionAction::class)->execute($actor, Inputs::rehearsal());
+    $created = app(CreateRehearsalEditionAction::class)->execute($actor, Inputs::rehearsal())->edition;
 
     expect($created->kind)->toBe(EditionKind::Rehearsal)
         ->and($created->status)->toBe(EditionStatus::Draft)
@@ -59,7 +59,7 @@ it('creates a draft rehearsal edition and audits it', function (): void {
 });
 
 it('lets an SSG officer and a JPG admin create a rehearsal edition', function (Role $role): void {
-    $created = app(CreateRehearsalEditionAction::class)->execute(Users::actor($role), Inputs::rehearsal());
+    $created = app(CreateRehearsalEditionAction::class)->execute(Users::actor($role), Inputs::rehearsal())->edition;
 
     assertDatabaseHas('editions', ['id' => $created->id, 'kind' => 'rehearsal']);
 })->with([

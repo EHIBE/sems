@@ -6,6 +6,8 @@ namespace App\Features\Events\Providers;
 
 use App\Features\Editions\Contracts\EditionScoringFacts;
 use App\Features\Editions\Contracts\TieBreakParameterOptions;
+use App\Features\Events\Actions\CopyEventsToRehearsalAction;
+use App\Features\Events\Actions\CopyVolunteersToRehearsalAction;
 use App\Features\Events\Actions\PurgeEventPointersAction;
 use App\Features\Events\Contracts\EventAvailability;
 use App\Features\Events\Contracts\EventCatalog;
@@ -36,6 +38,7 @@ use App\Features\Events\Policies\EventSessionPolicy;
 use App\Features\Events\Policies\PointsTablePolicy;
 use App\Features\Events\Policies\VolunteerAssignmentPolicy;
 use App\Shared\Http\ApiRouteGroup;
+use App\Shared\Rehearsal\RehearsalCopier;
 use App\Shared\Rehearsal\RehearsalPurger;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -56,6 +59,7 @@ final class EventsFeatureProvider extends ServiceProvider
         $this->app->bind(EditionScoringFacts::class, EloquentEditionScoringFacts::class);
 
         $this->app->tag([PurgeEventPointersAction::class], RehearsalPurger::class);
+        $this->app->tag([CopyEventsToRehearsalAction::class, CopyVolunteersToRehearsalAction::class], RehearsalCopier::class);
     }
 
     public function boot(Gate $gate): void
