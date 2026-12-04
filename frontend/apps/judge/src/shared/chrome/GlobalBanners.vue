@@ -5,6 +5,7 @@ import { RouterLink, useRoute } from 'vue-router';
 import { useSessionStore } from '../../features/auth/useSessionStore';
 import { useSyncStore } from '../../features/outbox/useSyncStore';
 import { buildBanners, type BannerSpec } from '../banners';
+import { maintenanceBanner } from '../branding';
 import { useServices } from '../services';
 
 const services = useServices();
@@ -28,6 +29,7 @@ function shown(banner: BannerSpec): boolean {
 
 const banners = computed<BannerSpec[]>(() =>
     buildBanners({
+        maintenance: maintenanceBanner.value,
         online: sync.online,
         updateAvailable: services.updates.available.value,
         sessionExpired: session.needsSignIn,

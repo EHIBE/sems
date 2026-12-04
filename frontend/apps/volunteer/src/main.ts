@@ -5,7 +5,7 @@ import App from './App.vue';
 import { installApp } from './app';
 import { createBrowserServices, type BrowserHooks } from './bootstrap';
 import { useSessionStore } from './features/auth/useSessionStore';
-import { loadBranding } from './shared/branding';
+import { loadBranding, loadMaintenanceBanner } from './shared/branding';
 import { useInstallPrompt } from './shared/installPrompt';
 import './styles.css';
 
@@ -16,6 +16,7 @@ async function start(): Promise<void> {
     const hooks: BrowserHooks = { onUnauthorized: () => undefined };
     const { services, updates } = createBrowserServices(hooks);
     void loadBranding(() => services.api.branding());
+    void loadMaintenanceBanner(() => services.api.maintenanceBanner());
     const app = createApp(App);
     const { router } = await installApp(
         app,

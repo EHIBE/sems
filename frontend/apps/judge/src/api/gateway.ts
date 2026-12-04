@@ -10,6 +10,7 @@ export interface ApiGateway {
     readonly auth: Pick<ApiClient['auth'], 'loginJudge' | 'logout'>;
     readonly privacyNotice: ApiClient['privacyNotice'];
     readonly branding: ApiClient['branding'];
+    readonly maintenanceBanner: ApiClient['maintenanceBanner'];
     readonly judge: JudgeApi;
 }
 
@@ -26,6 +27,7 @@ export function createApiGateway(options: ApiClientOptions): ApiGateway {
         },
         privacyNotice: (call) => client.privacyNotice(call),
         branding: (call) => client.branding(call),
+        maintenanceBanner: (call) => client.maintenanceBanner(call),
         judge: { ...client.judge },
     };
 }

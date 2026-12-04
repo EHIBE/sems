@@ -13,6 +13,7 @@ export interface BannerSpec {
 }
 
 export interface BannerInput {
+    maintenance?: string;
     online: boolean;
     updateAvailable: boolean;
     rehearsal: boolean;
@@ -32,6 +33,16 @@ function warningMessage(warning: StorageWarning): string {
 
 export function buildBanners(input: BannerInput): BannerSpec[] {
     const banners: BannerSpec[] = [];
+
+    if (input.maintenance !== undefined && input.maintenance !== '') {
+        banners.push({
+            id: 'maintenance',
+            kind: null,
+            tone: 'warning',
+            message: `Maintenance: ${input.maintenance}`,
+            action: null,
+        });
+    }
 
     if (input.sessionExpired) {
         banners.push({

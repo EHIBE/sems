@@ -6,6 +6,7 @@ import {
 } from '@/components/landing/branding';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingNav from '@/components/landing/LandingNav.vue';
+import MaintenanceBanner from '@/components/public/MaintenanceBanner.vue';
 import '@/components/public/public-theme.css';
 import type { Team } from '@/components/public/types';
 import { useTheme } from '@/components/public/useTheme';
@@ -33,8 +34,9 @@ const props = withDefaults(
         title: string;
         branding?: PageBranding;
         now?: number;
+        maintenance?: string;
     }>(),
-    { branding: () => DEFAULT_PAGE_BRANDING },
+    { branding: () => DEFAULT_PAGE_BRANDING, maintenance: '' },
 );
 
 const theme = useTheme();
@@ -168,6 +170,7 @@ onBeforeUnmount(() => {
             :has-tv-mode="false"
             @toggle-theme="theme.toggle"
         />
+        <MaintenanceBanner :text="maintenance" />
 
         <main id="content" tabindex="-1">
             <section

@@ -484,6 +484,31 @@ a:focus-visible,
     flex-shrink: 0;
 }
 
+.sems-maintenance-band {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background-color: var(--sems-rehearsal-plate);
+    border-bottom: 1px solid var(--sems-rehearsal-line);
+    color: var(--sems-rehearsal-ink);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.sems-maintenance-band-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+}
+
+.sems-maintenance-band-label {
+    font-weight: 700;
+}
+
 .fi-simple-layout:has(.sems-login) {
     background-color: var(--sems-surface);
 }

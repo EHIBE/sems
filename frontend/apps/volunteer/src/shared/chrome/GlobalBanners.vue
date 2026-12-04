@@ -7,6 +7,7 @@ import { useEventStore } from '../../features/events/useEventStore';
 import { useHomeStore } from '../../features/events/useHomeStore';
 import { useSyncStore } from '../../features/outbox/useSyncStore';
 import { buildBanners, type BannerSpec } from '../banners';
+import { maintenanceBanner } from '../branding';
 import { useServices } from '../services';
 
 const services = useServices();
@@ -26,6 +27,7 @@ const eventRehearsal = computed(() => {
 
 const banners = computed<BannerSpec[]>(() =>
     buildBanners({
+        maintenance: maintenanceBanner.value,
         online: sync.online,
         updateAvailable: services.updates.available.value,
         rehearsal: home.rehearsal || eventRehearsal.value,

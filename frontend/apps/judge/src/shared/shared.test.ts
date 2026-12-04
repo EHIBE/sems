@@ -140,6 +140,21 @@ describe('banners', () => {
 
     it('show nothing when all is well', () => {
         expect(buildBanners(calm)).toEqual([]);
+        expect(buildBanners({ ...calm, maintenance: '' })).toEqual([]);
+    });
+
+    it('put the maintenance notice first while it is on (FR-JPG-006)', () => {
+        const banners = buildBanners({
+            ...calm,
+            online: false,
+            maintenance: 'Back at 5 pm',
+        });
+
+        expect(banners.map((banner) => banner.id)).toEqual([
+            'maintenance',
+            'offline',
+        ]);
+        expect(banners[0]?.message).toBe('Maintenance: Back at 5 pm');
     });
 
     it('tell a signed-out judge the scores are safe and offer to sign in', () => {
