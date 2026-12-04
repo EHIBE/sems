@@ -113,7 +113,8 @@ final class CoveragePage extends Page implements HasTable
                     ->icon(Heroicon::OutlinedClock)
                     ->dateTime('M j, g:i A', DisplayTimezone::name())
                     ->placeholder('Not scheduled')
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('writers')
                     ->label('Writers')
                     ->state(fn (Round $record): string => implode(', ', $this->coverageOf($record)->writers))
@@ -125,7 +126,8 @@ final class CoveragePage extends Page implements HasTable
                     ->state(fn (Round $record): string => implode(', ', $this->coverageOf($record)->photojournalists))
                     ->placeholder('Needs a photojournalist')
                     ->color('warning')
-                    ->wrap(),
+                    ->wrap()
+                    ->visibleFrom('md'),
                 TextColumn::make('editorial_status')
                     ->label('Status')
                     ->badge()
@@ -136,7 +138,8 @@ final class CoveragePage extends Page implements HasTable
                     ->state(fn (Round $record): ?string => $this->coverageOf($record)->postUrl)
                     ->url(fn (Round $record): ?string => $this->coverageOf($record)->postUrl, shouldOpenInNewTab: true)
                     ->limit(28)
-                    ->placeholder('None'),
+                    ->placeholder('None')
+                    ->visibleFrom('md'),
             ])
             ->filters([
                 Filter::make('day')
