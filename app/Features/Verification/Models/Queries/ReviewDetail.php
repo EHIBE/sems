@@ -66,7 +66,7 @@ final readonly class ReviewDetail
             event: $event,
             scopeLabel: $this->scopeLabel($version),
             volunteerName: $version->createdBy === null ? 'System' : ($names[$version->createdBy] ?? 'User #'.$version->createdBy),
-            entries: $this->entryLines($version, $this->previousOf($version, $history), $labels),
+            entries: $this->entryLines($version, $this->previousOf($version, $history), $labels, $event),
             photos: $this->photosOf($versionIds),
             decisions: $decisions,
             versions: $this->versionLines($history, $version),
@@ -185,7 +185,7 @@ final readonly class ReviewDetail
      * @param  array<int, string>  $labels
      * @return list<ReviewEntryLineData>
      */
-    private function entryLines(ResultVersionData $version, ?ResultVersionData $previous, array $labels): array
+    private function entryLines(ResultVersionData $version, ?ResultVersionData $previous, array $labels, EventData $event): array
     {
         $before = [];
 
@@ -194,8 +194,9 @@ final readonly class ReviewDetail
         }
 
         $lines = [];
+        $sides = count($version->entries) === 2 && $event->match->sideLabels->isNamed() ? [$event->match->sideLabels->first(), $event->match->sideLabels->second()] : [];
 
-        foreach ($version->entries as $entry) {
+        foreach (array_values($version->entries) as $index => $entry) {
             $lines[] = new ReviewEntryLineData(
                 eventEntryId: $entry->eventEntryId,
                 label: $labels[$entry->eventEntryId] ?? 'Entry #'.$entry->eventEntryId,
@@ -204,6 +205,7 @@ final readonly class ReviewDetail
                 rawScoreThousandths: $entry->rawScoreThousandths,
                 change: $previous instanceof ResultVersionData ? $this->change($before[$entry->eventEntryId] ?? null, $entry) : null,
                 periodScores: $entry->periodScores,
+                side: $sides[$index] ?? null,
             );
         }
 

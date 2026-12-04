@@ -69,6 +69,22 @@ it('shows the submitted result with its facts, ranking and history', function ()
         ->assertSee('Nobody has decided anything about this result yet.');
 });
 
+it('shows tied entries as tied instead of a plain rank', function (): void {
+    $event = VerificationWorld::event();
+    [$bc, $ceat, $ceas] = $event->entryIds;
+    $versionId = VerificationWorld::version($event, entries: [
+        ['event_entry_id' => $bc, 'rank' => 1, 'raw_score' => null],
+        ['event_entry_id' => $ceat, 'rank' => 1, 'raw_score' => null],
+        ['event_entry_id' => $ceas, 'rank' => 3, 'raw_score' => null],
+    ]);
+    verificationTabulatorViewing();
+
+    Livewire::test(ReviewPage::class, ['version' => $versionId])
+        ->assertOk()
+        ->assertSeeInOrder(['Tied for rank 1', 'BC BC team', 'Tied for rank 1', 'CEAT CEAT team', 'Rank 3', 'CEAS CEAS team'])
+        ->assertDontSee('Rank 1');
+});
+
 it('answers 404 for a result that does not exist, is not numeric or belongs to another edition', function (): void {
     $foreign = VerificationWorld::version(VerificationWorld::event(EditionFactory::new()->rehearsal()->active()->createOne()->id));
     VerificationWorld::event();
@@ -606,5 +622,23 @@ it('shows the match score with each set and escapes a hostile entry label', func
         ->assertSee('25-20, 25-18')
         ->assertSee('(25, 25)')
         ->assertSee('&lt;b&gt;Board 1&lt;/b&gt;', escape: false)
-        ->assertDontSee('<b>Board 1</b>', escape: false);
+        ->assertDontSee('<b>Board 1</b>', escape: false)
+        ->assertDontSee('Government');
+});
+
+it('names the Government and Opposition sides of a debate match', function (): void {
+    $event = VerificationWorld::event(entries: 2);
+    [$government, $opposition] = $event->entryIds;
+    DB::table('events')->where('id', $event->eventId)->update(['side_labels' => 'government_and_opposition']);
+    DB::table('event_entries')->where('id', $government)->update(['label' => 'Team Gov']);
+    DB::table('event_entries')->where('id', $opposition)->update(['label' => 'Team Opp']);
+    $versionId = VerificationWorld::version($event, entries: [
+        ['event_entry_id' => $government, 'rank' => 2, 'raw_score' => '1'],
+        ['event_entry_id' => $opposition, 'rank' => 1, 'raw_score' => '2'],
+    ]);
+    verificationTabulatorViewing();
+
+    Livewire::test(ReviewPage::class, ['version' => $versionId])
+        ->assertOk()
+        ->assertSeeInOrder(['Opposition: ', 'Team Opp', 'Government: ', 'Team Gov']);
 });

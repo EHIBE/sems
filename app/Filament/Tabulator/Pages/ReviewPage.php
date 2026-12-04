@@ -337,10 +337,18 @@ final class ReviewPage extends Page
 
     private function rankingSection(ReviewDetailData $detail): Section
     {
+        $sharedRanks = array_count_values(array_filter(array_map(
+            static fn (ReviewEntryLineData $line): ?int => $line->status->isCompeting() ? $line->rank : null,
+            $detail->entries,
+        ), is_int(...)));
         $items = array_map(static fn (ReviewEntryLineData $line): array => [
-            'position' => $line->status->isCompeting() ? 'Rank '.($line->rank ?? '-') : Labels::entryStatus($line->status),
+            'position' => match (true) {
+                ! $line->status->isCompeting() => Labels::entryStatus($line->status),
+                $line->rank !== null && ($sharedRanks[$line->rank] ?? 0) > 1 => 'Tied for rank '.$line->rank,
+                default => 'Rank '.($line->rank ?? '-'),
+            },
             'competing' => $line->status->isCompeting(),
-            'entry' => $line->label,
+            'entry' => $line->side === null ? $line->label : $line->side.': '.$line->label,
             'score' => ScoreText::withPeriods($line->rawScoreThousandths, $line->periodScores),
             'change' => $line->change,
         ], $detail->entries);
@@ -369,7 +377,11 @@ final class ReviewPage extends Page
                         TextEntry::make('position')
                             ->hiddenLabel()
                             ->badge()
-                            ->color(static fn (?string $state): string => $state === 'Rank 1' ? 'success' : 'gray'),
+                            ->color(static fn (?string $state): string => match (true) {
+                                $state === 'Rank 1' => 'success',
+                                str_starts_with($state ?? '', 'Tied') => 'warning',
+                                default => 'gray',
+                            }),
                         TextEntry::make('entry')->hiddenLabel()->weight(FontWeight::SemiBold),
                         TextEntry::make('score')->hiddenLabel()->placeholder('-'),
                         TextEntry::make('change')->hiddenLabel()->placeholder('-')->badge()->color('warning'),
