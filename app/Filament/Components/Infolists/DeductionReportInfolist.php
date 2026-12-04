@@ -33,14 +33,15 @@ final class DeductionReportInfolist
                 ->columns(['default' => 1, 'sm' => 2, 'lg' => 3])
                 ->schema([
                     TextEntry::make('status')->label('Status')->badge(),
+                    TextEntry::make('direction')->label('Kind of report')->badge(),
                     TextEntry::make('points_tenths')
-                        ->label('Points to deduct')
+                        ->label(fn (DeductionReport $record): string => $record->isAddition() ? 'Points added' : 'Points to deduct')
                         ->state(fn (DeductionReport $record): string => $record->kind === DeductionKind::Fixed ? PointsText::fromTenths($record->points_tenths ?? 0) : $record->amountText())
-                        ->color('danger')
+                        ->color(fn (DeductionReport $record): string => $record->direction->getColor())
                         ->size(TextSize::Large),
-                    TextEntry::make('guideline_article')->label('Guideline article'),
+                    TextEntry::make('guideline_article')->label(fn (DeductionReport $record): string => $record->isAddition() ? 'Title' : 'Guideline article'),
                     TextEntry::make('team_id')->label('Team')->state(fn (DeductionReport $record): string => $names->team($record)),
-                    TextEntry::make('event_id')->label('Takes points from')->state(fn (DeductionReport $record): string => $names->event($record)),
+                    TextEntry::make('event_id')->label(fn (DeductionReport $record): string => $record->isAddition() ? 'Adds points to' : 'Takes points from')->state(fn (DeductionReport $record): string => $names->event($record)),
                     TextEntry::make('round_id')->label('Round')->state(fn (DeductionReport $record): string => $names->round($record) ?? 'Whole event')->hidden(fn (DeductionReport $record): bool => $record->category_id !== null),
                     TextEntry::make('occurred_at')
                         ->label('Infraction time')
@@ -48,7 +49,7 @@ final class DeductionReportInfolist
                     TextEntry::make('filed_by')
                         ->label('Filed by')
                         ->state(fn (DeductionReport $record): string => ($names->person($record, $record->filed_by) ?? '-').', '.DisplayTimezone::format($record->created_at, DeductionReportTable::TIME_FORMAT)),
-                    TextEntry::make('note')->label('Note')->columnSpanFull(),
+                    TextEntry::make('note')->label(fn (DeductionReport $record): string => $record->isAddition() ? 'Reason' : 'Note')->columnSpanFull(),
                 ]),
             Section::make('Evidence photos')
                 ->icon(Heroicon::OutlinedPhoto)

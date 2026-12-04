@@ -57,6 +57,7 @@ final class EditDeductionReport extends EditRecord
     protected function mutateFormDataBeforeFill(array $data): array
     {
         $record = $this->getRecord();
+        $data['direction'] = $record->direction->value;
         $data['kind'] = $record->kind->value;
         $data['target'] = DeductionTarget::of($record->category_id)->value;
         $data['points'] = $record->points_tenths === null ? null : PointsFormat::toDecimal($record->points_tenths);
