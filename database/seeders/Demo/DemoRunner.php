@@ -9,13 +9,12 @@ use App\Features\Events\DTOs\EventData;
 use App\Features\Events\Support\SegmentRules;
 use App\Features\Settings\Actions\UpdateSettingAction;
 use App\Features\Settings\DTOs\UpdateSettingData;
+use App\Features\Standings\Actions\ApproveDeductionReportAction;
 use App\Features\Standings\Actions\FileDeductionReportAction;
-use App\Features\Standings\Actions\RecordAdditionRankingAction;
 use App\Features\Standings\Actions\SaveAwardAction;
-use App\Features\Standings\DTOs\AdditionRankingData;
-use App\Features\Standings\DTOs\AdditionRankingRowData;
 use App\Features\Standings\DTOs\AwardData;
 use App\Features\Standings\DTOs\DeductionReportData;
+use App\Features\Standings\Enums\ReportDirection;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use App\Shared\Support\ScenarioClock;
@@ -32,7 +31,7 @@ final readonly class DemoRunner
         private SaveAwardAction $saveAward,
         private EventCatalog $catalog,
         private FileDeductionReportAction $fileDeductionReport,
-        private RecordAdditionRankingAction $recordAdditionRanking,
+        private ApproveDeductionReportAction $approveReport,
         private DemoCoverage $coverage,
     ) {}
 
@@ -79,12 +78,21 @@ final readonly class DemoRunner
             }
         }
 
-        $this->recordAdditionRanking->execute($cast->tabulator(), new AdditionRankingData(
-            $world->editionId,
-            DemoScenario::WOW_TITLE,
-            $now->setTimezone(DemoCalendar::TIMEZONE)->toDateString(),
-            array_map(static fn (int $teamId): AdditionRankingRowData => new AdditionRankingRowData($teamId, null, DemoScenario::WOW_TENTHS), array_keys($teamIds)),
-        ));
+        foreach (array_keys($teamIds) as $teamId) {
+            $report = $this->fileDeductionReport->execute($cast->organizer, new DeductionReportData(
+                editionId: $world->editionId,
+                eventId: null,
+                teamId: $teamId,
+                roundId: null,
+                pointsTenths: DemoScenario::WOW_TENTHS,
+                guidelineArticle: DemoScenario::WOW_TITLE,
+                note: 'Demo: the delegation earned its WOW cleanliness hearts for the day.',
+                occurredAt: $now->subMinutes(5),
+                direction: ReportDirection::Addition,
+            ));
+
+            $this->approveReport->execute($cast->tabulator(), $world->editionId, $report->id);
+        }
     }
 
     private function photo(): string

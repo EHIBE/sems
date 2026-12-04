@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Features\Accounts\Models\User;
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\PeriodWinnerRule;
+use App\Features\Events\Enums\SideLabels;
 use App\Features\Events\Models\Event;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
 use App\Features\Standings\Actions\RecomputeStandingsAction;
@@ -303,20 +304,20 @@ it('seeds five double elimination events and a round robin event through the bra
         'Soccer' => 'double_elimination', 'Volleyball (Men)' => 'double_elimination', 'Volleyball (Women)' => 'double_elimination',
     ]);
     expect(demoBracketStates('Basketball (Men)'))->toBe([
-        'Winners Quarterfinal' => 'approved', 'Winners Semifinal 1' => 'approved', 'Winners Semifinal 2' => 'approved', 'Losers Round 2' => 'approved',
+        'Winners Quarterfinal' => 'approved', 'Winners Semifinal 2' => 'approved', 'Winners Semifinal 1' => 'approved', 'Losers Round 2' => 'approved',
         'Winners Final' => 'submitted', 'Losers Semifinal' => null, 'Losers Final' => null, 'Grand Final' => null, 'Grand Final Reset' => null,
     ]);
     expect(demoBracketStates('Basketball (Women)'))->toBe([
-        'Winners Quarterfinal' => 'approved', 'Winners Semifinal 1' => 'approved', 'Winners Semifinal 2' => 'approved', 'Losers Round 2' => 'approved',
+        'Winners Quarterfinal' => 'approved', 'Winners Semifinal 2' => 'approved', 'Winners Semifinal 1' => 'approved', 'Losers Round 2' => 'approved',
         'Winners Final' => 'approved', 'Losers Semifinal' => 'submitted', 'Losers Final' => null, 'Grand Final' => null, 'Grand Final Reset' => null,
     ]);
     expect(demoBracketStates('Volleyball (Men)'))->toBe([
-        'Winners Quarterfinal' => 'approved', 'Winners Semifinal 1' => 'approved', 'Winners Semifinal 2' => 'approved', 'Losers Round 2' => null,
+        'Winners Quarterfinal' => 'approved', 'Winners Semifinal 2' => 'approved', 'Winners Semifinal 1' => 'approved', 'Losers Round 2' => null,
         'Winners Final' => null, 'Losers Semifinal' => null, 'Losers Final' => null, 'Grand Final' => null, 'Grand Final Reset' => null,
     ]);
     foreach (['Volleyball (Women)', 'Soccer'] as $event) {
         expect(demoBracketStates($event))->toBe([
-            'Winners Quarterfinal' => 'approved', 'Winners Semifinal 1' => 'approved', 'Winners Semifinal 2' => 'approved', 'Losers Round 2' => 'approved',
+            'Winners Quarterfinal' => 'approved', 'Winners Semifinal 2' => 'approved', 'Winners Semifinal 1' => 'approved', 'Losers Round 2' => 'approved',
             'Winners Final' => 'approved', 'Losers Semifinal' => null, 'Losers Final' => null, 'Grand Final' => null, 'Grand Final Reset' => null,
         ]);
     }
@@ -365,16 +366,20 @@ it('writes an audit row for every transition the demo uses', function (): void {
     );
 });
 
-it('seeds one pending category total deduction report and the same WOW points for every team', function (): void {
+it('seeds one pending category total deduction report and the same WOW points for every team as approved addition reports', function (): void {
     Storage::fake('local');
     seed(DemoIntramuralsSeeder::class);
 
-    $report = DB::table('deduction_reports')->sole();
+    $report = DB::table('deduction_reports')->where('direction', 'deduction')->sole();
+    $wowReports = DB::table('deduction_reports')->where('direction', 'addition')->get();
     $wow = DB::table('additions')->where('title', DemoScenario::WOW_TITLE)->get();
 
     expect($report->event_id)->toBeNull()
         ->and($report->category_id)->not->toBeNull()
         ->and($report->status)->toBe('pending')
+        ->and($wowReports->count())->toBe(DB::table('teams')->count())
+        ->and($wowReports->pluck('status')->unique()->all())->toBe(['approved'])
+        ->and($wow->pluck('deduction_report_id')->sort()->values()->all())->toBe($wowReports->pluck('id')->sort()->values()->all())
         ->and($wow->count())->toBe(DB::table('teams')->count())
         ->and($wow->pluck('place')->unique()->all())->toBe([null])
         ->and($wow->pluck('points_tenths')->unique()->all())->toBe([DemoScenario::WOW_TENTHS]);
@@ -806,4 +811,13 @@ it('seeds each Hiyas ng NDDU as a Socio-Cultural pageant of ten weighted segment
                 ->and($segment->is_open_to_public)->toBe(! str_ends_with($segment->name, 'Closed-Door Interview'));
         }
     }
+});
+
+it('seeds the debate with Government and Opposition and the Grand Final Reset off', function (): void {
+    seed(DemoIntramuralsSeeder::class);
+
+    $debate = Event::query()->where('name', 'Debate')->firstOrFail();
+
+    expect($debate->side_labels)->toBe(SideLabels::GovernmentAndOpposition)
+        ->and($debate->has_grand_final_reset)->toBeFalse();
 });
