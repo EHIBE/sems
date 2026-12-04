@@ -209,7 +209,27 @@ it('names csv and xlsx files after the edition, the report and the time in manil
 })->with([
     'csv' => [ReportFormat::Csv, 'text/csv; charset=UTF-8'],
     'xlsx' => [ReportFormat::Xlsx, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+    'json' => [ReportFormat::Json, 'application/json'],
 ]);
+
+describe('json', function (): void {
+    it('writes the same rows keyed by column with a state field', function (): void {
+        $decoded = json_decode(ReportFiles::bytes(exportReport(reportData(format: ReportFormat::Json, rows: [['ABC', 'Ñandú Squad', '12.5', 3]]))), true, flags: JSON_THROW_ON_ERROR);
+
+        expect(data_get($decoded, 'report'))->toBe('Teams')
+            ->and(data_get($decoded, 'state'))->toBe('Official')
+            ->and(data_get($decoded, 'rows'))->toBe([['Code' => 'ABC', 'Name' => 'Ñandú Squad', 'Points' => '12.5', 'Rank' => 3, 'state' => 'Official']]);
+    });
+
+    it('marks projected and rehearsal rows and writes an empty list for no rows', function (): void {
+        DB::table('editions')->update(['kind' => 'rehearsal']);
+
+        $decoded = json_decode(ReportFiles::bytes(exportReport(reportData(kind: ReportKind::Standings, format: ReportFormat::Json, rows: [], isProjected: true))), true, flags: JSON_THROW_ON_ERROR);
+
+        expect(data_get($decoded, 'rows'))->toBe([])
+            ->and(data_get($decoded, 'state'))->toBe('REHEARSAL, PROJECTED, NOT OFFICIAL');
+    });
+});
 
 it('records who exported which report, the format, the row count and the filters', function (): void {
     $organizer = Users::actor(Role::Organizer);

@@ -11,6 +11,7 @@ enum ReportFormat: string
     case Csv = 'csv';
     case Xlsx = 'xlsx';
     case Pdf = 'pdf';
+    case Json = 'json';
 
     public static function fromInput(mixed $value): self
     {
@@ -29,6 +30,7 @@ enum ReportFormat: string
             self::Csv => 'CSV (.csv)',
             self::Xlsx => 'Excel (.xlsx)',
             self::Pdf => 'PDF (.pdf)',
+            self::Json => 'JSON (.json)',
         };
     }
 
@@ -38,6 +40,7 @@ enum ReportFormat: string
             self::Csv => 'text/csv; charset=UTF-8',
             self::Xlsx => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             self::Pdf => 'application/pdf',
+            self::Json => 'application/json',
         };
     }
 }
