@@ -17,7 +17,10 @@ use App\Filament\Publication\Resources\Events\Pages\ViewEvent as PublicationView
 use App\Filament\Tabulator\Resources\Events\Pages\ViewEvent as TabulatorView;
 use App\Filament\Tabulator\Resources\Events\RelationManagers\SegmentsRelationManager as TabulatorSegments;
 use App\Shared\Authorization\Role;
+use Database\Factories\JudgeAssignmentFactory;
+use Database\Factories\JudgingSetupFactory;
 use Database\Factories\ResultVersionFactory;
+use Database\Factories\RoundFactory;
 use Database\Factories\TeamFactory;
 use Database\Factories\UserFactory;
 use Filament\Actions\Testing\TestAction;
@@ -185,6 +188,21 @@ it('lets COA enter the scores of a segment that is not judged with a tally photo
 
     expect($version->state)->toBe(VersionState::Submitted)
         ->and($version->entries()->orderBy('rank')->pluck('raw_score')->all())->toBe(['90.000', '81.500']);
+});
+
+it('opens the judge scores of a judged segment from its row on the tabulator event page', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    actingAs(Support::user(Role::Tabulator));
+    [$pageant, $segments] = pageantWithScores();
+    RoundFactory::new()->forEvent($segments[0]->id)->judged()->inSequence(1)->createOne();
+    $setup = JudgingSetupFactory::new()->forEvent($segments[0]->id)->createOne();
+    JudgeAssignmentFactory::new()->forSetup($setup->id)->createOne();
+    $segments[1]->forceFill(['is_judged' => false])->save();
+
+    Livewire::test(TabulatorSegments::class, ['ownerRecord' => $pageant, 'pageClass' => TabulatorView::class])
+        ->assertActionHidden(TestAction::make('viewScores')->table($segments[1]))
+        ->mountAction(TestAction::make('viewScores')->table($segments[0]))
+        ->assertMountedActionModalSee(['Judge scores: Part 1', 'Totals by judge', 'Not started']);
 });
 
 it('hides score entry from SSG on the organizer event page', function (): void {

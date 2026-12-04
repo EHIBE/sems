@@ -12,6 +12,7 @@ use App\Features\Events\Support\SegmentRules;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\ResultVersionData;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Panel\StaffPanel;
 use App\Filament\Components\Support\DisplayTimezone;
 use BackedEnum;
@@ -124,14 +125,14 @@ abstract class SegmentsRelationManagerBase extends RelationManager
             ->emptyStateDescription('Use Edit segments to add the segments of this pageant and their weights.')
             ->emptyStateIcon(Heroicon::OutlinedRectangleStack)
             ->recordUrl(fn (Event $record): ?string => $this->segmentUrl($record))
-            ->recordActions([
+            ->recordActions(RowActionGroup::wrap([
                 ...$this->segmentRecordActions(),
                 Action::make('openSegment')
                     ->label('Open')
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                     ->color('gray')
                     ->url(fn (Event $record): ?string => $this->segmentUrl($record)),
-            ])
+            ]))
             ->headerActions($this->segmentActions());
     }
 
