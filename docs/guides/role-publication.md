@@ -4,7 +4,7 @@ For The Voice Publication staff who report results. In the system your role is c
 
 ## What you do
 
-You follow results as they are verified and post them first. Your panel is read only. You cannot change any result or setting.
+You follow results as they are verified and post them first. You cannot change any result or setting. The one thing you write is your own coverage tracker: your staff list, who covers each round, and how far each round's post has got (see [Tracking coverage](#tracking-coverage)).
 
 ## Getting in
 
@@ -19,8 +19,10 @@ Sign in at `/publication` with the email and password JPG gave you. Leave **Reme
 | Results | **Day points** | The points each department earned on one event day, the running total, the rank and its change since the day before, with the projected day points beside them. A status says **Final**, **Provisional** (with the events still open) or **No scored events**. **Copy for posting** and **Export** |
 | Verification | **COA activity** | What COA has approved, corrected or rejected |
 | Events | **Events** | Read only, with a **Rounds** tab and a **Bracket** button |
+| Events | **Coverage** | Each round with its writers, photojournalists, editorial status and post link. You assign staff and set the status here |
+| Directory | **Publication staff** | Your writers and photojournalists for this edition |
 | Judging | **Judging progress** | Which judges have locked, read only. **Judge scores** shows each judge's scores by handle |
-| | **Dashboard** (`/publication/dashboard`) | Release status, upcoming releases, a standings preview, recent results and **Today's points** |
+| | **Dashboard** (`/publication/dashboard`) | **Needs coverage**, **Ready for a pubmat**, **Today's points**, release status, upcoming releases, a standings preview and recent results |
 
 Tables show the main columns only. More columns are under the column button at the top right of a table, and on a phone fewer columns show. When a row has two or more actions they sit in one **Actions** menu (the three dots), with delete or other destructive actions last.
 
@@ -51,6 +53,20 @@ Submitted at 14:02. Unverified, can change.
 ```
 
 A draw reads **Draw** instead of the winner. Overtime reads **OT**. A ranked round lists the places instead, such as "1st: BC (91.25)", and a final ranking says **Champion**, **1st Runner Up** and so on. The last line says whether COA verified it. The text never names a volunteer or a judge. More in EX-N of [09-scoring-rules.md](../09-scoring-rules.md).
+
+## Tracking coverage
+
+**Add your staff.** Open **Publication staff** under **Directory** and press **New staff member**. Type the name (2 to 80 characters) and pick **Writer** or **Photojournalist**. A name can appear once per role in an edition. Use **Edit** to fix a name or role. When someone leaves, use **Deactivate**: there is no delete, so past coverage keeps the name. **Reactivate** brings them back. The list shows active staff first; change the **Active** filter to see the rest. Only names and roles are kept, no phone or email.
+
+**Assign coverage.** Open **Coverage** under **Events**. It shows today's rounds; change the **Day** filter for another day, or clear it for every round. Rows with nobody show **Needs a writer** or **Needs a photojournalist**. On a row, open **Actions**, then **Assign staff**, and pick one or more people. To give the same people several rounds at once, tick the rounds and press **Assign staff** at the top. Someone already on a round is skipped. **Unassign staff** on a row removes the people you pick from that round. Only active staff of this edition can be picked. A pageant segment is covered through its rounds.
+
+**Set the editorial status.** On a row, choose **Set editorial status** and pick **Pending**, **Pubmat created** or **Posted**. Add the **Post link** once it is posted; it must start with `https://`. You can move a status back too, for example from Posted to Pubmat created if a post was taken down. The status is only your tracker: it never changes or releases a result.
+
+**Use the two widgets.** On the dashboard, **Needs coverage** lists today's rounds still missing a writer or a photojournalist, with the start time and what is missing; click a row to open **Coverage**. **Ready for a pubmat** lists rounds whose result COA has approved and whose status is still **Pending**, newest first. Click a row to copy its summary, the same text as **Copy summary**, then make the pubmat and set the status. Each widget shows up to 10 rounds.
+
+If SSG rebuilds a bracket, its old rounds are deleted with their coverage and status. Assign the new rounds again.
+
+Every change is written to the audit log. JPG can see your staff list but cannot change it. SSG and COA do not see your coverage.
 
 ## Posting the day's points
 
@@ -102,4 +118,4 @@ The commands show only what the public page shows. An alert that a result is app
 
 A 15-minute walkthrough on the rehearsal edition, which uses fake data and is never public.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D8, OI-16, D117, D118, D155, D193, D197, D198, D174 to D181, OI-269, OI-271, OI-272, D218, D219.
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D8, OI-16, D117, D118, D155, D193, D197, D198, D174 to D181, OI-269, OI-271, OI-272, D218, D219, D224 to D229.
