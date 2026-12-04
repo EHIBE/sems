@@ -13,7 +13,7 @@ use App\Filament\Components\Concerns\CurrentActor;
 use App\Filament\Components\Infolists\CredentialModal;
 use App\Filament\Components\Notification\AccountFeedback;
 use Filament\Actions\Action;
-use Filament\Resources\Pages\ListRecords;
+use Filament\Pages\BasePage;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
 
@@ -49,7 +49,7 @@ final class ResetPasswordTableAction extends Action
             ->requiresConfirmation()
             ->modalHeading('Reset the password?')
             ->modalDescription('A new password is generated and can be reopened for 30 minutes. Existing tokens and sessions end, and the account must change it at the next sign-in.')
-            ->action(function (User $record, ListRecords $livewire, ResetStaffPasswordAction $staff, ResetVolunteerPasswordAction $volunteer): void {
+            ->action(function (User $record, BasePage $livewire, ResetStaffPasswordAction $staff, ResetVolunteerPasswordAction $volunteer): void {
                 $target = new AccountTargetData($record->id);
                 $actor = CurrentActor::data();
 
