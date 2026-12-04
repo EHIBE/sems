@@ -122,4 +122,5 @@ export * from './schemas/branding';
 export * from './schemas/volunteer';
 export * from './schemas/judge';
 export * from './schemas/public';
+export * from './schemas/push';
 export * from './schemas/requests';

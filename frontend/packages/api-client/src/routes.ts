@@ -14,6 +14,11 @@ import {
 } from './generated/routes/api/judge/rounds';
 import { update as judgeSaveScores } from './generated/routes/api/judge/rounds/scores';
 import { assignments } from './generated/routes/api/volunteer';
+import { show as showPushKey } from './generated/routes/api/volunteer/push-key';
+import {
+    destroy as unsubscribePush,
+    store as subscribePush,
+} from './generated/routes/api/volunteer/push-subscriptions';
 import { show as showVolunteerEvent } from './generated/routes/api/volunteer/events';
 import { store as reportForfeit } from './generated/routes/api/volunteer/forfeit-reports';
 import { store as attachForfeitPhoto } from './generated/routes/api/volunteer/forfeit-reports/attachments';
@@ -25,6 +30,7 @@ import {
 import { store as attachResultPhoto } from './generated/routes/api/volunteer/results/attachments';
 import { show as showPrivacyNotice } from './generated/routes/privacy-notice';
 import { show as showBranding } from './generated/routes/branding';
+import { show as showMaintenanceBanner } from './generated/routes/maintenance-banner';
 
 export const routes = {
     volunteerLogin,
@@ -33,6 +39,9 @@ export const routes = {
     me,
     changePassword,
     assignments,
+    showPushKey,
+    subscribePush,
+    unsubscribePush,
     showVolunteerEvent,
     submitResult,
     editResult,
@@ -43,6 +52,7 @@ export const routes = {
     showAttachment,
     showPrivacyNotice,
     showBranding,
+    showMaintenanceBanner,
     judgeAssignments,
     judgeRound,
     judgeSaveScores,

@@ -21,6 +21,9 @@ export function fakeVolunteerApi(
     return {
         assignments: unexpected('assignments'),
         event: unexpected('event'),
+        pushKey: unexpected('pushKey'),
+        subscribePush: unexpected('subscribePush'),
+        unsubscribePush: unexpected('unsubscribePush'),
         submitResult: unexpected('submitResult'),
         editResult: unexpected('editResult'),
         attachResultPhoto: unexpected('attachResultPhoto'),
@@ -40,6 +43,7 @@ export function fakeGateway(
         me?: ApiGateway['me'];
         privacyNotice?: ApiGateway['privacyNotice'];
         branding?: ApiGateway['branding'];
+        maintenanceBanner?: ApiGateway['maintenanceBanner'];
         volunteer?: Partial<VolunteerApi>;
     } = {},
 ): ApiGateway {
@@ -53,6 +57,8 @@ export function fakeGateway(
         me: overrides.me ?? unexpected('me'),
         privacyNotice: overrides.privacyNotice ?? unexpected('privacyNotice'),
         branding: overrides.branding ?? unexpected('branding'),
+        maintenanceBanner:
+            overrides.maintenanceBanner ?? unexpected('maintenanceBanner'),
         volunteer: fakeVolunteerApi(overrides.volunteer),
     };
 }
