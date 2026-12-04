@@ -17,6 +17,7 @@ use Database\Factories\JudgeRoundLockFactory;
 use Database\Factories\JudgingSetupFactory;
 use Database\Factories\RoundFactory;
 use Database\Factories\TeamFactory;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
@@ -136,6 +137,19 @@ it('shows the judges progress of each segment round', function (): void {
     actingAs(Users::with(Role::Tabulator));
 
     Livewire::test(PageantMonitorPage::class)->assertSee('1 of 2 judges locked');
+});
+
+it('opens the judge scores of every judged segment in one slide-over, a tab per segment', function (): void {
+    [, $talent] = monitoredPageant();
+    RoundFactory::new()->forEvent($talent->eventId)->judged()->inSequence(1)->createOne();
+    $setup = JudgingSetupFactory::new()->forEvent($talent->eventId)->createOne();
+    $assignment = JudgeAssignmentFactory::new()->forSetup($setup->id)->createOne();
+    $handle = DB::table('judges')->where('id', $assignment->judge_id)->value('handle');
+    actingAs(Users::with(Role::Tabulator));
+
+    Livewire::test(PageantMonitorPage::class)
+        ->mountAction(TestAction::make('segmentScores')->schemaComponent('live.segments_section', schema: 'content'))
+        ->assertMountedActionModalSee(['Judge scores: Hiyas ng NDDU: Binibini', 'Talent', 'Totals by judge', is_string($handle) ? $handle : '']);
 });
 
 it('opens the first pageant, switches to another and refuses an event that is not a pageant of the edition', function (): void {

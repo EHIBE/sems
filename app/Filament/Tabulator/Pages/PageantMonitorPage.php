@@ -26,6 +26,7 @@ use App\Features\Verification\DTOs\PageantSegmentStateData;
 use App\Features\Verification\Support\AwardSuggestions;
 use App\Features\Verification\Support\PageantScores;
 use App\Features\Verification\Support\ScoreText;
+use App\Filament\Components\Actions\JudgeScoresAction;
 use App\Filament\Components\Concerns\PanelAccess;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Forms\FormValues;
@@ -310,9 +311,21 @@ final class PageantMonitorPage extends Page
             ];
         }
 
+        $judged = [];
+
+        foreach ($this->ordered($scores->segments) as $state) {
+            $round = $rounds[$state->segment->id] ?? null;
+
+            if ($round !== null) {
+                $judged[$this->shortName($scores->pageant, $state->segment)] = [$round->eventId, $round->roundId];
+            }
+        }
+
         return Section::make('Segments')
+            ->key('segments_section')
             ->description('The newest result of each segment in any state, heaviest weight first.')
             ->icon(Heroicon::OutlinedQueueList)
+            ->headerActions([JudgeScoresAction::forSegments(static fn (): array => $judged, $scores->pageant->name)])
             ->schema([
                 RepeatableEntry::make('segments')
                     ->hiddenLabel()
