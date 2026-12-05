@@ -1,6 +1,6 @@
 /.phpunit.cache
 /bootstrap/ssr
-/node_modules
+node_modules/
 /public/build
 /public/css/filament
 /public/fonts-manifest.dev.json
@@ -51,6 +51,7 @@ yarn-error.log
 /docs/prompts
 /docs/coa-excel
 /docs/guidelines
+/docs/meeting-notes
 /boost.json
 /opencode.json
 /opencode.jsonc
