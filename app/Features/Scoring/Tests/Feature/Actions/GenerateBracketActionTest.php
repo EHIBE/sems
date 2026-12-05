@@ -91,11 +91,11 @@ it('builds every round and side of a 5-team double elimination and audits it onc
 
     expect(storedBracket())->toBe([
         '1 Winners Quarterfinal [winners] entry:14 v entry:15',
-        '2 Winners Semifinal 1 [winners] entry:11 v winner:'.$ids[0],
-        '3 Winners Semifinal 2 [winners] entry:12 v entry:13',
-        '4 Losers Round 2 [losers] loser:'.$ids[0].' v loser:'.$ids[2],
-        '5 Winners Final [winners] winner:'.$ids[1].' v winner:'.$ids[2],
-        '6 Losers Semifinal [losers] winner:'.$ids[3].' v loser:'.$ids[1],
+        '2 Winners Semifinal 2 [winners] entry:12 v entry:13',
+        '3 Winners Semifinal 1 [winners] entry:11 v winner:'.$ids[0],
+        '4 Losers Round 2 [losers] loser:'.$ids[0].' v loser:'.$ids[1],
+        '5 Winners Final [winners] winner:'.$ids[2].' v winner:'.$ids[1],
+        '6 Losers Semifinal [losers] winner:'.$ids[3].' v loser:'.$ids[2],
         '7 Losers Final [losers] winner:'.$ids[5].' v loser:'.$ids[4],
         '8 Grand Final [grand_final] winner:'.$ids[4].' v winner:'.$ids[6],
         '9 Grand Final Reset [grand_final] winner:'.$ids[7].' v loser:'.$ids[7],
@@ -296,7 +296,7 @@ it('swaps two teams across every opening slot and audits it', function (): void 
     app(SwapBracketTeamsAction::class)->execute($actor, new SwapBracketTeamsData(7, 11, 15));
 
     expect(storedBracket()[0])->toBe('1 Quarterfinal [winners] entry:14 v entry:11')
-        ->and(storedBracket()[1])->toStartWith('2 Semifinal 1 [winners] entry:15 v winner:')
+        ->and(storedBracket()[2])->toStartWith('3 Semifinal 1 [winners] entry:15 v winner:')
         ->and(AuditLogReader::all()[1]['action'] ?? null)->toBe('bracket.teams_swapped');
 });
 

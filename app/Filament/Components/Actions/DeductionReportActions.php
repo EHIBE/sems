@@ -36,10 +36,12 @@ final class DeductionReportActions
             ->visible(fn (DeductionReport $record): bool => self::canReview() && $record->status->isPending())
             ->requiresConfirmation()
             ->modalIcon(Heroicon::OutlinedCheckCircle)
-            ->modalHeading(fn (DeductionReport $record): string => 'Approve a deduction of '.$record->amountText())
-            ->modalDescription(fn (DeductionReport $record, DeliberationPanel $panel, DeductionReportNames $names): string => $names->isSegment($record->event_id)
+            ->modalHeading(fn (DeductionReport $record): string => $record->isAddition() ? 'Approve an addition of '.$record->amountText() : 'Approve a deduction of '.$record->amountText())
+            ->modalDescription(fn (DeductionReport $record, DeliberationPanel $panel, DeductionReportNames $names): string => $record->isAddition()
+                ? 'The addition is recorded now. It counts in the projected standings during the final deliberation and in the official standings once COA finalizes.'
+                : ($names->isSegment($record->event_id)
                 ? 'The segment score drops at once and the crown is rebuilt. If the final ranking of the pageant is approved, reopen it first.'
-                : self::approveEffect($panel->of($record->edition_id)->status))
+                : self::approveEffect($panel->of($record->edition_id)->status)))
             ->modalSubmitActionLabel('Approve')
             ->action(function (DeductionReport $record, ApproveDeductionReportAction $approve): void {
                 try {
@@ -50,7 +52,7 @@ final class DeductionReportActions
 
                 $record->refresh();
 
-                Notification::make()->success()->title('Deduction report approved')->send();
+                Notification::make()->success()->title($record->isAddition() ? 'Addition report approved' : 'Deduction report approved')->send();
             });
     }
 
@@ -75,7 +77,7 @@ final class DeductionReportActions
 
                 $record->refresh();
 
-                Notification::make()->success()->title('Deduction report rejected')->send();
+                Notification::make()->success()->title($record->isAddition() ? 'Addition report rejected' : 'Deduction report rejected')->send();
             });
     }
 
@@ -100,7 +102,7 @@ final class DeductionReportActions
 
                 $record->refresh();
 
-                Notification::make()->success()->title('Deduction report returned to pending')->send();
+                Notification::make()->success()->title($record->isAddition() ? 'Addition report returned to pending' : 'Deduction report returned to pending')->send();
             });
     }
 
@@ -124,7 +126,7 @@ final class DeductionReportActions
 
                 $record->refresh();
 
-                Notification::make()->success()->title('Deduction report withdrawn')->send();
+                Notification::make()->success()->title($record->isAddition() ? 'Addition report withdrawn' : 'Deduction report withdrawn')->send();
             });
     }
 

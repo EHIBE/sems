@@ -16,6 +16,8 @@ import {
 } from '../../shared/installPrompt';
 import { useServices } from '../../shared/services';
 import { useSyncStore } from '../outbox/useSyncStore';
+import { browserPush } from '../push/browserPush';
+import { createPushService, type PushStatus } from '../push/pushService';
 import { useSessionStore } from './useSessionStore';
 
 const services = useServices();
@@ -48,8 +50,32 @@ const persistence = computed(() => {
     return 'The browser may clear saved work if the device runs low on space.';
 });
 
+const push = createPushService(services.api.volunteer, browserPush());
+const pushStatus = ref<PushStatus>('unsupported');
+const pushBusy = ref(false);
+const pushText: Record<PushStatus, string> = {
+    unsupported: 'This browser cannot show notices when the app is closed.',
+    unavailable: 'Notices outside the app are not set up on the server.',
+    blocked: 'Notices are blocked. Allow them in the browser settings.',
+    off: 'Get a notice on this phone when your results are checked or your assignments change.',
+    on: 'This phone gets notices when the app is closed.',
+};
+
+async function changePush(turnOn: boolean): Promise<void> {
+    pushBusy.value = true;
+
+    try {
+        pushStatus.value = turnOn ? await push.enable() : await push.disable();
+    } catch {
+        pushStatus.value = await push.status();
+    } finally {
+        pushBusy.value = false;
+    }
+}
+
 async function signOut(): Promise<void> {
     confirming.value = false;
+    await push.disable().catch(() => undefined);
     await session.signOut();
     await router.replace({ name: 'login' });
 }
@@ -68,6 +94,9 @@ function dismissInstall(): void {
 
 onMounted(() => {
     installControl.value = useInstallPrompt();
+    void push.status().then((status) => {
+        pushStatus.value = status;
+    });
 });
 
 const consequences = computed(() => {
@@ -182,16 +211,64 @@ const consequences = computed(() => {
                     </div>
                 </section>
 
+                <section
+                    class="grid gap-3 px-1 py-4"
+                    aria-labelledby="notices-heading"
+                >
+                    <h2
+                        id="notices-heading"
+                        class="text-xl font-extrabold tracking-tight"
+                    >
+                        Notices
+                    </h2>
+                    <p class="text-base" data-testid="push-status">
+                        {{ pushText[pushStatus] }}
+                    </p>
+                    <div v-if="pushStatus === 'off' || pushStatus === 'on'">
+                        <Button
+                            :disabled="pushBusy"
+                            :variant="
+                                pushStatus === 'on' ? 'secondary' : 'primary'
+                            "
+                            data-testid="push-toggle"
+                            @click="changePush(pushStatus === 'off')"
+                        >
+                            {{
+                                pushStatus === 'on'
+                                    ? 'Turn off notices'
+                                    : 'Turn on notices'
+                            }}
+                        </Button>
+                    </div>
+                </section>
+
                 <InstallPrompt
                     compact
                     :can-install="canInstall"
                     class="border-y-0 px-1"
                     @install="install"
                     @dismiss="dismissInstall"
-                />
+                >
+                    <template #guide>
+                        <RouterLink
+                            :to="{ name: 'install' }"
+                            :class="buttonVariants({ variant: 'ghost' })"
+                        >
+                            How to install
+                        </RouterLink>
+                    </template>
+                </InstallPrompt>
             </div>
 
             <div class="grid gap-2">
+                <RouterLink
+                    :to="{ name: 'install' }"
+                    :class="
+                        buttonVariants({ variant: 'secondary', block: true })
+                    "
+                >
+                    How to install the app
+                </RouterLink>
                 <RouterLink
                     :to="{ name: 'privacy' }"
                     :class="

@@ -7,6 +7,7 @@ namespace App\Filament\Organizer\Resources\AuditLogs;
 use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Audit\Policies\AuditLogEntryPolicy;
 use App\Filament\Components\Infolists\AuditLogDetail;
+use App\Filament\Components\Queries\AuditActorScope;
 use App\Filament\Components\Queries\EditionScope;
 use App\Filament\Components\Resources\AuditLogResourceBase;
 use App\Filament\Components\Tables\AuditLogTable;
@@ -28,7 +29,7 @@ final class AuditLogResource extends AuditLogResourceBase
 
     public static function getViewAuthorizationResponse(Model $record): Response
     {
-        return Gate::inspect('viewScoped', $record);
+        return Gate::inspect('viewScoped', [$record, $record instanceof AuditLogEntry ? AuditActorScope::roleOf($record) : null]);
     }
 
     /**
@@ -38,7 +39,7 @@ final class AuditLogResource extends AuditLogResourceBase
     {
         $editionId = EditionScope::current()?->id;
 
-        return parent::getEloquentQuery()->where(static function (Builder $query) use ($editionId): void {
+        return AuditActorScope::apply(parent::getEloquentQuery(), AuditLogEntryPolicy::ORGANIZER_ACTOR_ROLES)->where(static function (Builder $query) use ($editionId): void {
             $query->where(static fn (Builder $inEdition): Builder => $inEdition->where('edition_id', $editionId ?? 0)->where(static function (Builder $readable): void {
                 $readable->whereIn('subject_type', array_filter(AuditLogEntryPolicy::SCOPED_SUBJECTS, static fn (AuditSubject $subject): bool => ! in_array($subject, AuditLogEntryPolicy::RESULT_SUBJECTS, true)))
                     ->orWhere(static fn (Builder $result): Builder => $result->whereIn('subject_type', AuditLogEntryPolicy::RESULT_SUBJECTS)->whereIn('action', AuditLogEntryPolicy::OFFICIAL_RESULT_ACTIONS));

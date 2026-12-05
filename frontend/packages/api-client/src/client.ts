@@ -29,7 +29,12 @@ import {
     type Profile,
     type VolunteerLoginResponse,
 } from './schemas/auth';
-import { brandingSchema, type Branding } from './schemas/branding';
+import {
+    brandingSchema,
+    maintenanceBannerSchema,
+    type Branding,
+    type MaintenanceBanner,
+} from './schemas/branding';
 import { idSchema, type VolunteerBucket } from './schemas/common';
 import {
     judgeAssignmentsSchema,
@@ -82,6 +87,15 @@ import {
     type ResultVersion,
     type VolunteerEvent,
 } from './schemas/volunteer';
+import {
+    pushKeySchema,
+    pushSubscribePayloadSchema,
+    pushSubscriptionSchema,
+    pushUnsubscribePayloadSchema,
+    type PushKey,
+    type PushSubscribePayload,
+    type PushSubscriptionRecord,
+} from './schemas/push';
 import { toManilaIso } from './time';
 
 export type ApiClientOptions = HttpOptions;
@@ -125,6 +139,12 @@ export type ApiClient = {
             options?: CallOptions,
         ): Promise<AssignmentList>;
         event(eventId: number, options?: CallOptions): Promise<VolunteerEvent>;
+        pushKey(options?: CallOptions): Promise<PushKey>;
+        subscribePush(
+            payload: PushSubscribePayload,
+            options?: CallOptions,
+        ): Promise<PushSubscriptionRecord>;
+        unsubscribePush(endpoint: string, options?: CallOptions): Promise<void>;
         submitResult(
             eventId: number,
             payload: NewResultPayload,
@@ -183,6 +203,7 @@ export type ApiClient = {
     };
     privacyNotice(options?: CallOptions): Promise<PrivacyNotice>;
     branding(options?: CallOptions): Promise<Branding>;
+    maintenanceBanner(options?: CallOptions): Promise<MaintenanceBanner>;
     publicStandings(options?: CallOptions): Promise<PublicStandings>;
     health(options?: CallOptions): Promise<Health>;
     readonly broadcasting: {
@@ -400,6 +421,49 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
                     volunteerEventSchema,
                 ),
 
+            pushKey: async (call) =>
+                http.json(
+                    request(
+                        'api.volunteer.push-key.show',
+                        routes.showPushKey(),
+                        true,
+                        call,
+                    ),
+                    pushKeySchema,
+                ),
+
+            subscribePush: async (payload, call) =>
+                http.json(
+                    request(
+                        'api.volunteer.push-subscriptions.store',
+                        routes.subscribePush(),
+                        true,
+                        call,
+                        {
+                            json: parsePayload(
+                                pushSubscribePayloadSchema,
+                                payload,
+                            ),
+                        },
+                    ),
+                    pushSubscriptionSchema,
+                ),
+
+            unsubscribePush: async (endpoint, call) =>
+                http.empty(
+                    request(
+                        'api.volunteer.push-subscriptions.destroy',
+                        routes.unsubscribePush(),
+                        true,
+                        call,
+                        {
+                            json: parsePayload(pushUnsubscribePayloadSchema, {
+                                endpoint,
+                            }),
+                        },
+                    ),
+                ),
+
             submitResult: async (eventId, payload, call) => {
                 const body = parsePayload(newResultPayloadSchema, payload);
 
@@ -605,6 +669,17 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
             http.json(
                 request('branding.show', routes.showBranding(), false, call),
                 brandingSchema,
+            ),
+
+        maintenanceBanner: async (call) =>
+            http.json(
+                request(
+                    'maintenance-banner.show',
+                    routes.showMaintenanceBanner(),
+                    false,
+                    call,
+                ),
+                maintenanceBannerSchema,
             ),
 
         publicStandings: async (call) =>

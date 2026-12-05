@@ -93,12 +93,13 @@ final class ReportFiles
 
     public static function pdfText(string $bytes): string
     {
-        preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $bytes, $streams);
+        /** Cut each stream at its declared length: compressed bytes may end in \r or hold "endstream" themselves. */
+        preg_match_all('/\/Length (\d+) ?>>\nstream\n/', $bytes, $streams, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
         $text = '';
 
-        foreach ($streams[1] as $stream) {
-            $decoded = @gzuncompress($stream);
+        foreach ($streams as $stream) {
+            $decoded = @gzuncompress(substr($bytes, $stream[0][1] + strlen($stream[0][0]), (int) $stream[1][0]));
             $text .= $decoded === false ? '' : $decoded;
         }
 

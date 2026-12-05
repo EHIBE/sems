@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Features\PublicRanking\Actions\Engines;
 
-use App\Features\Directory\DTOs\CategoryData;
 use App\Features\PublicRanking\DTOs\CurtainData;
 use App\Features\PublicRanking\DTOs\SnapshotInput;
 use App\Features\PublicRanking\Enums\CurtainMode;
-use App\Features\Standings\Actions\Engines\RankByCategory;
 use App\Features\Standings\DTOs\AwardeeData;
 use App\Features\Standings\DTOs\EventRankData;
 use App\Features\Standings\DTOs\StandingEventData;
@@ -21,9 +19,8 @@ use App\Features\Standings\DTOs\StandingRowData;
  * @phpstan-type RecentLine array{event: string, category: string, ranks: list<RankLine>, released_at: string, corrected: bool, previous_ranks: list<RankLine>}
  * @phpstan-type HistoryLine array{day: string, points: list<array{code: string, points: float}>}
  * @phpstan-type CurtainLine array{mode: string, headline: string, message: string|null, reveal_at: string|null, follow_url?: string}
- * @phpstan-type CategoryLine array{name: string, color: string, rows: list<array{code: string, points: float, rank: int, tied: bool}>}
  * @phpstan-type AwardLine array{award: string, event: string, code: string|null, name: string|null, points: float, awarded_on: string}
- * @phpstan-type SnapshotPayload array{schema_version: int, edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, scoring_method?: string, standings: list<StandingLine>, recent: list<RecentLine>, awards?: list<AwardLine>, categories?: list<CategoryLine>, history: list<HistoryLine>, notes: list<string>, curtain?: CurtainLine}
+ * @phpstan-type SnapshotPayload array{schema_version: int, edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, scoring_method?: string, standings: list<StandingLine>, recent: list<RecentLine>, awards?: list<AwardLine>, history: list<HistoryLine>, notes: list<string>, curtain?: CurtainLine}
  */
 final readonly class SnapshotBuilder
 {
@@ -32,8 +29,6 @@ final readonly class SnapshotBuilder
     private const string TIE_NOTE = '%s are tied on points and every tie-break rule. %s will decide.';
 
     private const string PERCENTAGE_TIE_NOTE = '%s are tied on the overall score and every tie-break rule. %s will decide.';
-
-    public function __construct(private RankByCategory $byCategory = new RankByCategory) {}
 
     /**
      * @return SnapshotPayload
@@ -59,7 +54,7 @@ final readonly class SnapshotBuilder
             return $head + [
                 'standings' => array_values(array_map(fn (StandingRowData $row): array => $this->standing($row, $input->logos), $input->standings->rows)),
                 'recent' => $this->recent($input),
-            ] + $this->awards($input, withTeams: true) + $this->categories($input) + [
+            ] + $this->awards($input, withTeams: true) + [
                 'history' => $percentage ? [] : $this->history($input),
                 'notes' => $this->notes($input->standings->rows, $percentage ? self::PERCENTAGE_TIE_NOTE : self::TIE_NOTE, $input->tabulatorLabel),
             ];
@@ -180,34 +175,6 @@ final readonly class SnapshotBuilder
             'points' => $awardee->pointsTenths / 10.0,
             'awarded_on' => $awardee->awardedOn,
         ], $input->awards)];
-    }
-
-    /**
-     * The key stays out of the document while the organizer keeps the filter off, and lists only categories with a counted event.
-     *
-     * @return array{categories?: list<CategoryLine>}
-     */
-    private function categories(SnapshotInput $input): array
-    {
-        $counted = array_flip($input->standings->countedCategoryIds());
-        $shown = array_values(array_filter($input->categories, static fn (CategoryData $category): bool => isset($counted[$category->id])));
-
-        if ($shown === []) {
-            return [];
-        }
-
-        usort($shown, static fn (CategoryData $left, CategoryData $right): int => [$left->sort, $left->id] <=> [$right->sort, $right->id]);
-
-        return ['categories' => array_map(fn (CategoryData $category): array => [
-            'name' => $category->name,
-            'color' => $category->colorToken,
-            'rows' => array_map(static fn (StandingRowData $row): array => [
-                'code' => $row->teamCode,
-                'points' => $row->totalPointsTenths / 10.0,
-                'rank' => $row->rank,
-                'tied' => $row->tied,
-            ], $this->byCategory->execute($input->standings->rows, $category->id)),
-        ], $shown)];
     }
 
     /**

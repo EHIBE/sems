@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Reporting\Support;
 
+use App\Features\Reporting\DTOs\ReportSection;
 use App\Features\Reporting\DTOs\ReportTable;
 use App\Features\Reporting\Enums\ReportOrientation;
 use Dompdf\Dompdf;
@@ -75,6 +76,13 @@ final readonly class PdfReportWriter implements ReportWriter
             'rows' => $rows,
             'widths' => $this->widths($table->columns, $rows),
             'alignments' => $this->alignments($table->columns, $rows),
+            'sections' => array_map(fn (ReportSection $section): array => [
+                'heading' => $section->heading,
+                'columns' => $section->columns,
+                'rows' => $section->rows,
+                'widths' => $this->widths($section->columns, $section->rows),
+                'alignments' => $this->alignments($section->columns, $section->rows),
+            ], $table->sections),
         ])->render();
     }
 

@@ -216,7 +216,7 @@ it('exports only the audit rows of the current edition inside the chosen dates',
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $current = VerificationWorld::activeEdition();
     $other = EditionFactory::new()->real()->closed()->createOne()->id;
-    $row = static fn (?int $edition, string $at, string $reason): bool => DB::table('audit_log')->insert(['edition_id' => $edition, 'occurred_at' => $at, 'actor_type' => 'system', 'action' => 'release.run', 'reason' => $reason]);
+    $row = static fn (?int $edition, string $at, string $reason): bool => DB::table('audit_log')->insert(['edition_id' => $edition, 'occurred_at' => $at, 'actor_type' => 'judge', 'actor_id' => 7, 'action' => 'judge.locked', 'reason' => $reason]);
     $row($current, '2026-12-10 02:00:00', 'inside');
     $row($current, '2026-11-01 02:00:00', 'too early');
     $row($other, '2026-12-10 02:00:00', 'other edition');

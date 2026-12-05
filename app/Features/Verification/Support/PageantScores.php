@@ -206,7 +206,7 @@ final readonly class PageantScores
             $scores[$pageantEntryId] = $line->status === EntryStatus::Competing ? $line->rawScoreThousandths ?? 0 : 0;
         }
 
-        return new PageantSegmentScoresData($segment->id, $segment->segmentWeightHundredths, $scores);
+        return new PageantSegmentScoresData($segment->id, $segment->segmentWeightHundredths, $scores, cutSize: $segment->cutSize);
     }
 
     /**
@@ -233,7 +233,7 @@ final readonly class PageantScores
             $final[$entry->id] = $this->applyDeductions->execute($final[$entry->id], $teamDeductions);
         }
 
-        return new PageantSegmentScoresData($scores->segmentEventId, $scores->weightHundredths, $final, $raw);
+        return new PageantSegmentScoresData($scores->segmentEventId, $scores->weightHundredths, $final, $raw, $scores->cutSize);
     }
 
     /**
@@ -255,6 +255,8 @@ final readonly class PageantScores
         if ($weights !== ComputePageantRanking::WEIGHT_TOTAL_HUNDREDTHS) {
             return [];
         }
+
+        usort($scores, static fn (PageantSegmentScoresData $left, PageantSegmentScoresData $right): int => $left->segmentEventId <=> $right->segmentEventId);
 
         return $this->ranking->execute(array_map(static fn (EntryData $entry): int => $entry->id, $pageantEntries), $scores, $tiebreakOrders);
     }

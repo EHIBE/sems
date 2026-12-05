@@ -7,9 +7,11 @@ namespace App\Features\Accounts\Providers;
 use App\Features\Accounts\Console\CreateStaffUserCommand;
 use App\Features\Accounts\Contracts\ActorLookup;
 use App\Features\Accounts\Contracts\CredentialVault;
+use App\Features\Accounts\Contracts\RecipientEmails;
 use App\Features\Accounts\Contracts\RecipientsForRole;
 use App\Features\Accounts\Contracts\VolunteerList;
 use App\Features\Accounts\Models\Queries\EloquentActorLookup;
+use App\Features\Accounts\Models\Queries\EloquentRecipientEmails;
 use App\Features\Accounts\Models\Queries\EloquentRecipientsForRole;
 use App\Features\Accounts\Models\Queries\EloquentVolunteerList;
 use App\Features\Accounts\Models\User;
@@ -31,6 +33,7 @@ final class AccountsFeatureProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(RecipientsForRole::class, EloquentRecipientsForRole::class);
+        $this->app->bind(RecipientEmails::class, EloquentRecipientEmails::class);
         $this->app->bind(VolunteerList::class, EloquentVolunteerList::class);
         $this->app->bind(ActorLookup::class, EloquentActorLookup::class);
         $this->app->bind(ImpersonationContext::class, PluginImpersonationContext::class);

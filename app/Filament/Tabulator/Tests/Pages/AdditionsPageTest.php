@@ -69,7 +69,7 @@ it('shows the empty state before any addition', function (): void {
         ->assertActionVisible('recordRanking');
 });
 
-it('records an addition and shows it in the table, on the board and in the standings breakdown at once', function (): void {
+it('records an addition and shows it in the table at once, and on the board and in the standings breakdown once finalized', function (): void {
     $world = additionsWorld();
 
     Livewire::test(AdditionsPage::class)
@@ -80,6 +80,13 @@ it('records an addition and shows it in the table, on the board and in the stand
         ->assertSee('7.5');
 
     $addition = Addition::query()->sole();
+
+    expect(resolve(ConsolidationBoard::class)->of($world->editionId, StandingView::Official)['rows'])->not->toHaveKey('additions');
+
+    $tabulator = Users::actor(Role::Tabulator);
+    resolve(StartDeliberationAction::class)->execute($tabulator, $world->editionId);
+    resolve(FinalizeDeliberationAction::class)->execute($tabulator, $world->editionId, 'COA read every addition aloud and agreed.');
+
     $rows = resolve(ConsolidationBoard::class)->of($world->editionId, StandingView::Official)['rows'];
 
     expect($addition->points_tenths)->toBe(75)

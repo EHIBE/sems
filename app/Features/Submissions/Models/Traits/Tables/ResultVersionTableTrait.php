@@ -144,7 +144,7 @@ trait ResultVersionTableTrait
                 ->description(fn (ResultVersion $record, ResultListingContext $context): ?string => self::periodLine($record, $context)),
             TextColumn::make('note')
                 ->label('Note')
-                ->state(fn (ResultVersion $record): string => self::tag($record)?->isUnverified() === true ? self::UNVERIFIED_NOTE : '')
+                ->state(fn (ResultVersion $record): string => self::isUnverifiedVersion($record) ? self::UNVERIFIED_NOTE : '')
                 ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('updated_at')
                 ->label('Updated ('.DisplayTime::timezone().')')
@@ -216,6 +216,11 @@ trait ResultVersionTableTrait
         }
 
         return $options;
+    }
+
+    public static function isUnverifiedVersion(ResultVersion $record): bool
+    {
+        return self::tag($record)?->isUnverified() === true;
     }
 
     private static function tag(ResultVersion $record): ?SummaryTag
@@ -306,6 +311,7 @@ trait ResultVersionTableTrait
             periodLabel: $match->periodLabel,
             regularPeriods: $match->extraPeriodLabel === null ? 0 : max($match->periodCount, $match->finalPeriodCount),
             venue: $context->venueName($round?->venueId),
+            sideLabels: $match->sideLabels,
         );
     }
 

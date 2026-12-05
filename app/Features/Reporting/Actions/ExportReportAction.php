@@ -16,6 +16,7 @@ use App\Features\Reporting\Exceptions\ExportRateLimitedException;
 use App\Features\Reporting\Exceptions\InvalidExportException;
 use App\Features\Reporting\Policies\ReportingAccess;
 use App\Features\Reporting\Support\CsvReportWriter;
+use App\Features\Reporting\Support\JsonReportWriter;
 use App\Features\Reporting\Support\PdfReportWriter;
 use App\Features\Reporting\Support\ReportAuthorizer;
 use App\Features\Reporting\Support\ReportFileName;
@@ -58,6 +59,7 @@ final readonly class ExportReportAction
         private CsvReportWriter $csv,
         private XlsxReportWriter $xlsx,
         private PdfReportWriter $pdf,
+        private JsonReportWriter $json,
         private string $timezone = 'Asia/Manila',
     ) {}
 
@@ -135,6 +137,7 @@ final readonly class ExportReportAction
             notes: $data->notes,
             paper: $data->kind->paper(),
             signatures: $data->signatures,
+            sections: $data->sections,
         );
     }
 
@@ -160,6 +163,7 @@ final readonly class ExportReportAction
             ReportFormat::Csv => $this->csv,
             ReportFormat::Xlsx => $this->xlsx,
             ReportFormat::Pdf => $this->pdf,
+            ReportFormat::Json => $this->json,
         };
     }
 

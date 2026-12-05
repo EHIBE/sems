@@ -33,9 +33,8 @@ const props = withDefaults(
         movement: Record<string, number>;
         race?: boolean;
         method?: ScoringMethod;
-        brief?: boolean;
     }>(),
-    { race: false, method: 'accumulated', brief: false },
+    { race: false, method: 'accumulated' },
 );
 
 const isPercentage = computed(() => props.method === 'percentage');
@@ -295,13 +294,11 @@ function movedLabel(code: string): string {
                 ><span v-if="isPercentage" class="pub-lane-points">{{
                     `${formatPoints(row.points)} points. `
                 }}</span
-                ><template v-if="!brief"
-                    ><span class="pub-lane-events">{{
-                        `${plural(row.events_counted, 'event')} counted. `
-                    }}</span
-                    >Gold {{ row.gold }}, silver {{ row.silver }}, bronze
-                    {{ row.bronze }}</template
-                ></span
+                ><span class="pub-lane-events">{{
+                    `${plural(row.events_counted, 'event')} counted. `
+                }}</span
+                >Gold {{ row.gold }}, silver {{ row.silver }}, bronze
+                {{ row.bronze }}</span
             >
         </li>
     </ol>

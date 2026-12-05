@@ -35,7 +35,8 @@ final readonly class SegmentRules
             $this->assertWeight($segment->weightHundredths);
             $labels[mb_strtolower($label)] = true;
             $total += $segment->weightHundredths;
-            $normalized[] = new SegmentInputData($segment->id, $label, $segment->weightHundredths, $segment->isJudged);
+            $this->assertCut($pageant, $segment, $segment === $segments[array_key_last($segments)]);
+            $normalized[] = new SegmentInputData($segment->id, $label, $segment->weightHundredths, $segment->isJudged, $segment->cutSize);
         }
 
         if ($total !== WeightFormat::TOTAL_HUNDREDTHS) {
@@ -91,6 +92,23 @@ final readonly class SegmentRules
 
         if (isset($labels[mb_strtolower($label)])) {
             throw InvalidSegmentException::field('segments', "The segment name {$label} is used twice.");
+        }
+    }
+
+    private function assertCut(Event $pageant, SegmentInputData $segment, bool $isLast): void
+    {
+        if ($segment->cutSize === null) {
+            return;
+        }
+
+        if ($isLast) {
+            throw InvalidSegmentException::field('segments', 'The last segment cannot cut the field, because no segment follows it.');
+        }
+
+        $entries = $pageant->entries()->count();
+
+        if ($segment->cutSize < 1 || $segment->cutSize > $entries) {
+            throw InvalidSegmentException::field('segments', 'A cut keeps from 1 candidate up to the '.$entries.' candidates of the pageant.');
         }
     }
 

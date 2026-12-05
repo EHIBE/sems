@@ -16,6 +16,7 @@ final readonly class ExportReportData
      * @param  list<string>  $filters
      * @param  list<string>  $notes
      * @param  list<array{name: string, affiliation: string|null}>  $signatures  The judges who sign the printed sheet
+     * @param  list<ReportSection>  $sections  Further tables printed before the main one, only on the PDF
      */
     public function __construct(
         public ReportKind $kind,
@@ -30,6 +31,7 @@ final readonly class ExportReportData
         public array $notes = [],
         public ?int $sourceEditionId = null,
         public array $signatures = [],
+        public array $sections = [],
     ) {
         if ($columns === []) {
             throw InvalidExportException::noColumns();

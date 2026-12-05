@@ -14,6 +14,7 @@ final readonly class JudgeBreakdownData
      * @param  list<CriterionData>  $criteria
      * @param  array<int, array<int, array<int, int>>>  $scores  Thousandths keyed by assignment id, entry id and criterion id
      * @param  array<int, array<int, int|null>>  $totals  Hundredths out of 100 keyed by assignment id and entry id, null while a score is missing
+     * @param  array<int, list<int>>  $dropped  The assignment ids whose total the trimmed mean drops, keyed by entry id
      */
     public function __construct(
         public array $judges,
@@ -22,7 +23,13 @@ final readonly class JudgeBreakdownData
         public bool $hasScale,
         public array $scores,
         public array $totals,
+        public array $dropped = [],
     ) {}
+
+    public function isDropped(int $assignmentId, int $entryId): bool
+    {
+        return in_array($assignmentId, $this->dropped[$entryId] ?? [], true);
+    }
 
     public function score(int $assignmentId, int $entryId, int $criterionId): ?int
     {

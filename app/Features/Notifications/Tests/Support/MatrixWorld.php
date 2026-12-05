@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Notifications\Tests\Support;
 
 use App\Features\Events\Events\ScheduleChanged;
+use App\Features\Events\Events\VolunteerAssignmentChanged;
 use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Judging\Events\JudgeRoundLocked;
 use App\Features\Judging\Events\JudgeUnlocked;
@@ -113,6 +114,8 @@ final readonly class MatrixWorld
             ),
             'release_completed' => new ReleaseCompleted($this->editionId, 4, 3, CarbonImmutable::parse('2026-12-14 08:05:00', 'UTC')),
             'queue_age_exceeded' => new QueueAgeExceeded($this->editionId, self::VERSION_ID, 42, 30),
+            'volunteer_assigned' => new VolunteerAssignmentChanged($this->editionId, $this->eventId, $this->owner, [], [], true, false),
+            'volunteer_unassigned' => new VolunteerAssignmentChanged($this->editionId, $this->eventId, $this->owner, [], [], false, true),
             'health_alert' => new AdminAlertRaised('release_lag', 'warning', 'The public release is 7 minutes late.'),
             default => throw new InvalidArgumentException('Unknown case '.$case),
         };

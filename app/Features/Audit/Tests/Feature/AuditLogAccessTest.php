@@ -135,7 +135,7 @@ it('sends a guest to the login of the panel instead of the audit log', function 
     get('/'.$panel.'/audit-log')->assertRedirect('/'.$panel.'/login');
 })->with(['tabulator', 'admin']);
 
-it('registers the audit log resource in the COA and JPG panels only', function (): void {
+it('registers the COA and JPG audit log resources in their own panels only and keeps them out of the SSG and TVP panels', function (): void {
     expect(auditAccessPanelResources('tabulator'))->toContain(TabulatorAuditLogResource::class);
     expect(auditAccessPanelResources('tabulator'))->not->toContain(AdminAuditLogResource::class);
     expect(auditAccessPanelResources('admin'))->toContain(AdminAuditLogResource::class);

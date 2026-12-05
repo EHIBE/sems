@@ -18,7 +18,7 @@ enum JudgeMethod: string implements HasColor, HasIcon, HasLabel
 
     public function isImplemented(): bool
     {
-        return $this === self::Average || $this === self::RankSum;
+        return $this !== self::Unset;
     }
 
     public function getLabel(): string

@@ -502,6 +502,19 @@ const cases: Case[] = [
         },
     },
     {
+        name: 'maintenanceBanner',
+        method: 'GET',
+        path: '/api/v1/maintenance-banner',
+        auth: false,
+        creates: false,
+        body: 'none',
+        success: () => jsonResponse({ banner: 'Back at 5 pm' }),
+        call: (client, options) => client.maintenanceBanner(options),
+        check: (result) => {
+            expect(result).toEqual({ banner: 'Back at 5 pm' });
+        },
+    },
+    {
         name: 'publicStandings',
         method: 'GET',
         path: '/api/v1/public/standings',

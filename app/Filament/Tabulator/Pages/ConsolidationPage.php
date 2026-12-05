@@ -9,6 +9,8 @@ use App\Features\Judging\DTOs\JudgeSheetData;
 use App\Features\Judging\DTOs\RoundProgressRow;
 use App\Features\Judging\Models\JudgeScore;
 use App\Features\Judging\Support\ProgressBoard;
+use App\Features\Reporting\DTOs\ExportReportData;
+use App\Features\Reporting\Enums\ReportFormat;
 use App\Features\Reporting\Enums\ReportKind;
 use App\Features\Standings\Actions\AssignAwardWinnerAction;
 use App\Features\Standings\Actions\RemoveAwardWinnerAction;
@@ -25,6 +27,7 @@ use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Support\TallyPreview;
 use App\Filament\Components\Actions\DeliberationActions;
 use App\Filament\Components\Actions\ExportTableAction;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Forms\FormValues;
 use App\Filament\Components\Infolists\FactList;
@@ -32,6 +35,7 @@ use App\Filament\Components\Notification\ActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Queries\ConsolidationBoard;
 use App\Filament\Components\Queries\DeliberationPanel;
+use App\Filament\Components\Support\ResultSheetReport;
 use App\Filament\Tabulator\Resources\DeductionReports\DeductionReportResource;
 use App\Shared\Authorization\Actor;
 use App\Shared\Core\Problems\ProblemException;
@@ -513,7 +517,7 @@ final class ConsolidationPage extends Page implements HasTable
                     ->wrap(),
                 ...$this->teamColumns(),
             ])
-            ->recordActions([$this->judgeTotalsAction()])
+            ->recordActions(RowActionGroup::wrap([$this->judgeTotalsAction(), $this->printResultSheetAction()]))
             ->paginated(false)
             ->striped()
             ->poll('10s')
@@ -537,6 +541,15 @@ final class ConsolidationPage extends Page implements HasTable
         }
 
         return $columns;
+    }
+
+    private function printResultSheetAction(): ExportTableAction
+    {
+        return ExportTableAction::make('printResultSheet')
+            ->report(ReportKind::ResultSheet)
+            ->label('Result sheet')
+            ->visible(fn (mixed $record): bool => ExportTableAction::allows(ReportKind::ResultSheet) && is_array($record) && is_int($record['version_id'] ?? null))
+            ->source(fn (mixed $record, ReportFormat $format): ExportReportData => ResultSheetReport::data(is_array($record) && is_int($record['version_id'] ?? null) ? $record['version_id'] : 0, $format));
     }
 
     private function judgeTotalsAction(): Action

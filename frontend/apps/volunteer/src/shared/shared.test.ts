@@ -176,6 +176,28 @@ function banners(overrides: Partial<BannerInput> = {}): string[] {
 describe('buildBanners', () => {
     it('is quiet when all is well', () => {
         expect(banners()).toEqual([]);
+        expect(banners({ maintenance: '' })).toEqual([]);
+    });
+
+    it('puts the maintenance notice first while it is on (FR-JPG-006)', () => {
+        const [first] = buildBanners({
+            maintenance: 'Back at 5 pm',
+            online: false,
+            updateAvailable: false,
+            rehearsal: false,
+            sessionExpired: false,
+            unsent: 0,
+            needsFix: 0,
+            warnings: [],
+        });
+
+        expect(first).toEqual({
+            id: 'maintenance',
+            kind: null,
+            tone: 'warning',
+            message: 'Maintenance: Back at 5 pm',
+            action: null,
+        });
     });
 
     it('says when the device is offline', () => {

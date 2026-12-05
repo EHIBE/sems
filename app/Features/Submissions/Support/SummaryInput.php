@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Submissions\Support;
 
+use App\Features\Events\Enums\SideLabels;
 use Carbon\CarbonImmutable;
 
 final readonly class SummaryInput
@@ -26,6 +27,7 @@ final readonly class SummaryInput
         public ?string $periodLabel = null,
         public int $regularPeriods = 0,
         public ?string $venue = null,
+        public SideLabels $sideLabels = SideLabels::HomeAndAway,
     ) {}
 
     public function isFinalRanking(): bool

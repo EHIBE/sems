@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace App\Features\Notifications\Support;
 
 use App\Features\Events\Events\ScheduleChanged;
+use App\Features\Events\Events\VolunteerAssignmentChanged;
 use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Judging\Events\JudgeRoundLocked;
 use App\Features\Judging\Events\JudgeUnlocked;
 use App\Features\Judging\Events\RoundTabulated;
 use App\Features\Judging\Events\TabulationBlocked;
 use App\Features\Notifications\DTOs\PlannedNotification;
+use App\Features\Notifications\Support\Composers\HelpDeskComposer;
 use App\Features\Notifications\Support\Composers\JudgingComposer;
 use App\Features\Notifications\Support\Composers\OperationsComposer;
 use App\Features\Notifications\Support\Composers\ResultComposer;
 use App\Features\PublicRanking\Events\ReleaseCompleted;
+use App\Features\Settings\Events\HelpTicketAnswered;
+use App\Features\Settings\Events\HelpTicketOpened;
 use App\Features\Standings\Events\DeductionReported;
 use App\Features\Submissions\Events\ForfeitReported;
 use App\Features\Submissions\Events\LateEvidenceAttached;
@@ -33,6 +37,7 @@ final readonly class NotificationComposer
         private ResultComposer $results,
         private JudgingComposer $judging,
         private OperationsComposer $operations,
+        private HelpDeskComposer $helpDesk,
     ) {}
 
     /**
@@ -59,6 +64,9 @@ final readonly class NotificationComposer
             $event instanceof ReleaseCompleted => $this->operations->releaseCompleted($event),
             $event instanceof QueueAgeExceeded => $this->operations->queueAgeExceeded($event),
             $event instanceof AdminAlertRaised => $this->operations->healthAlert($event),
+            $event instanceof VolunteerAssignmentChanged => $this->operations->assignmentChanged($event),
+            $event instanceof HelpTicketOpened => $this->helpDesk->opened($event),
+            $event instanceof HelpTicketAnswered => $this->helpDesk->answered($event),
             default => [],
         };
     }

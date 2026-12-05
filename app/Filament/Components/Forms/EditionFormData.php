@@ -32,7 +32,7 @@ final class EditionFormData
     /**
      * @param  array<string, mixed>  $data
      */
-    public static function rehearsal(array $data): CreateRehearsalEditionData
+    public static function rehearsal(array $data, ?int $copyFromEditionId = null): CreateRehearsalEditionData
     {
         return new CreateRehearsalEditionData(
             name: Arr::string($data, 'name'),
@@ -40,6 +40,7 @@ final class EditionFormData
             startsOn: CarbonImmutable::parse(Arr::string($data, 'starts_on')),
             endsOn: CarbonImmutable::parse(Arr::string($data, 'ends_on')),
             releaseDelayMinutes: self::integer($data, 'release_delay_minutes'),
+            copyFromEditionId: $copyFromEditionId,
         );
     }
 

@@ -7,7 +7,7 @@
 | Owns IDs | Rules `JR-01` to `JR-05`. Requirements are `FR-JDG-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D8, D15, D26, D28, D32, D183, D185, D187, D191, D201, D202, D216, D220 to D222 in [26-decisions.md](26-decisions.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [08-api.md](08-api.md), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
-| Status | **The combining formula is chosen per event by SSG** (OI-01, OI-02). `average` and `rank_sum` are built (D67). Checked 2026-11-13. Not-judged segments, segment deductions per judge and the tiebreaker round added 2026-12-02 (SEMS-77, D183 to D187). Score out of the weight and the score increment added 2026-12-03 (SEMS-79, D201, D202). Judge scores in staff panels and the printed score sheet added 2026-12-04 (SEMS-81, D216, D220 to D222). History in [30-change-log.md](30-change-log.md) sections L, Z, AT, AV and AX |
+| Status | SEMS-82 (2026-12-05): `trimmed_mean` built (D243), pageant cuts (D245), the combined judge sheet (D231). **The combining formula is chosen per event by SSG** (OI-01, OI-02). `average` and `rank_sum` are built (D67). Checked 2026-11-13. Not-judged segments, segment deductions per judge and the tiebreaker round added 2026-12-02 (SEMS-77, D183 to D187). Score out of the weight and the score increment added 2026-12-03 (SEMS-79, D201, D202). Judge scores in staff panels and the printed score sheet added 2026-12-04 (SEMS-81, D216, D220 to D222). History in [30-change-log.md](30-change-log.md) sections L, Z, AT, AV and AX |
 
 ## Model
 
@@ -36,7 +36,7 @@ Each criterion has a maximum: its weight when the setup scores out of the weight
 | Method | Formula | Status |
 |---|---|---|
 | `average` | For each entry and criterion, take the mean across judges. Weighted total = sum over criteria of (mean / criterion maximum x weight). Rank by total, higher first | Ships in MVP. SSG still has to pick it (OI-01) |
-| `trimmed_mean` | As `average`, but drop the highest and lowest judge value per entry and criterion when there are 5 or more judges | R2. SSG still has to pick it (OI-01) |
+| `trimmed_mean` | For each entry drop one highest and one lowest judge total, then as `average` over the kept judges. Needs 3 or more judges, else refused with "The trimmed mean drops the highest and the lowest judge score, so it needs at least 3 judges." (Before SEMS-82 this row said per criterion with 5 or more judges, drift row 69) | Built in SEMS-82 (D243). SSG picks it per event |
 | `rank_sum` | Each judge ranks entries by that judge's own weighted total, with standard competition ranking for a judge's own tie. The entry with the lowest sum of ranks wins. A tie falls back to the higher mean total, then stays tied for the event tie policy and a COA decision. This is the "sum of ranks" of the COA 2026 academic, socio-cultural and booth sheets, and the golden tests replay three of them | Built in SEMS-50 (`TabulateRankSum`, D67). SSG still has to pick it (OI-01) |
 
 **Do not choose for SSG.** Every judged event shows "Method: not set" until SSG picks one (`JudgeMethod::Unset`). The requirement is that the engine supports all three. As built `average` (`TabulateAverage`) and `rank_sum` (`TabulateRankSum`, which reuses `TabulateAverage` per judge and for the tie fallback) are implemented. The SSG form shows `trimmed_mean` as "not available yet", and tabulation refuses it and `unset` (JR-05, OI-01). A rank sum tabulation stores each entry's `rank_sum` in the tabulation output, and the result remark names the method.
@@ -80,7 +80,7 @@ The **judge scores slide-over** (`JudgeScoresAction`, FR-JDG-027) opens from a j
 | Judge tabs | One tab per judge with every criterion score of every entry |
 | Missing | A score not given shows as Missing, never as zero |
 | Names | Judges are labelled by handle. In the COA panel only, the handle carries the full name as a tooltip |
-| Dropped scores | Not marked, because no built method drops scores (trimmed mean is not built, OI-299) |
+| Dropped scores | Marked as dropped in the slide-over and the score sheet for trimmed mean (SEMS-82, D243). A tie for highest or lowest drops the lower judge id (OI-309) |
 | SSG | Opens only once the round has an official version (D216) |
 
 The **printed score sheet** (`ReportKind::ScoreSheet`, FR-JDG-028) is a PDF on US Letter portrait from "Score sheet" on a judging progress row. It prints one judge (each criterion score, the total and the place) or all judges consolidated (each judge's total per entry). Each judge gets a signature line with the full name and the affiliation. Every print writes `report.exported`. COA prints any round; SSG only a round with an official version. This sheet and the COA tooltip are the only places a judge's full name shows ([18-privacy.md](18-privacy.md)).
@@ -142,6 +142,16 @@ Since SEMS-77 this workaround is gone and OI-257 is resolved (D183). The rules b
 - **Segment deductions per judge.** A deduction report of kind points per judge on a judged segment takes its points off each judge's total. Under `average` each total is out of 100, so the segment score drops by the same points (Hiyas guideline IV.6: 5 points per judge for extra back-up performers). A per-judge deduction on a not-judged segment is refused ([09-scoring-rules.md](09-scoring-rules.md) "Deductions", D185).
 - **Tiebreaker round.** When the crown has an exact tie, COA opens a tiebreaker on a judged segment of the pageant, Final Q and A recommended (guideline VII.7, D187). The system adds a round "Tiebreaker N" to that segment, judged and ranked, that holds only the tied candidates. The same judges and criteria apply, because both belong to the segment's judging setup. The judge app shows, saves and locks only the tied candidates, the absent-judge paper tally form takes only them, and the tabulation ranks only them. A tiebreaker round is its own round and never the segment's final ranking round. Its approved result orders only the tie on the crown. Only the pageant crown has tiebreaker rounds (OI-281).
 
+
+## Pageant cuts and the combined sheet (SEMS-82)
+
+| Topic | Rule as built | Decision |
+|---|---|---|
+| Cut | A segment may set "Cut to top N after this segment" (`events.cut_size`). An entry tied at the line stays in; a cut at or above the field keeps everyone | D245 |
+| After a cut | Later segments list and score only the finalists, once the segment before the cut is approved (OI-310) | D245 |
+| Crown | Finalists rank by the weights of the segments after the cut. Eliminated entries keep their place after the finalists, ordered by their stage score | D245 |
+| Combined sheet | "All segments, one judge" on judging progress prints one sheet per judge for the whole pageant: every segment with criteria, scores, totals, a final weighted line and the signature line. Segments in event id order (OI-305) | D231 |
+| Ties on review | The COA review page of a judged round shows "Tied for rank N" | BUG-03 |
 
 ## Edge cases
 

@@ -127,8 +127,8 @@ final class DemoRehearsalSeeder extends Seeder
             2,
         ));
 
-        $this->seedRankEvents($organizer, $tabulator, $edition->id, $today, $volunteers);
-        $this->seedJudgedEvent($system, $organizer, $tabulator, $edition->id, $today, $volunteers);
+        $this->seedRankEvents($organizer, $tabulator, $edition->edition->id, $today, $volunteers);
+        $this->seedJudgedEvent($system, $organizer, $tabulator, $edition->edition->id, $today, $volunteers);
     }
 
     /**

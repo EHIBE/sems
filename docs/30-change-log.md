@@ -1344,3 +1344,64 @@ SEMS-81 corrects the panels around results: SSG reads approved and locked result
 | CL-862 | Reset round editorial statuses with a rehearsal reset and keep staff and coverage. Commit `17a58031` | `app/Features/Coverage/Actions`, `app/Features/Coverage/Providers` |
 | CL-863 | Seed TVP staff, coverage of today and two rounds in the pubmat flow in the demo. Commit `e86f0a8d` | `database/seeders/Demo` |
 | CL-864 | Docs: D216 to D230, ADR-47 (supersedes ADR-21), OI-299 to OI-301 and drift row 68 (OI-179 and OI-298 closed), FR-TVP-012 to FR-TVP-017, FR-JDG-027, FR-JDG-028, SC-TVP-09, SC-TVP-10, SEC-27, SEC-28, AB144 to AB148, EX-N, the MariaDB infrastructure pages and the role guides. Commits `45900f80`, `044534be`, `3660dec5`, `071b2f41`, `231c5c17`, `cb91b081`, `78571433`, `6c7b214b`, `02ea3c35`, `5ebb359e`, `8fd05ac9`, `3f45b46a`, `10c3a31d`, `5148db06`, `53ef13a8`, `50738cf2`, `abe0b54c`, `73ad202b` | [25](25-adrs.md), [26](26-decisions.md), [27](27-open-items.md), [02](02-functional-requirements.md), [16](16-ux-and-ui.md), [17](17-security.md), `docs/guides` |
+
+## AY. SEMS-82 Additional requirements
+
+SEMS-82 builds what the 2026-12-03 meeting with COA and SSG asked for and the owner answered: web push and assignment notices for volunteers, side labels and game numbers for brackets, addition reports, the combined judge sheet, the round rules, trimmed mean and pageant cuts, documents and a help desk, the maintenance banner and idle timeout, the rehearsal copy, the reference events seeder, database triggers on the audit log, JSON export and Compare days, and fixes BUG-01 to BUG-09. Decisions D231 to D259.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-865 | Build: add the web push library. Commit `cc2c5879` | `composer.json`, `composer.lock` |
+| CL-866 | Fix: turn the queue age band red only past the threshold like the overdue alert. Commit `b050af51` | `app/Features/Verification`, `app/Filament/Tabulator` |
+| CL-867 | Test: cover the not needed grand final reset on the volunteer event page and home list. Commit `83970b30` | `app/Features/Submissions` |
+| CL-868 | Test: refuse a draw in the final of round robin and final. Commit `a5756b1d` | `app/Features/Submissions` |
+| CL-869 | Test: refuse Best in segment weights that do not total 100. Commit `d58b70d2` | `app/Filament/Organizer` |
+| CL-870 | Test: rename the stale audit panel registration test. Commit `ec83f8e5` | `app/Features/Audit` |
+| CL-871 | Let JPG reset volunteer passwords from the admin panel. Commit `30d8ec7b` | `app/Filament/Admin`, `app/Filament/Components`, `app/Filament/Tests` |
+| CL-872 | Remove the public category filter. Commit `5d6c8b61` | `app/Features/PublicRanking`, `app/Features/Settings`, `app/Filament/Organizer` and more |
+| CL-873 | Scope each panel audit log to the roles of its actors. Commit `107a79e5` | `app/Features/Audit`, `app/Filament/Components`, `app/Filament/Organizer` and more |
+| CL-874 | Add JSON to the report export formats. Commit `e10bfa4f` | `app/Features/Reporting` |
+| CL-875 | Print one score sheet per judge across all pageant segments. Commit `4272394e` | `app/Features/Reporting`, `app/Filament/Components`, `app/Filament/Tests` and more |
+| CL-876 | Print the result sheet from a consolidation board row. Commit `e2531d96` | `app/Filament/Components`, `app/Filament/Tabulator` |
+| CL-877 | Compare two days of day points in a pure engine. Commit `f711183c` | `app/Features/Standings` |
+| CL-878 | Add Compare days to the Day points pages. Commit `a1b9a10b` | `app/Filament/Components`, `app/Filament/Tests` |
+| CL-879 | Number bracket games and play known games first. Commit `ee24b847` | `app/Features/Scoring`, `resources/views/filament` |
+| CL-880 | Add side labels with Government and Opposition for debate. Commit `2441f3c8` | `app/Features/Events`, `app/Features/Submissions`, `app/Features/Telegram` and more |
+| CL-881 | Fix: seed the debate with Government and Opposition and no Grand Final Reset. Commit `7c03afae` | `database/seeders/Demo` |
+| CL-882 | Show tied entries as tied and name debate sides on the COA review page. Commit `5dfda36f` | `app/Features/Verification`, `app/Filament/Tabulator` |
+| CL-883 | Fix: always show the unverified callout on the TVP live feed. Commit `9c511845` | `app/Features/Submissions`, `app/Filament/Publication` |
+| CL-884 | Show the maintenance banner everywhere and end idle panel sessions. Commit `d67f1dbd` | `app/Features/Accounts`, `app/Features/Settings`, `app/Filament/Components` and more |
+| CL-885 | Add an Android and iOS install guide to both apps. Commit `1896071c` | `frontend/apps/judge`, `frontend/apps/volunteer`, `frontend/packages/ui` |
+| CL-886 | Register the new audit actions, notice types, abilities and access matrix rows. Commit `ba79eada` | `app/Features/Audit`, `app/Features/Notifications`, `app/Shared/Audit` and more |
+| CL-887 | Add the push subscription table and model. Commit `33db9060` | `app/Features/Notifications`, `database/factories`, `database/migrations` |
+| CL-888 | Send web push through a gateway contract. Commit `de8a5af5` | `.env.example`, `app/Features/Notifications`, `config` |
+| CL-889 | Add volunteer push subscribe and unsubscribe. Commit `5bec6402` | `app/Features/Notifications`, `app/Shared/Http` |
+| CL-890 | Add the email notification channel. Commit `79584079` | `app/Features/Accounts`, `app/Features/Notifications` |
+| CL-891 | Deliver notices through the fallback chain. Commit `4075ab31` | `app/Features/Notifications` |
+| CL-892 | Notify volunteers when their round assignments change. Commit `4b2fece7` | `app/Features/Events`, `app/Features/Notifications` |
+| CL-893 | Handle push and notification clicks in the volunteer service worker. Commit `dc719484` | `frontend/apps/volunteer` |
+| CL-894 | Let volunteers turn on phone notices and unsubscribe on sign-out. Commit `7d98f329` | `frontend/apps/volunteer`, `frontend/packages/api-client` |
+| CL-895 | Add a round weight. Commit `d4e8c8ab` | `app/Features/Scoring`, `database/migrations` |
+| CL-896 | Add the round score combination engine. Commit `bb3c0794` | `app/Features/Judging` |
+| CL-897 | Combine judged rounds and add the trimmed mean method with dropped marks. Commit `ce243360` | `app/Features/Judging`, `app/Features/Scoring`, `app/Filament/Components` |
+| CL-898 | Add a pageant cut to segments. Commit `d30e958f` | `app/Features/Events`, `app/Filament/Organizer`, `database/migrations` |
+| CL-899 | Rank pageant finalists after a cut. Commit `9250d7f4` | `app/Features/Verification` |
+| CL-900 | Limit later segments to the finalists of a cut. Commit `6e959149` | `app/Features/Events`, `app/Features/Judging`, `app/Features/Submissions` and more |
+| CL-901 | Let SSG file addition reports through the deduction report flow. Commit `01f2b0a9` | `app/Features/Standings`, `database/factories`, `database/migrations` |
+| CL-902 | Count additions only in the deliberation and finalized views. Commit `737d3bef` | `app/Features/Standings`, `app/Filament/Tabulator` |
+| CL-903 | Add the direction choice to the report form, table and review actions. Commit `44f4d8bc` | `app/Filament/Components`, `app/Filament/Organizer` |
+| CL-904 | Seed the demo WOW as approved addition reports and the new game order. Commit `b38b45c8` | `database/seeders/Demo`, `tests/Feature` |
+| CL-905 | Refuse updates and deletes of audit rows with database triggers. Commit `07b97e6f` | `app/Features/Audit`, `database/migrations` |
+| CL-906 | Seed the reference events into an empty active edition. Commit `8a86e0bc` | `database/seeders`, `tests/Feature` |
+| CL-907 | Copy the real edition into a new rehearsal edition. Commit `a8494652` | `app/Features/Accounts`, `app/Features/Editions`, `app/Features/Events` and more |
+| CL-908 | Add panel documents with authorized PDF upload and streaming. Commit `825f7db6` | `app/Features/Settings`, `app/Filament/Admin`, `app/Filament/Components` and more |
+| CL-909 | Add help desk tickets with admin reply and requester notice. Commit `c064f783` | `app/Features/Notifications`, `app/Features/Settings`, `app/Filament/Admin` and more |
+| CL-916 | Accept push endpoints only on the browser push services (Google, Mozilla, Microsoft, Apple) on port 443 with a real P-256 key and a 16-byte auth secret; the gateway drops a stored row it must not call and any subscription whose encryption fails, so one bad row no longer stops the others. From the branch security review. Commit `e8588532` | `app/Features/Notifications`, `database/factories` |
+| CL-917 | Answer 404, not 403, for a manual of another panel, so ids cannot be probed; the `auth.denied` row stays. Commit `84a99de6` | `app/Features/Settings` |
+| CL-918 | Refuse and audit a review of your own deduction or addition report before the transaction, so the `auth.denied` row is not rolled back; the locked re-check stays. Commit `36d1ca5f` | `app/Features/Standings` |
+| CL-910 | Docs: D231 to D259 (superseding D212, amending D87, D89, D149, D168, D208, D210 and D222), OI-302 to OI-320, drift row 69, OI closures and this section | `docs/26-decisions.md`, `docs/27-open-items.md`, `docs/30-change-log.md` |
+| CL-911 | Docs: SEMS-82 requirements FR-NTF-013, FR-SCR-051, FR-SCR-052, FR-VER-034, FR-VOL-025, FR-RPT-009, FR-JPG-011, FR-SET-011 and amended FRs; feature map, data model, API, rules and notification files | `docs/02` to `docs/14` |
+| CL-912 | Docs: roles and abilities, screens SC-ALL-02 to SC-ALL-05, SC-JPG-06, SC-COA-22, SC-VOL-11, SC-VOL-12 and SC-JDG-08, SEC-29 to SEC-31, AB149 to AB154, privacy of push endpoints | `docs/15` to `docs/18` |
+| CL-913 | Docs: VAPID, mail, triggers, grants, help desk runbook, training, glossary and reference data | `docs/19`, `docs/23`, `docs/24`, `docs/28`, `docs/29` |
+| CL-914 | Docs: the guides, the workflow video script and the task index | `docs/guides`, `docs/README.md` |
+| CL-915 | Docs: status of the 2026-12-03 register rows done in SEMS-82 (local file, `docs/meeting-notes` is git-ignored) | `docs/meeting-notes` |

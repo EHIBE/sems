@@ -121,7 +121,7 @@ final class BracketDraft
     public function plan(Closure $name): BracketPlanData
     {
         $order = array_keys($this->drafts);
-        usort($order, fn (int $left, int $right): int => [$this->drafts[$left]['stage'], $this->drafts[$left]['position']] <=> [$this->drafts[$right]['stage'], $this->drafts[$right]['position']]);
+        usort($order, fn (int $left, int $right): int => $this->playKey($this->drafts[$left]) <=> $this->playKey($this->drafts[$right]));
 
         $keys = [];
         $counts = [];
@@ -129,7 +129,10 @@ final class BracketDraft
 
         foreach ($order as $playOrder => $index) {
             $keys[$index + 1] = $playOrder + 1;
-            $group = $this->drafts[$index]['bracket']->value.':'.$this->drafts[$index]['round'];
+        }
+
+        foreach ($this->drafts as $index => $draft) {
+            $group = $draft['bracket']->value.':'.$draft['round'];
             $counts[$group] = ($counts[$group] ?? 0) + 1;
             $numbers[$index] = $counts[$group];
         }
@@ -152,6 +155,17 @@ final class BracketDraft
         }
 
         return new BracketPlanData($matches);
+    }
+
+    /**
+     * @param  array{stage: int, position: int, first: PlannedSideData, second: PlannedSideData}  $draft
+     * @return array{int, int, int} Stage, then games with both sides known before games waiting on a result, then position
+     */
+    private function playKey(array $draft): array
+    {
+        $waiting = $draft['first']->sourceKey !== null || $draft['second']->sourceKey !== null;
+
+        return [$draft['stage'], $waiting ? 1 : 0, $draft['position']];
     }
 
     /**

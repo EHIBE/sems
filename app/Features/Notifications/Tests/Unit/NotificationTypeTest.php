@@ -28,6 +28,6 @@ it('labels an approved and a locked result as verified like the glossary says', 
     expect(NotificationType::ResultLocked->status())->toBe('Verified');
 });
 
-it('covers the eighteen notices of the feature map', function (): void {
-    expect(NotificationType::cases())->toHaveCount(18);
+it('covers the twenty-two notices of the feature map', function (): void {
+    expect(NotificationType::cases())->toHaveCount(22);
 });

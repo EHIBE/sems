@@ -6,7 +6,7 @@
 | Answers | Who is trained on what and how it is proven. When training happens. What happens after the event: archive, retrospective, updates, handover |
 | Owns IDs | Rules `OPS-01` to `OPS-06` |
 | Related | [21-delivery-plan.md](21-delivery-plan.md), [23-runbook.md](23-runbook.md), [18-privacy.md](18-privacy.md), [27-open-items.md](27-open-items.md) |
-| Status | Checked 2026-11-01. Training runs in PH-4 on the rehearsal edition. History in [30-change-log.md](30-change-log.md) section L |
+| Status | SEMS-82 (2026-12-05): orientation, manuals as Documents, help desk and the video script. Checked 2026-11-01. Training runs in PH-4 on the rehearsal edition. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Training plan
 
@@ -22,6 +22,16 @@ Training runs on the Rehearsal edition in Phase 4 (Nov 28 to Dec 5), so every au
 | JPG | Runbook drill | 60 minutes | The incident table, backup restore | One restore and one scheduler recovery |
 
 Materials: a one-page laminated cheat sheet per role, a short screen recording per role (made during the rehearsal), and a FAQ.
+
+### SEMS-82 additions (2026-12-05)
+
+| Item | What |
+|---|---|
+| Orientation | 2026-12-05, 1:30 to 4:00 p.m.: volunteers first, then COA and SSG, followed by the simulation after the MOA signing (meeting A-10, A-11). Use the rehearsal copy of the real edition (D249) |
+| Manuals | Each organization's manual is a PDF uploaded by JPG in the admin panel **Documents** for one panel (D241). SSG uploads event guidelines and schedules for all staff panels. Staff open them in their own **Documents** page |
+| Help desk | During the simulation and the event, staff open a ticket with **Need help?** on the **Help desk** page; JPG on duty answers in the admin panel (D242, [23-runbook.md](23-runbook.md)) |
+| Video | The workflow video follows [guides/workflow-video-script.md](guides/workflow-video-script.md) (meeting A-01) |
+| Phones | Volunteers install the app with the install guide and turn on notices on the Account page (D247, D259) |
 
 ## Rules
 

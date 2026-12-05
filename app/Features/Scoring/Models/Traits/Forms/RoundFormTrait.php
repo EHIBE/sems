@@ -110,6 +110,16 @@ trait RoundFormTrait
                         ->prefixIcon(Heroicon::OutlinedStar)
                         ->helperText(fn (?Round $record, EventResultGuard $results): string => self::eventHasResults($record, $results) ? 'Locked: the event of this round already has results.' : 'Judged rounds collect scores from judges. Informational rounds only record the order.')
                         ->columnSpanFull(),
+                    TextInput::make('weight')
+                        ->label('Weight')
+                        ->numeric()
+                        ->integer()
+                        ->minValue(1)
+                        ->maxValue(100)
+                        ->suffix('%')
+                        ->visible(fn (Get $get): bool => $get('kind') === RoundKind::Judged->value)
+                        ->helperText('Only for events that combine rounds by weight. The weights of the judged rounds must total 100 before the final ranking is tabulated.')
+                        ->columnSpanFull(),
                     Select::make('entry_order')
                         ->label('Performance order')
                         ->multiple()

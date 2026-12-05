@@ -82,10 +82,11 @@ final readonly class MessageFormatter
     private function matchBlocks(SummaryInput $result): array
     {
         [$first, $second] = array_values($result->lines);
-        $board = [$this->sideName($first).' vs. '.$this->sideName($second)];
+        $firstName = $this->text->sidePrefix($result, 0).$this->sideName($first);
+        $board = [$firstName.' vs. '.$this->text->sidePrefix($result, 1).$this->sideName($second)];
 
         if ($first->score !== null && $second->score !== null) {
-            $board[] = str_pad($first->score, mb_strlen($this->sideName($first)) + 5).$second->score;
+            $board[] = str_pad($first->score, mb_strlen($firstName) + 5 + mb_strlen($this->text->sidePrefix($result, 1))).$second->score;
         }
 
         $blocks = [TelegramText::preformatted(implode("\n", $board))];

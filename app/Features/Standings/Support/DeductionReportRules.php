@@ -12,11 +12,13 @@ use App\Features\Events\Contracts\RoundSchedule;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Events\DTOs\ScheduledRoundData;
+use App\Features\Standings\DTOs\AdditionData;
 use App\Features\Standings\DTOs\DeductionReportData;
 use App\Features\Standings\Enums\DeductionKind;
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Enums\DeliberationStatus;
 use App\Features\Standings\Exceptions\DeductionReportStateException;
+use App\Features\Standings\Exceptions\ForbiddenException;
 use App\Features\Standings\Exceptions\InvalidDeductionReportException;
 use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Models\Deliberation;
@@ -61,9 +63,11 @@ final readonly class DeductionReportRules
             throw InvalidDeductionReportException::photoCount(DeductionReportData::MINIMUM_PHOTOS, DeductionReportData::MAXIMUM_PHOTOS);
         }
 
+        $isAddition = $data->direction->isAddition();
+
         return [
-            'guideline_article' => $this->text($data->guidelineArticle, 'guideline article', 1, DeductionReportData::MAXIMUM_ARTICLE_LENGTH, self::ONE_LINE),
-            'note' => $this->text($data->note, 'note', DeductionReportData::MINIMUM_NOTE_LENGTH, DeductionReportData::MAXIMUM_NOTE_LENGTH, self::MULTI_LINE),
+            'guideline_article' => $this->text($data->guidelineArticle, 'guideline article', $isAddition ? AdditionData::MINIMUM_TITLE_LENGTH : 1, DeductionReportData::MAXIMUM_ARTICLE_LENGTH, self::ONE_LINE),
+            'note' => $this->text($data->note, 'note', DeductionReportData::MINIMUM_NOTE_LENGTH, $isAddition ? AdditionData::MAXIMUM_NOTE_LENGTH : DeductionReportData::MAXIMUM_NOTE_LENGTH, self::MULTI_LINE),
         ];
     }
 
@@ -124,6 +128,12 @@ final readonly class DeductionReportRules
 
     public function assertScope(DeductionReportData $data): void
     {
+        if ($data->direction->isAddition()) {
+            $this->assertAdditionScope($data);
+
+            return;
+        }
+
         if ($data->categoryId !== null) {
             $this->assertCategoryScope($data, $data->categoryId);
 
@@ -184,6 +194,13 @@ final readonly class DeductionReportRules
         return $report;
     }
 
+    public function assertNotOwn(ActorData $actor, DeductionReport $report): void
+    {
+        if ($report->filed_by === $actor->id) {
+            throw ForbiddenException::ownReport();
+        }
+    }
+
     public function assertPending(DeductionReport $report): void
     {
         if (! $report->status->isPending()) {
@@ -222,7 +239,7 @@ final readonly class DeductionReportRules
             ->where('status', DeductionReportStatus::Pending)
             ->orderBy('event_id')
             ->orderBy('team_id')
-            ->get(['id', 'event_id', 'category_id', 'team_id']);
+            ->get(['id', 'direction', 'event_id', 'category_id', 'team_id']);
 
         if ($reports->isEmpty()) {
             return [];
@@ -243,8 +260,8 @@ final readonly class DeductionReportRules
             }
         }
 
-        return array_values($reports->map(static fn (DeductionReport $report): string => ($teams[$report->team_id] ?? 'Team '.$report->team_id).' in '.($report->category_id === null
-            ? $events[$report->event_id ?? 0] ?? 'event '.$report->event_id
+        return array_values($reports->map(static fn (DeductionReport $report): string => ($teams[$report->team_id] ?? 'Team '.$report->team_id).($report->isAddition() ? ' addition' : '').' in '.($report->category_id === null
+            ? ($report->event_id === null ? 'the whole edition' : $events[$report->event_id] ?? 'event '.$report->event_id)
             : ($categories[$report->category_id] ?? 'category '.$report->category_id).' total'))->all());
     }
 
@@ -265,6 +282,37 @@ final readonly class DeductionReportRules
         if ($data->pointsTenths > DeductionReportData::MAXIMUM_POINTS_TENTHS) {
             throw InvalidDeductionReportException::amountTooLarge(DeductionReportData::MAXIMUM_POINTS_TENTHS);
         }
+    }
+
+    private function assertAdditionScope(DeductionReportData $data): void
+    {
+        if ($data->categoryId !== null || $data->roundId !== null || $data->kind !== DeductionKind::Fixed) {
+            throw InvalidDeductionReportException::additionTarget();
+        }
+
+        $scored = [];
+
+        foreach ($this->catalog->forEdition($data->editionId) as $event) {
+            if ($event->countsTowardStandings()) {
+                $scored[$event->id] = true;
+            }
+        }
+
+        if ($data->eventId !== null && ! isset($scored[$data->eventId])) {
+            throw InvalidDeductionReportException::additionEventNotReportable($data->eventId);
+        }
+
+        $eventIds = $data->eventId === null ? array_keys($scored) : [$data->eventId];
+
+        foreach ($this->catalog->entriesForEvents($eventIds) as $entries) {
+            foreach ($entries as $entry) {
+                if ($entry->teamId === $data->teamId) {
+                    return;
+                }
+            }
+        }
+
+        throw InvalidDeductionReportException::teamNotEntered($data->eventId ?? 0, $data->teamId);
     }
 
     private function assertCategoryScope(DeductionReportData $data, int $categoryId): void

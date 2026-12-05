@@ -9,6 +9,7 @@ use App\Filament\Admin\Pages\BackupPage;
 use App\Filament\Admin\Pages\FailedJobsPage;
 use App\Filament\Admin\Pages\JudgeResetToolsPage;
 use App\Filament\Admin\Pages\NotificationLogPage;
+use App\Filament\Admin\Pages\VolunteerPasswordsPage;
 use App\Filament\Admin\Resources\AuditLogs\Pages\ListAuditLogEntries as AdminListAuditLogEntries;
 use App\Filament\Admin\Resources\PublicationStaff\Pages\ListPublicationStaff;
 use App\Filament\Admin\Resources\Users\Pages\ListUsers;
@@ -70,6 +71,7 @@ dataset('tables', fn (): array => [
     'admin users' => ['admin', Role::SuperAdmin, ListUsers::class, null, 6],
     'admin audit log' => ['admin', Role::SuperAdmin, AdminListAuditLogEntries::class, null, 7],
     'admin judge reset tools' => ['admin', Role::SuperAdmin, JudgeResetToolsPage::class, null, 6],
+    'admin volunteer passwords' => ['admin', Role::SuperAdmin, VolunteerPasswordsPage::class, null, 6],
     'admin notification log' => ['admin', Role::SuperAdmin, NotificationLogPage::class, null, 6],
     'admin failed jobs' => ['admin', Role::SuperAdmin, FailedJobsPage::class, null, 6],
     'admin backups' => ['admin', Role::SuperAdmin, BackupPage::class, null, 6],

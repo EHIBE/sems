@@ -381,9 +381,16 @@ html[data-theme='dark']:has(.pub-root),
     color: var(--sems-danger-ink);
 }
 
-.pub-banner[data-tone='stale'] {
+.pub-banner[data-tone='stale'],
+.pub-banner[data-tone='maintenance'] {
     background: var(--sems-warning-bg);
     color: var(--sems-warning-ink);
+}
+
+.pub-maintenance {
+    margin: 0.75rem max(var(--pub-gutter), calc((100% - var(--pub-max)) / 2));
+    overflow-wrap: anywhere;
+    white-space: pre-line;
 }
 
 .pub-lanes {
@@ -3191,19 +3198,4 @@ html[data-theme='dark']:has(.pub-root),
         opacity: 0;
         transform: translateY(0.75rem);
     }
-}
-
-.pub-categories {
-    flex-wrap: wrap;
-    max-width: 100%;
-    margin-block-end: 1rem;
-}
-
-.pub-category-note {
-    max-width: 60ch;
-    margin: 0 0 1rem;
-    color: var(--pub-ink-muted);
-    font-size: 1rem;
-    line-height: 1.4;
-    text-wrap: pretty;
 }

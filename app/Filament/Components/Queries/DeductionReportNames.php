@@ -38,6 +38,42 @@ final class DeductionReportNames
     }
 
     /**
+     * @return array<int, string> The scored events of the edition that take addition reports, keyed by id, by name
+     */
+    public function additionEvents(int $editionId): array
+    {
+        $names = [];
+
+        foreach ($this->catalog->forEdition($editionId) as $event) {
+            if ($event->countsTowardStandings()) {
+                $names[$event->id] = $event->name;
+            }
+        }
+
+        asort($names);
+
+        return $names;
+    }
+
+    /**
+     * @return array<int, string> The teams entered in a scored event of the edition, keyed by team id, as "CODE - Name"
+     */
+    public function teamsOfEdition(int $editionId): array
+    {
+        $teams = [];
+
+        foreach ($this->catalog->entriesForEvents(array_keys($this->additionEvents($editionId))) as $entries) {
+            foreach ($entries as $entry) {
+                $teams[$entry->teamId] = $entry->teamCode.' - '.$entry->teamName;
+            }
+        }
+
+        asort($teams);
+
+        return $teams;
+    }
+
+    /**
      * @return array<int, string> The categories with a scored event in the edition, keyed by id, by name
      */
     public function reportableCategories(int $editionId): array
@@ -112,6 +148,10 @@ final class DeductionReportNames
     public function event(DeductionReport $report): string
     {
         $names = $this->names($report->edition_id);
+
+        if ($report->event_id === null && $report->category_id === null) {
+            return 'Whole edition';
+        }
 
         return $report->category_id === null
             ? $names['events'][$report->event_id ?? 0] ?? 'Event '.$report->event_id

@@ -6,6 +6,7 @@ namespace Database\Seeders\Demo;
 
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\PeriodWinnerRule;
+use App\Features\Events\Enums\SideLabels;
 use App\Features\Judging\Enums\JudgeMethod;
 use App\Shared\Authorization\Role;
 
@@ -228,6 +229,7 @@ final class DemoScenario
             ]],
         ['name' => 'Debate', 'category' => 'academic', 'scored' => true, 'tier' => 'academic_major', 'outcome' => DemoOutcome::RoundsApproved,
             'ranks' => ['CEAS' => 1, 'CHS' => 2, 'BC' => 3, 'SHS' => 4, 'CEAT' => 5],
+            'match' => ['hasGrandFinalReset' => false, 'sideLabels' => SideLabels::GovernmentAndOpposition],
             'rounds' => [
                 ['name' => 'Rounds 1 and 2', 'session' => [1, '13:00', null, 'Auditorium'], 'cumulative' => true, 'matches' => [['CEAS', 3, 'CEAT', 0], ['SHS', 1, 'CHS', 2], ['CEAT', 1, 'SHS', 2], ['BC', 0, 'CEAS', 3]], 'note' => 'Government listed first. Scores are the ballots of three judges, each ranking the two sides 1 or 2.'],
                 ['name' => 'Rounds 3 and 4', 'session' => [2, '07:00', null, 'Auditorium'], 'cumulative' => true, 'matches' => [['SHS', 0, 'BC', 3], ['CHS', 2, 'CEAT', 1], ['BC', 2, 'CHS', 1], ['CEAS', 3, 'SHS', 0]]],

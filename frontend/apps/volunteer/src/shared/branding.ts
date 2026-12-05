@@ -3,10 +3,12 @@ import {
     refreshBranding,
     type Branding,
     type BrandingCache,
+    type MaintenanceBanner,
 } from '@sems/api-client';
 import { shallowRef } from 'vue';
 
 export const branding = shallowRef<Branding>(DEFAULT_BRANDING);
+export const maintenanceBanner = shallowRef('');
 
 function browserCache(): BrandingCache | null {
     try {
@@ -31,4 +33,14 @@ export function tabulator(): string {
 
 export function organizer(): string {
     return branding.value.panels.organizer.label;
+}
+
+export async function loadMaintenanceBanner(
+    fetchBanner: () => Promise<MaintenanceBanner>,
+): Promise<void> {
+    try {
+        maintenanceBanner.value = (await fetchBanner()).banner;
+    } catch {
+        return;
+    }
 }

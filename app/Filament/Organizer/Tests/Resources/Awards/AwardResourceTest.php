@@ -199,3 +199,26 @@ it('creates a Best in award from weighted segments of a pageant and refuses weig
 
     expect(Award::query()->sole()->segments->pluck('weight_hundredths', 'event_id')->all())->toBe([$video->id => 4000, $speech->id => 6000]);
 });
+
+it('refuses Best in segment weights that do not total exactly 100', function (string $speechWeight): void {
+    [$editionId] = awardsPanelEdition();
+    $pageant = Event::factory()->forEdition($editionId)->pageant()->createOne(['name' => 'Hiyas: Binibini']);
+    $video = Event::factory()->segmentOf($pageant, '20.00')->createOne(['name' => 'Hiyas: Binibini, Advocacy Video']);
+    $speech = Event::factory()->segmentOf($pageant, '80.00')->createOne(['name' => 'Hiyas: Binibini, Advocacy Speech']);
+
+    Livewire::test(CreateAward::class)
+        ->fillForm([
+            'event_id' => $pageant->id,
+            'title' => 'Best Advocacy (Binibini)',
+            'points' => '250',
+            'segments' => [['event_id' => $video->id, 'weight' => '40'], ['event_id' => $speech->id, 'weight' => $speechWeight]],
+        ])
+        ->call('create')
+        ->assertNotified();
+
+    expect(Award::query()->count())->toBe(0);
+})->with([
+    'total 99' => ['59'],
+    'total 99.99' => ['59.99'],
+    'total 101' => ['61'],
+]);

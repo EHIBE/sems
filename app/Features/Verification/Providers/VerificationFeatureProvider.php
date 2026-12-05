@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Verification\Providers;
 
 use App\Features\Editions\Contracts\EditionCloseGuard;
+use App\Features\Events\Contracts\PageantFinalists;
 use App\Features\Standings\Events\SegmentDeductionsChanged;
 use App\Features\Submissions\Contracts\RejectionReasons;
 use App\Features\Submissions\Events\ResultSubmitted;
@@ -22,6 +23,7 @@ use App\Features\Verification\Models\Queries\EloquentRejectionReasons;
 use App\Features\Verification\Models\Queries\ReviewQueue;
 use App\Features\Verification\Models\Queries\UnpublishedApprovedResults;
 use App\Features\Verification\Policies\VerificationPolicy;
+use App\Features\Verification\Support\PageantFinalistsReader;
 use App\Shared\Rehearsal\RehearsalPurger;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Facades\Event;
@@ -38,6 +40,7 @@ final class VerificationFeatureProvider extends ServiceProvider
     {
         $this->app->bind(RejectionReasons::class, EloquentRejectionReasons::class);
         $this->app->bind(PendingReviews::class, ReviewQueue::class);
+        $this->app->bind(PageantFinalists::class, PageantFinalistsReader::class);
         $this->app->bind(EditionCloseGuard::class, UnpublishedApprovedResults::class);
 
         $gate->policy(Decision::class, VerificationPolicy::class);

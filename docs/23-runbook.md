@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | The category filter, the Coming up slide and the SSG audit log added 2026-12-03 (SEMS-80). Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58, the Telegram bot setup and its commands added 2026-11-25 in SEMS-60 (D117 to D119), the demo brackets, totals and the bracket check before the event updated 2026-11-30 in SEMS-70 (D148 to D152). The event-day close with Day points and the end-of-day curtain added 2026-12-01 in SEMS-73 (D174 to D179). The Hiyas pageant procedures, award places and the Quiz Bowl clincher added 2026-12-02 in SEMS-77 (D183 to D191). Match scores, Round robin and final, the league tie and the Grand Final Reset setting added 2026-12-03 in SEMS-78 (D192 to D200). Scoring out of the weight, category deductions and additions for every team added 2026-12-03 in SEMS-79 (D201 to D209). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. The restore and outage steps name MariaDB 10.11, the production database, since 2026-12-04 (SEMS-81, D223, ADR-47). History in [30-change-log.md](30-change-log.md) sections L, M, N, O, AP, AS, AU, AV and AX |
+| Status | SEMS-82 operations added 2026-12-05: audit triggers and grants, reference events, rehearsal copy, help desk and the maintenance banner (D241 to D252). The category filter, the Coming up slide and the SSG audit log added 2026-12-03 (SEMS-80). Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58, the Telegram bot setup and its commands added 2026-11-25 in SEMS-60 (D117 to D119), the demo brackets, totals and the bracket check before the event updated 2026-11-30 in SEMS-70 (D148 to D152). The event-day close with Day points and the end-of-day curtain added 2026-12-01 in SEMS-73 (D174 to D179). The Hiyas pageant procedures, award places and the Quiz Bowl clincher added 2026-12-02 in SEMS-77 (D183 to D191). Match scores, Round robin and final, the league tie and the Grand Final Reset setting added 2026-12-03 in SEMS-78 (D192 to D200). Scoring out of the weight, category deductions and additions for every team added 2026-12-03 in SEMS-79 (D201 to D209). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. The restore and outage steps name MariaDB 10.11, the production database, since 2026-12-04 (SEMS-81, D223, ADR-47). History in [30-change-log.md](30-change-log.md) sections L, M, N, O, AP, AS, AU, AV and AX |
 
 ## Roles
 
@@ -504,6 +504,36 @@ The same seven flows as [20-testing.md](20-testing.md).
 | CHK-05 | SSG resets a judge PIN and the old token fails |
 | CHK-06 | The scheduler is stopped for 5 minutes, the page does not leak, and it recovers |
 | CHK-07 | Restore from backup on staging |
+
+## SEMS-82 operations (2026-12-05)
+
+### Deploy steps
+
+See [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) "SEMS-82 deployment steps" for VAPID, mail, HTTPS, the queue worker and the extensions.
+
+### Audit log triggers and grants
+
+1. Before `php artisan migrate --force` on MySQL or MariaDB with binary logging: `SET GLOBAL log_bin_trust_function_creators = 1;` as a privileged user, or run the migration as a user with SUPER (OI-316).
+2. After it: `REVOKE UPDATE, DELETE ON <database>.audit_log FROM '<app user>'@'<host>';` then `FLUSH PRIVILEGES;`. If the app user holds the grant at database level, grant table by table instead, leaving UPDATE and DELETE off `audit_log`.
+3. Check: `SHOW TRIGGERS LIKE 'audit_log';` lists the update and delete triggers. An `UPDATE audit_log ...` fails with "audit_log is append only".
+
+### Reference events and rehearsal copy
+
+- `php artisan db:seed` also runs `ReferenceEventsSeeder`: it adds the reference events to the active real edition only when that edition has no events and an active organizer account exists; otherwise it does nothing (OI-306). It never seeds results.
+- To rehearse on the real setup, create a rehearsal edition from the Editions page and choose to copy the real edition (D249). It copies the setup, never results, creates `rehearsal.e<edition>.vNN` volunteer accounts and new judge PINs, and shows the credentials once. Print or save them then.
+
+### Help desk during the simulation and the event
+
+| Step | Who | What |
+|---|---|---|
+| 1 | JPG on duty | Keep the admin panel **Help desk** open. A new ticket also arrives as a `help_ticket.opened` notice in the bell |
+| 2 | Staff (SSG, COA, TVP) | **Help desk**, **Need help?**: a short subject and what happened, with the event and round |
+| 3 | JPG | Reply in the ticket. The requester gets `help_ticket.answered`. A ticket holds one reply, so put everything in it (OI-312) |
+| 4 | JPG | Close the ticket when solved. Urgent problems still go by phone or in person; the ticket is the record |
+
+### Maintenance banner
+
+In the admin panel **System settings**, set `maintenance.banner_text` and turn on `flags.maintenance_banner`. Panels show it at once; the PWAs on their next start (OI-314); the public pages on the next load. Turn it off after the work.
 
 ## Incidents
 

@@ -120,6 +120,19 @@ SSG decides special awards (for example Best Debater) and the end-of-day War on 
 
 You can record additions while the edition is active, before and during the final deliberation. Finalize freezes them, and the page then shows "Additions are frozen". They count in the official standings at once, and on the public page from the next release, as totals only. The Finalize list shows the active additions too.
 
+## New since 2026-12-05
+
+- The review page names debate sides Government and Opposition and shows "Tied for rank N" on a judged tie.
+- The queue age band turns red only after the limit, with the overdue alert.
+- **Consolidation**: each event row has **Result sheet**.
+- **Judging progress**: **All segments, one judge** prints one sheet per judge for a whole pageant. With trimmed mean the dropped scores are marked.
+- **Day points**: **Compare days** shows two days side by side.
+- **Addition reports** from SSG arrive with the deduction reports. Approving one records the addition at once; it counts from the final deliberation on. Additions you type yourself stay for corrections, with a reason.
+- Assigning or removing a volunteer's rounds sends them one notice.
+- For weighted rounds, tabulate the rounds in order; the final ranking waits for the earlier rounds.
+- **Audit log** lists the actions of COA, volunteers and judges.
+- **Documents** and **Help desk** as in the other panels.
+
 ## Reading the standings
 
 How the overall order is worked out depends on the edition's method, which SSG sets.
@@ -162,4 +175,4 @@ The bot only reads. It never shows unreleased results, and while the standings a
 
 A 45-minute walkthrough on the rehearsal edition. To work the event each member must complete the three actions there: approve, reject, and correct with a reason.
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136, D151 to D155, D174 to D176, D182, D183 to D191, D192 to D198, D217, D219, D220, D222), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136, D151 to D155, D174 to D176, D182, D183 to D191, D192 to D198, D217, D219, D220, D222), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves). SEMS-82: D231, D238, D239, D240, D244, D248, D254, D255, D257.

@@ -56,17 +56,6 @@ final readonly class PublicRankingAuthorizer
         throw ForbiddenException::forCurtain();
     }
 
-    public function authorizeCategoryFilter(ActorData $actor): void
-    {
-        if ($actor->kind !== ActorKind::System && $this->gate->forUser($actor)->allows('curtain', PublishedSnapshot::class)) {
-            return;
-        }
-
-        $this->deny($actor, AuditSubject::Setting, PublicRankingAccess::CURTAIN_ABILITY);
-
-        throw ForbiddenException::forCurtain();
-    }
-
     public function authorizeScheduledHide(ActorData $actor): void
     {
         if ($actor->kind === ActorKind::System && $this->gate->forUser($actor)->allows('curtain', PublishedSnapshot::class)) {

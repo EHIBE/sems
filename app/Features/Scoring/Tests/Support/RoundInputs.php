@@ -19,7 +19,8 @@ final class RoundInputs
         RoundKind $kind = RoundKind::Informational,
         array $entryOrder = [],
         ?int $id = null,
+        ?int $weight = null,
     ): SaveRoundData {
-        return new SaveRoundData($id, $eventId, $name, $sequence, $kind, $entryOrder);
+        return new SaveRoundData($id, $eventId, $name, $sequence, $kind, $entryOrder, weight: $weight);
     }
 }

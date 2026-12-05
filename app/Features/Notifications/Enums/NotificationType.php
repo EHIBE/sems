@@ -24,6 +24,10 @@ enum NotificationType: string
     case ReleaseCompleted = 'release.completed';
     case QueueAgeExceeded = 'verification.queue_age_exceeded';
     case HealthAlert = 'health.alert';
+    case VolunteerAssigned = 'volunteer.assigned';
+    case VolunteerUnassigned = 'volunteer.unassigned';
+    case HelpTicketOpened = 'help_ticket.opened';
+    case HelpTicketAnswered = 'help_ticket.answered';
 
     public function isResult(): bool
     {
@@ -70,6 +74,10 @@ enum NotificationType: string
             self::ReleaseCompleted => 'Public release done',
             self::QueueAgeExceeded => 'Queue age over threshold',
             self::HealthAlert => 'System alert',
+            self::VolunteerAssigned => 'Assignment added',
+            self::VolunteerUnassigned => 'Assignment removed',
+            self::HelpTicketOpened => 'Help ticket opened',
+            self::HelpTicketAnswered => 'Help ticket answered',
         };
     }
 
@@ -93,6 +101,10 @@ enum NotificationType: string
             self::ReleaseCompleted => 'Released',
             self::QueueAgeExceeded => 'Overdue',
             self::HealthAlert => 'Alert',
+            self::VolunteerAssigned => 'Assigned',
+            self::VolunteerUnassigned => 'Unassigned',
+            self::HelpTicketOpened => 'Awaiting reply',
+            self::HelpTicketAnswered => 'Answered',
         };
     }
 
@@ -100,7 +112,8 @@ enum NotificationType: string
     {
         return match ($this) {
             self::ResultApproved, self::ResultLocked, self::RoundTabulated, self::ReleaseCompleted => 'success',
-            self::ResultCorrected, self::ResultReopened, self::ForfeitReported, self::DeductionReported, self::JudgeUnlocked, self::ScheduleChanged, self::QueueAgeExceeded, self::HealthAlert => 'warning',
+            self::ResultCorrected, self::ResultReopened, self::ForfeitReported, self::DeductionReported, self::JudgeUnlocked, self::ScheduleChanged, self::QueueAgeExceeded, self::HealthAlert, self::VolunteerUnassigned => 'warning',
+            self::VolunteerAssigned, self::HelpTicketOpened, self::HelpTicketAnswered => 'info',
             self::ResultRejected, self::TabulationBlocked => 'danger',
             self::ResultSubmitted, self::ResultUnderReview, self::ResultLateEvidence, self::JudgeRoundLocked => 'info',
         };

@@ -224,11 +224,11 @@ it('plans the 5-team double elimination reference bracket without a reset', func
 
     expect(bracketShape($plan))->toBe([
         '1 Winners Quarterfinal: seed 4 v seed 5',
-        '2 Winners Semifinal 1: seed 1 v Winner of 1',
-        '3 Winners Semifinal 2: seed 2 v seed 3',
-        '4 Losers Round 2: Loser of 1 v Loser of 3',
-        '5 Winners Final: Winner of 2 v Winner of 3',
-        '6 Losers Semifinal: Winner of 4 v Loser of 2',
+        '2 Winners Semifinal 2: seed 2 v seed 3',
+        '3 Winners Semifinal 1: seed 1 v Winner of 1',
+        '4 Losers Round 2: Loser of 1 v Loser of 2',
+        '5 Winners Final: Winner of 3 v Winner of 2',
+        '6 Losers Semifinal: Winner of 4 v Loser of 3',
         '7 Losers Final: Winner of 6 v Loser of 5',
         '8 Grand Final: Winner of 5 v Winner of 7',
     ]);
@@ -248,11 +248,11 @@ it('plans the 5-team double elimination reference bracket with three byes and on
 
     expect(bracketShape($plan))->toBe([
         '1 Winners Quarterfinal: seed 4 v seed 5',
-        '2 Winners Semifinal 1: seed 1 v Winner of 1',
-        '3 Winners Semifinal 2: seed 2 v seed 3',
-        '4 Losers Round 2: Loser of 1 v Loser of 3',
-        '5 Winners Final: Winner of 2 v Winner of 3',
-        '6 Losers Semifinal: Winner of 4 v Loser of 2',
+        '2 Winners Semifinal 2: seed 2 v seed 3',
+        '3 Winners Semifinal 1: seed 1 v Winner of 1',
+        '4 Losers Round 2: Loser of 1 v Loser of 2',
+        '5 Winners Final: Winner of 3 v Winner of 2',
+        '6 Losers Semifinal: Winner of 4 v Loser of 3',
         '7 Losers Final: Winner of 6 v Loser of 5',
         '8 Grand Final: Winner of 5 v Winner of 7',
         '9 Grand Final Reset: Winner of 8 v Loser of 8 (if needed)',
@@ -388,3 +388,35 @@ it('plans the 5-team round robin and final with ten league matches in five round
     expect($rounds)->toBe(['group:1' => 2, 'group:2' => 2, 'group:3' => 2, 'group:4' => 2, 'group:5' => 2, 'final:6' => 1])
         ->and($plan->matches[10]->name)->toBe('Final');
 });
+
+/**
+ * @return list<string>
+ */
+function bracketSequence(BracketPlanData $plan): array
+{
+    return array_map(static fn (PlannedMatchData $match): string => sideText($match->first).' v '.sideText($match->second), $plan->matches);
+}
+
+it('plays the games whose two sides are known before the games waiting on a result in a single elimination bracket', function (int $count, array $sequence): void {
+    $plan = new PlanSingleElimination()->execute(new BracketPlanInput(bracketSeeding($count)));
+
+    assertWellFormed($plan);
+    expect(bracketSequence($plan))->toBe($sequence);
+})->with([
+    '4 teams' => [4, ['seed 1 v seed 4', 'seed 2 v seed 3', 'Winner of 1 v Winner of 2']],
+    '5 teams' => [5, ['seed 4 v seed 5', 'seed 2 v seed 3', 'seed 1 v Winner of 1', 'Winner of 3 v Winner of 2']],
+    '6 teams' => [6, ['seed 4 v seed 5', 'seed 3 v seed 6', 'seed 1 v Winner of 1', 'seed 2 v Winner of 2', 'Winner of 3 v Winner of 4']],
+    '8 teams' => [8, ['seed 1 v seed 8', 'seed 4 v seed 5', 'seed 2 v seed 7', 'seed 3 v seed 6', 'Winner of 1 v Winner of 2', 'Winner of 3 v Winner of 4', 'Winner of 5 v Winner of 6']],
+]);
+
+it('plays the games whose two sides are known before the games waiting on a result in a double elimination bracket', function (int $count, array $sequence): void {
+    $plan = new PlanDoubleElimination()->execute(new BracketPlanInput(bracketSeeding($count)));
+
+    assertWellFormed($plan);
+    expect(bracketSequence($plan))->toBe($sequence);
+})->with([
+    '4 teams' => [4, ['seed 1 v seed 4', 'seed 2 v seed 3', 'Winner of 1 v Winner of 2', 'Loser of 1 v Loser of 2', 'Winner of 4 v Loser of 3', 'Winner of 3 v Winner of 5', 'Winner of 6 v Loser of 6']],
+    '5 teams' => [5, ['seed 4 v seed 5', 'seed 2 v seed 3', 'seed 1 v Winner of 1', 'Loser of 1 v Loser of 2', 'Winner of 3 v Winner of 2', 'Winner of 4 v Loser of 3', 'Winner of 6 v Loser of 5', 'Winner of 5 v Winner of 7', 'Winner of 8 v Loser of 8']],
+    '6 teams' => [6, ['seed 4 v seed 5', 'seed 3 v seed 6', 'seed 1 v Winner of 1', 'seed 2 v Winner of 2', 'Loser of 1 v Loser of 4', 'Loser of 2 v Loser of 3', 'Winner of 3 v Winner of 4', 'Winner of 5 v Winner of 6', 'Winner of 8 v Loser of 7', 'Winner of 7 v Winner of 9', 'Winner of 10 v Loser of 10']],
+    '8 teams' => [8, ['seed 1 v seed 8', 'seed 4 v seed 5', 'seed 2 v seed 7', 'seed 3 v seed 6', 'Winner of 1 v Winner of 2', 'Winner of 3 v Winner of 4', 'Loser of 1 v Loser of 2', 'Loser of 3 v Loser of 4', 'Winner of 7 v Loser of 6', 'Winner of 8 v Loser of 5', 'Winner of 5 v Winner of 6', 'Winner of 9 v Winner of 10', 'Winner of 12 v Loser of 11', 'Winner of 11 v Winner of 13', 'Winner of 14 v Loser of 14']],
+]);

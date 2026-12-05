@@ -9,6 +9,7 @@ use App\Features\Standings\DTOs\DeductionReportData;
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Events\SegmentDeductionsChanged;
 use App\Features\Standings\Exceptions\DeductionReportStateException;
+use App\Features\Standings\Models\Addition;
 use App\Features\Standings\Models\Deduction;
 use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Policies\StandingsAccess;
@@ -28,6 +29,7 @@ final readonly class ReopenDeductionReportAction
         private DeductionReportRules $rules,
         private DeliberationRules $deliberation,
         private RemoveDeductionAction $remove,
+        private RemoveAdditionAction $removeAddition,
         private ConnectionInterface $database,
         private Dispatcher $dispatcher,
     ) {}
@@ -52,6 +54,18 @@ final readonly class ReopenDeductionReportAction
 
         if ($report->status !== DeductionReportStatus::Approved) {
             throw DeductionReportStateException::notApproved($report->status);
+        }
+
+        if ($report->isAddition()) {
+            $addition = Addition::query()->where('deduction_report_id', $report->id)->whereNull('removed_at')->first();
+
+            if ($addition instanceof Addition) {
+                $this->removeAddition->execute($actor, $editionId, $addition->id, $reason);
+            }
+
+            $this->rules->reopen($actor, $report, $reason);
+
+            return $report;
         }
 
         $segment = $this->rules->segmentOf($report);

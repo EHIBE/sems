@@ -37,6 +37,12 @@ On a laptop, a tablet or any window 768 px wide or more, the menu moves from the
 
 Each Hiyas segment is its own event with its own PIN. If you judge several segments, you get one PIN per segment, all on one card from SSG. Sign in with the PIN of the segment you are judging.
 
+## New since 2026-12-05
+
+- **Install guide** shows how to add the judge app to your home screen.
+- After a pageant cut you score only the finalists.
+- COA prints one score sheet per judge for the whole pageant for you to sign.
+
 ## If something goes wrong
 
 | Problem | What to do |
@@ -49,4 +55,4 @@ Each Hiyas segment is its own event with its own PIN. If you judge several segme
 
 A 15-minute demo on the rehearsal edition. To judge the event you must score one sample there.
 
-Sources: [10-judging-rules.md](../10-judging-rules.md), [08-api.md](../08-api.md) (PIN lockout), [23-runbook.md](../23-runbook.md) (INC-03), [24-training-and-handover.md](../24-training-and-handover.md), OI-41.
+Sources: [10-judging-rules.md](../10-judging-rules.md), [08-api.md](../08-api.md) (PIN lockout), [23-runbook.md](../23-runbook.md) (INC-03), [24-training-and-handover.md](../24-training-and-handover.md), OI-41. SEMS-82: D231, D245, D259.

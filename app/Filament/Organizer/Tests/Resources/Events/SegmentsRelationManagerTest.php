@@ -138,8 +138,8 @@ it('opens the segments form with the 2026 Hiyas segments when the pageant has no
             $rows = array_values(is_array($state['segments'] ?? null) ? $state['segments'] : []);
 
             expect($rows)->toHaveCount(10)
-                ->and($rows[0])->toEqual(['id' => null, 'label' => 'Hiyas on the Go', 'weight' => 1.2, 'is_judged' => false])
-                ->and($rows[9])->toEqual(['id' => null, 'label' => 'Final Q and A', 'weight' => 60.0, 'is_judged' => true]);
+                ->and($rows[0])->toEqual(['id' => null, 'label' => 'Hiyas on the Go', 'weight' => 1.2, 'is_judged' => false, 'cut_size' => null])
+                ->and($rows[9])->toEqual(['id' => null, 'label' => 'Final Q and A', 'weight' => 60.0, 'is_judged' => true, 'cut_size' => null]);
 
             return [];
         });
@@ -154,7 +154,7 @@ it('opens the segments form filled with the current segments', function (): void
         ->assertSchemaStateSet(function (array $state) use ($talent): array {
             $rows = array_values(is_array($state['segments'] ?? null) ? $state['segments'] : []);
 
-            expect($rows[0])->toEqual(['id' => $talent->id, 'label' => 'Talent', 'weight' => 40.0, 'is_judged' => true]);
+            expect($rows[0])->toEqual(['id' => $talent->id, 'label' => 'Talent', 'weight' => 40.0, 'is_judged' => true, 'cut_size' => null]);
 
             return [];
         });

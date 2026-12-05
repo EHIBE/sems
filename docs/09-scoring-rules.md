@@ -7,7 +7,7 @@
 | Owns IDs | Worked examples `EX-A` to `EX-N`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136, D148 to D154, D174 to D176, D183 to D190, D192 to D200, D201, D204 to D208, D218, D219 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. EX-N and period scores in Telegram result alerts added 2026-12-04 (SEMS-81, D218, D219). Category views and EX-M added 2026-12-03 (SEMS-80, D211). Category deductions, additions for every team and EX-L added 2026-12-03 (SEMS-79, D204 to D208). The Grand Final Reset setting, Round robin and final, the league tie decision, period scores, one place per college and EX-K added 2026-12-03 (SEMS-78, D192 to D200). Segment deductions, the crown tiebreaker, the Quiz Bowl clincher, award places, awards of the whole edition, Best in awards and EX-J added 2026-12-02 (SEMS-77, D183 to D190). Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AP (SEMS-70), AT (SEMS-77), AU (SEMS-78) and AX (SEMS-81) |
+| Status | SEMS-82 (2026-12-05): game order, side labels, round rules, twice-to-beat and additions at the deliberation (section "SEMS-82 changes", D232, D236 to D239, D244). **No point values are defined** (D13, OI-07). Numbers below are illustrative. EX-N and period scores in Telegram result alerts added 2026-12-04 (SEMS-81, D218, D219). Category views and EX-M added 2026-12-03 (SEMS-80, D211). Category deductions, additions for every team and EX-L added 2026-12-03 (SEMS-79, D204 to D208). The Grand Final Reset setting, Round robin and final, the league tie decision, period scores, one place per college and EX-K added 2026-12-03 (SEMS-78, D192 to D200). Segment deductions, the crown tiebreaker, the Quiz Bowl clincher, award places, awards of the whole edition, Best in awards and EX-J added 2026-12-02 (SEMS-77, D183 to D190). Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AP (SEMS-70), AT (SEMS-77), AU (SEMS-78) and AX (SEMS-81) |
 
 ## Concepts
 
@@ -435,6 +435,18 @@ Algorithm of `ComputeEventPoints`:
 2. Apply the forfeit policy to the competing entries' ranks.
 3. Group competing entries by rank. For a group of k entries starting at rank r, take the table rows r to r+k-1 (a missing row is 0) and apply the tie policy.
 4. Return rank, points and medal (rank 1, 2, 3) per entry.
+
+## SEMS-82 changes (2026-12-05)
+
+| Topic | Rule as built | Decision |
+|---|---|---|
+| Seeds | SSG types the seeds from the previous year's results. No seeding from standings. Pairing is unchanged (D149) | D236 |
+| Game order | Each bracket game shows "Game N". Within a stage, a game whose two sides are known (seeds passed on by byes) comes before a game waiting on a result; otherwise the old order. 5 teams: game 1 seed 4 v seed 5, game 2 seed 2 v seed 3, game 3 seed 1 v winner of game 1 | D236 |
+| Twice-to-beat | The automatic Grand Final Reset is the twice-to-beat. The event switch stays only so debate can turn it off | D237 |
+| Side labels | `events.side_labels`: Home and Away (default) or Government and Opposition. Debate uses Government and Opposition | D232 |
+| Round rules | `sum_of_round_scores` adds the judged round scores. `weighted_rounds` weights each by `rounds.weight` (whole percent 1 to 100), which must total 100 before the final ranking is tabulated. Earlier judged rounds must be tabulated first (OI-308) | D244 |
+| Additions at the deliberation | Additions count only where deductions count: Projected In deliberation, Official and Released once Finalized. Award winner additions count in every view | D239 |
+| Addition reports | SSG files an addition report like a deduction report; COA's approval records the addition (see [11-verification-and-audit.md](11-verification-and-audit.md)) | D238 |
 
 ## Determinism and recalculation
 

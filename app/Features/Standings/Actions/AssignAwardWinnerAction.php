@@ -6,6 +6,7 @@ namespace App\Features\Standings\Actions;
 
 use App\Features\Standings\DTOs\AdditionData;
 use App\Features\Standings\DTOs\AwardWinnerData;
+use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Exceptions\ForbiddenException;
 use App\Features\Standings\Exceptions\InvalidAwardException;
 use App\Features\Standings\Models\Award;
@@ -33,6 +34,7 @@ final readonly class AssignAwardWinnerAction
         private AdditionRules $additions,
         private DeliberationRules $deliberations,
         private RecordAdditionAction $recordAddition,
+        private RecomputeStandingsAction $recompute,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
     ) {}
@@ -109,6 +111,10 @@ final readonly class AssignAwardWinnerAction
             ],
             reason: $award->title,
         ));
+
+        if ($winner->addition_id !== null) {
+            $this->recompute->execute($actor, $data->editionId, StandingView::Official, StandingView::Projected);
+        }
 
         return $winner;
     }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Features\Notifications\Listeners;
 
-use App\Features\Notifications\Actions\BroadcastRealtimeNotificationAction;
+use App\Features\Notifications\Actions\DeliverNotificationAction;
 use App\Features\Notifications\Events\NotificationPrepared;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Queue\InteractsWithQueue;
 
-final class BroadcastRealtimeOnPrepared implements ShouldQueueAfterCommit
+final class DeliverNotificationOnPrepared implements ShouldQueueAfterCommit
 {
     use InteractsWithQueue;
 
@@ -20,10 +20,10 @@ final class BroadcastRealtimeOnPrepared implements ShouldQueueAfterCommit
      */
     public array $backoff = [5, 15];
 
-    public function __construct(private readonly BroadcastRealtimeNotificationAction $broadcast) {}
+    public function __construct(private readonly DeliverNotificationAction $deliver) {}
 
     public function handle(NotificationPrepared $event): void
     {
-        $this->broadcast->execute($event->plan, $this->attempts());
+        $this->deliver->execute($event->plan, $this->attempts());
     }
 }

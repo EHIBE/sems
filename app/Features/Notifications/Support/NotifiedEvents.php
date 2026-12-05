@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Features\Notifications\Support;
 
 use App\Features\Events\Events\ScheduleChanged;
+use App\Features\Events\Events\VolunteerAssignmentChanged;
 use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Judging\Events\JudgeRoundLocked;
 use App\Features\Judging\Events\JudgeUnlocked;
 use App\Features\Judging\Events\RoundTabulated;
 use App\Features\Judging\Events\TabulationBlocked;
 use App\Features\PublicRanking\Events\ReleaseCompleted;
+use App\Features\Settings\Events\HelpTicketAnswered;
+use App\Features\Settings\Events\HelpTicketOpened;
 use App\Features\Standings\Events\DeductionReported;
 use App\Features\Submissions\Events\ForfeitReported;
 use App\Features\Submissions\Events\LateEvidenceAttached;
@@ -49,6 +52,9 @@ final class NotifiedEvents
             ScheduleChanged::class,
             ReleaseCompleted::class,
             AdminAlertRaised::class,
+            VolunteerAssignmentChanged::class,
+            HelpTicketOpened::class,
+            HelpTicketAnswered::class,
         ];
     }
 }

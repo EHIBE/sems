@@ -31,12 +31,12 @@ final readonly class BroadcastRealtimeNotificationAction
         private Dispatcher $events,
     ) {}
 
-    public function execute(PlannedNotification $plan, int $attempt): void
+    public function execute(PlannedNotification $plan, int $attempt): bool
     {
         $routes = $this->routes($plan->audience, $plan->message->editionId);
 
         if ($routes === []) {
-            return;
+            return false;
         }
 
         $channel = NotificationChannel::Reverb;
@@ -45,13 +45,13 @@ final readonly class BroadcastRealtimeNotificationAction
         if (! $this->policy->permits($channel, $plan->isRehearsal)) {
             $this->attempts->skip($plan, $channel, $targets, $attempt, ChannelPolicy::REHEARSAL_REASON);
 
-            return;
+            return false;
         }
 
         if (! $this->settings->boolean(SettingKey::FlagReverbNotifications, $plan->message->editionId)) {
             $this->attempts->skip($plan, $channel, $targets, $attempt, self::DISABLED_REASON);
 
-            return;
+            return false;
         }
 
         $names = array_map(static fn (BroadcastRoute $route): string => $route->channel, $routes);
@@ -61,6 +61,8 @@ final readonly class BroadcastRealtimeNotificationAction
                 $this->events->dispatch(new BroadcastNotification($chunk, $plan->message));
             }
         });
+
+        return true;
     }
 
     /**

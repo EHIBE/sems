@@ -6,11 +6,11 @@ use App\Features\Accounts\Models\User;
 use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Audit\Tests\Support\AuditEntries;
 use App\Filament\Admin\Resources\AuditLogs\Pages\ListAuditLogEntries as AdminListAuditLogEntries;
+use App\Filament\Tabulator\Resources\AuditLogs\AuditLogResource as TabulatorAuditLogResource;
 use App\Filament\Tabulator\Resources\AuditLogs\Pages\ListAuditLogEntries as TabulatorListAuditLogEntries;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditSubject;
-use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
 use App\Shared\Support\Clock;
@@ -73,6 +73,45 @@ function auditViewerNewestFirst(int $count): Collection
         ->values();
 }
 
+it('lists only rows of a tabulator, a volunteer or a judge in the tabulator panel, and every row in the admin panel', function (): void {
+    $row = static fn (ActorKind $kind, ?int $actorId): AuditLogEntry => AuditEntries::create(['actor_type' => $kind, 'actor_id' => $actorId]);
+    $tabulator = auditViewerSignIn('tabulator', Role::Tabulator);
+    $shown = [
+        $row(ActorKind::User, $tabulator->id),
+        $row(ActorKind::User, User::factory()->volunteer()->create()->id),
+        $row(ActorKind::Judge, 7),
+    ];
+    $hidden = [
+        $row(ActorKind::User, User::factory()->organizer()->create()->id),
+        $row(ActorKind::User, User::factory()->publication()->create()->id),
+        $row(ActorKind::User, User::factory()->admin()->create()->id),
+        $row(ActorKind::User, User::factory()->superAdmin()->create()->id),
+        $row(ActorKind::User, 999),
+        $row(ActorKind::System, null),
+    ];
+
+    Livewire::test(TabulatorListAuditLogEntries::class)
+        ->assertCanSeeTableRecords($shown)
+        ->assertCanNotSeeTableRecords($hidden)
+        ->assertCountTableRecords(3)
+        ->filterTable('actor_type', ActorKind::System->value)
+        ->assertCountTableRecords(0);
+
+    auditViewerSignIn('admin', Role::Admin);
+
+    Livewire::test(AdminListAuditLogEntries::class)->assertCanSeeTableRecords([...$shown, ...$hidden]);
+});
+
+it('refuses the tabulator a row outside its scope opened by id', function (): void {
+    auditViewerSignIn('tabulator', Role::Tabulator);
+    $organizerRow = AuditEntries::create(['actor_id' => User::factory()->organizer()->create()->id]);
+    $systemRow = AuditEntries::create(['actor_type' => ActorKind::System, 'actor_id' => null]);
+
+    expect(TabulatorAuditLogResource::getViewAuthorizationResponse($organizerRow)->allowed())->toBeFalse()
+        ->and(TabulatorAuditLogResource::getViewAuthorizationResponse($systemRow)->allowed())->toBeFalse()
+        ->and(TabulatorAuditLogResource::getEloquentQuery()->whereKey([$organizerRow->id, $systemRow->id])->exists())->toBeFalse();
+});
+
 it('lists the audit log newest first', function (string $panel, string $page, Role $role): void {
     auditViewerSignIn($panel, $role);
     $oldest = AuditEntries::create(['occurred_at' => CarbonImmutable::parse('2026-12-11 01:00:00', 'UTC')]);
@@ -115,8 +154,8 @@ it('shows actor, action, subject, edition and address without resolving any name
         'ip' => '198.51.100.9',
     ]);
     AuditEntries::create([
-        'actor_type' => ActorKind::System,
-        'actor_id' => null,
+        'actor_type' => ActorKind::Judge,
+        'actor_id' => 8,
         'action' => AuditAction::ReleaseRun,
         'subject_type' => null,
         'subject_id' => null,
@@ -128,7 +167,7 @@ it('shows actor, action, subject, edition and address without resolving any name
         ->assertSeeText('round #41')
         ->assertSeeText('Edition #'.$editionId)
         ->assertSeeText('198.51.100.9')
-        ->assertSeeText('system')
+        ->assertSeeText('judge #8')
         ->assertSeeText('release.run');
 })->with(auditViewerPanels());
 
@@ -185,10 +224,10 @@ it('says so when an entry recorded no before or after values', function (string 
 })->with(auditViewerPanels());
 
 it('shows the redacted marker instead of a secret in an opened entry', function (string $panel, string $page, Role $role): void {
-    auditViewerSignIn($panel, $role);
+    $viewer = auditViewerSignIn($panel, $role);
     AuditEntries::recorder(app(Clock::class))->execute(new AuditEntryData(
         action: AuditAction::AccountPasswordReset,
-        actor: ActorData::system(),
+        actor: $viewer->toActorData(),
         after: ['username' => 'vic', 'password' => 'Sup3r-Secret-Value'],
     ));
     $entry = AuditLogEntry::query()->sole();

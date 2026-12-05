@@ -20,6 +20,7 @@ use App\Features\Events\Models\VolunteerAssignment;
 use App\Features\Health\DTOs\HealthCardData;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Notifications\Models\NotificationLogEntry;
+use App\Features\Notifications\Models\PushSubscription;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
 use App\Features\PublicRanking\Models\Slide;
 use App\Features\Reporting\DTOs\ReportTable;
@@ -27,6 +28,8 @@ use App\Features\Reporting\Enums\ReportKind;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Policies\RoundAccess;
 use App\Features\Settings\Enums\SettingGroup;
+use App\Features\Settings\Models\Document;
+use App\Features\Settings\Models\HelpTicket;
 use App\Features\Settings\Models\Setting;
 use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Models\StandingSnapshot;
@@ -35,7 +38,10 @@ use App\Features\Submissions\Models\ForfeitReport;
 use App\Features\Submissions\Models\IdempotencyKey;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Verification\Models\Decision;
+use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditSubject;
+use App\Shared\Authorization\ActorKind;
+use App\Shared\Authorization\Role;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route as RouteFacade;
@@ -121,6 +127,36 @@ final class AccessMatrix
                 'audit.view_scoped.account_rows',
                 [],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewScoped', new AuditLogEntry(['subject_type' => AuditSubject::User])),
+            ),
+            MatrixRow::ability(
+                'audit.view_scoped.organizer_rows',
+                ['organizer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewScoped', [new AuditLogEntry(['actor_type' => ActorKind::User, 'action' => AuditAction::EventUpdated, 'subject_type' => AuditSubject::Event]), Role::Organizer]),
+            ),
+            MatrixRow::ability(
+                'audit.view_scoped.tabulator_rows',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewScoped', [new AuditLogEntry(['actor_type' => ActorKind::User, 'action' => AuditAction::EventUpdated, 'subject_type' => AuditSubject::Event]), Role::Tabulator]),
+            ),
+            MatrixRow::ability(
+                'audit.view.volunteer_rows',
+                ['admin', 'tabulator'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('view', [new AuditLogEntry(['actor_type' => ActorKind::User]), Role::Volunteer]),
+            ),
+            MatrixRow::ability(
+                'audit.view.judge_rows',
+                ['admin', 'tabulator'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('view', [new AuditLogEntry(['actor_type' => ActorKind::Judge]), null]),
+            ),
+            MatrixRow::ability(
+                'audit.view.organizer_rows',
+                ['admin'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('view', [new AuditLogEntry(['actor_type' => ActorKind::User]), Role::Organizer]),
+            ),
+            MatrixRow::ability(
+                'audit.view.system_rows',
+                ['admin'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('view', [new AuditLogEntry(['actor_type' => ActorKind::System]), null]),
             ),
             MatrixRow::ability(
                 'audit.modify',
@@ -618,6 +654,51 @@ final class AccessMatrix
                 fn (User $actor): bool => Gate::forUser($actor)->allows('manage', Slide::class),
             ),
             MatrixRow::ability(
+                'documents.view',
+                ['admin', 'organizer', 'tabulator', 'publication'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', Document::class),
+            ),
+            MatrixRow::route(
+                'staff.documents.show',
+                ['admin', 'organizer', 'tabulator', 'publication'],
+                fn (User $actor): bool => self::staffAllows($actor, 'staff.documents.show'),
+            ),
+            MatrixRow::ability(
+                'documents.upload',
+                ['admin', 'organizer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('upload', Document::class),
+            ),
+            MatrixRow::ability(
+                'documents.update',
+                ['admin', 'organizer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('update', Document::class),
+            ),
+            MatrixRow::ability(
+                'documents.delete',
+                ['admin', 'organizer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('delete', Document::class),
+            ),
+            MatrixRow::ability(
+                'helpdesk.view',
+                ['admin', 'organizer', 'tabulator', 'publication'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', HelpTicket::class),
+            ),
+            MatrixRow::ability(
+                'helpdesk.open',
+                ['organizer', 'tabulator', 'publication'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('create', HelpTicket::class),
+            ),
+            MatrixRow::ability(
+                'helpdesk.reply',
+                ['admin'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('reply', HelpTicket::class),
+            ),
+            MatrixRow::ability(
+                'helpdesk.close',
+                ['admin'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('close', HelpTicket::class),
+            ),
+            MatrixRow::ability(
                 'notifications.log.view',
                 ['admin'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', NotificationLogEntry::class),
@@ -626,6 +707,31 @@ final class AccessMatrix
                 'notifications.log.modify',
                 [],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', NotificationLogEntry::class) || Gate::forUser($actor)->allows('delete', NotificationLogEntry::class),
+            ),
+            MatrixRow::ability(
+                'notifications.push.subscribe',
+                ['volunteer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('manage', PushSubscription::class),
+            ),
+            MatrixRow::ability(
+                'notifications.push.unsubscribe',
+                ['volunteer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('manage', PushSubscription::class),
+            ),
+            MatrixRow::route(
+                'api.volunteer.push-key.show',
+                ['volunteer'],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.volunteer.push-key.show'),
+            ),
+            MatrixRow::route(
+                'api.volunteer.push-subscriptions.store',
+                ['volunteer'],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.volunteer.push-subscriptions.store'),
+            ),
+            MatrixRow::route(
+                'api.volunteer.push-subscriptions.destroy',
+                ['volunteer'],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.volunteer.push-subscriptions.destroy'),
             ),
             MatrixRow::route(
                 'api.volunteer.assignments',

@@ -47,6 +47,7 @@ final readonly class EloquentResultSummaries implements ResultSummaries
             isMatch: $round?->format === RoundFormat::Match,
             periodLabel: $event->match->periodLabel,
             regularPeriods: $event->match->extraPeriodLabel === null ? 0 : max($event->match->periodCount, $event->match->finalPeriodCount),
+            sideLabels: $event->match->sideLabels,
         );
     }
 

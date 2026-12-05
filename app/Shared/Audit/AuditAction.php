@@ -87,6 +87,7 @@ enum AuditAction: string
     case AwardWinnerRemoved = 'award.winner_removed';
     case ReleaseRun = 'release.run';
     case RehearsalReset = 'rehearsal.reset';
+    case RehearsalCopied = 'rehearsal.copied';
     case DemoPurged = 'demo.purged';
     case BackupTriggered = 'backup.triggered';
     case JobRetried = 'job.retried';
@@ -99,4 +100,12 @@ enum AuditAction: string
     case CoverageAssigned = 'coverage.assigned';
     case CoverageUnassigned = 'coverage.unassigned';
     case EditorialStatusChanged = 'editorial_status.changed';
+    case PushSubscribed = 'push.subscribed';
+    case PushUnsubscribed = 'push.unsubscribed';
+    case DocumentUploaded = 'document.uploaded';
+    case DocumentUpdated = 'document.updated';
+    case DocumentDeleted = 'document.deleted';
+    case HelpTicketOpened = 'help_ticket.opened';
+    case HelpTicketAnswered = 'help_ticket.answered';
+    case HelpTicketClosed = 'help_ticket.closed';
 }

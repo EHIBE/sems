@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Events\Events\ScheduleChanged;
+use App\Features\Events\Events\VolunteerAssignmentChanged;
 use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Judging\Contracts\JudgeSeats;
 use App\Features\Judging\Events\JudgeRoundLocked;
@@ -13,7 +14,7 @@ use App\Features\Notifications\Actions\PurgeNotificationLogAction;
 use App\Features\Notifications\Events\BroadcastNotification;
 use App\Features\Notifications\Events\DatabaseNotificationsStored;
 use App\Features\Notifications\Events\NotificationPrepared;
-use App\Features\Notifications\Listeners\BroadcastRealtimeOnPrepared;
+use App\Features\Notifications\Listeners\DeliverNotificationOnPrepared;
 use App\Features\Notifications\Listeners\PrepareNotificationsOnDomainEvent;
 use App\Features\Notifications\Listeners\StoreDatabaseNotificationsOnPrepared;
 use App\Features\Notifications\Models\NotificationLogEntry;
@@ -24,6 +25,8 @@ use App\Features\Notifications\Tests\Support\MatrixWorld;
 use App\Features\Notifications\Tests\Support\Plans;
 use App\Features\Notifications\Tests\Support\QueuedJobs;
 use App\Features\PublicRanking\Events\ReleaseCompleted;
+use App\Features\Settings\Events\HelpTicketAnswered;
+use App\Features\Settings\Events\HelpTicketOpened;
 use App\Features\Standings\Events\DeductionReported;
 use App\Features\Submissions\Events\ForfeitReported;
 use App\Features\Submissions\Events\LateEvidenceAttached;
@@ -52,15 +55,18 @@ it('is listed in the bootstrap providers', function (): void {
     expect($registered)->toContain(NotificationsFeatureProvider::class);
 });
 
-it('listens to the eighteen domain events of the other features', function (): void {
+it('listens to the twenty-one domain events of the other features', function (): void {
     $expected = [
         ScheduleChanged::class,
+        VolunteerAssignmentChanged::class,
         AdminAlertRaised::class,
         JudgeRoundLocked::class,
         JudgeUnlocked::class,
         RoundTabulated::class,
         TabulationBlocked::class,
         ReleaseCompleted::class,
+        HelpTicketAnswered::class,
+        HelpTicketOpened::class,
         DeductionReported::class,
         ForfeitReported::class,
         LateEvidenceAttached::class,
@@ -94,7 +100,7 @@ it('queues every listener after commit with three tries and a 5 then 15 second b
 })->with([
     PrepareNotificationsOnDomainEvent::class,
     StoreDatabaseNotificationsOnPrepared::class,
-    BroadcastRealtimeOnPrepared::class,
+    DeliverNotificationOnPrepared::class,
 ]);
 
 it('pushes the queue job of a domain event with the retry options of the listener', function (): void {
@@ -122,7 +128,7 @@ it('fans a prepared notification out to the database and the realtime listener',
     event(new NotificationPrepared($plan));
 
     Queue::assertPushed(CallQueuedListener::class, static fn (CallQueuedListener $job): bool => $job->class === StoreDatabaseNotificationsOnPrepared::class);
-    Queue::assertPushed(CallQueuedListener::class, static fn (CallQueuedListener $job): bool => $job->class === BroadcastRealtimeOnPrepared::class);
+    Queue::assertPushed(CallQueuedListener::class, static fn (CallQueuedListener $job): bool => $job->class === DeliverNotificationOnPrepared::class);
 });
 
 it('declares both wire events as broadcast events that dispatch after commit', function (string $event): void {

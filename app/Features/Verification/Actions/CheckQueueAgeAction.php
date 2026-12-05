@@ -15,6 +15,7 @@ use App\Features\Submissions\DTOs\ReviewQueueFilterData;
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Verification\Events\QueueAgeExceeded;
 use App\Features\Verification\Policies\VerificationAbilities;
+use App\Features\Verification\Support\QueueAge;
 use App\Features\Verification\Support\VerificationAuthorizer;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\RequiresAbility;
@@ -65,9 +66,9 @@ final readonly class CheckQueueAgeAction
         }
 
         $thresholdMinutes = $this->settings->integer(SettingKey::VerificationSlaMinutes, $edition->id);
-        $ageSeconds = $this->clock->now()->getTimestamp() - $oldest->submittedAt->getTimestamp();
+        $ageSeconds = QueueAge::secondsBetween($oldest->submittedAt, $this->clock->now());
 
-        if ($ageSeconds <= $thresholdMinutes * 60 || ! $this->cache->add($this->key($oldest->id), true, self::REPEAT_SECONDS)) {
+        if (! QueueAge::isOverdue($ageSeconds, $thresholdMinutes) || ! $this->cache->add($this->key($oldest->id), true, self::REPEAT_SECONDS)) {
             return false;
         }
 

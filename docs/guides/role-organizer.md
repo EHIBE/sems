@@ -137,6 +137,20 @@ When every segment result is approved, the system builds the crown from the weig
 
 An event can also keep its result off the public page: turn off **Release results on the public page**. Its points still count; the result is never released.
 
+## New since 2026-12-05
+
+- **Side labels.** On the event form choose **Side labels**: Home and Away, or Government and Opposition for debate. Every screen and alert then names the sides that way.
+- **Game numbers.** Each bracket game shows "Game N". Games where both teams are already known come first, so with 5 teams game 1 is seed 4 against seed 5. Type the seeds from last year's results.
+- **Twice-to-beat** is the Grand Final Reset. Leave it on, except for debate.
+- **Round weights.** For an event that sums or weights its rounds, give each judged round a weight; weighted rounds must total 100.
+- **Trimmed mean.** A judging method that drops each entry's highest and lowest judge total. It needs at least 3 judges.
+- **Pageant cuts.** On a segment set **Cut to top N after this segment**. Later segments list only the finalists.
+- **Addition reports.** On **Deduction reports**, file a report with direction **Addition** (for example War on Waste): one team, fixed points, one event or the team total. COA approves it, and it counts from the final deliberation on.
+- **Public page.** It shows the general standings only; the category filter is gone. Your own standings page still ranks by category.
+- **Documents.** Upload event guidelines and schedules as PDF on **Documents**; every staff panel sees them.
+- **Help desk.** On **Help desk**, choose **Need help?** to ask JPG; the answer comes back as a notice.
+- **Audit log** lists the actions of SSG accounts.
+
 ## During the event
 
 - Watch the **Result monitor** for approved results. COA tracks what is still waiting.
@@ -220,4 +234,4 @@ The bot only reads, and only released results. Anyone in a group can use the rea
 
 A 30-minute walkthrough on the rehearsal edition. To work the event you must set up one event there from scratch.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, D148 to D155, FR-SCR-027 to FR-SCR-035, D192 to D199, FR-EVT-030, FR-SCR-042 to FR-SCR-046, D174 to D182, D183 to D190, OI-270, OI-271, D216, D217, D219, D220, D222, [13-notifications.md](../13-notifications.md) (Telegram).
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, D148 to D155, FR-SCR-027 to FR-SCR-035, D192 to D199, FR-EVT-030, FR-SCR-042 to FR-SCR-046, D174 to D182, D183 to D190, OI-270, OI-271, D216, D217, D219, D220, D222, [13-notifications.md](../13-notifications.md) (Telegram). SEMS-82: D232, D233, D236 to D241, D243 to D245.

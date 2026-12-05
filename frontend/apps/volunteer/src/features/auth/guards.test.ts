@@ -28,6 +28,19 @@ const PRIVATE: RouteName[] = [
     'change-password',
 ];
 
+describe('install guide (FR-VOL-020)', () => {
+    it.each([
+        state({ status: 'signed_out' }),
+        state({ status: 'expired' }),
+        state({ mustChangePassword: true }),
+        state({ privacyAcknowledged: false }),
+        state(),
+    ])('opens for every session state', (current) => {
+        expect(guardRedirect(current, 'install', '/install')).toBeNull();
+        expect(isRouteName('install')).toBe(true);
+    });
+});
+
 describe('signed out', () => {
     it.each(PRIVATE)('sends %s to the login and remembers the page', (name) => {
         expect(

@@ -380,6 +380,7 @@ onBeforeUnmount(() => {
                             <MatchFields
                                 v-if="form.isMatch"
                                 :sides="form.matchSides"
+                                :side-labels="form.sideLabels"
                                 :drafts="draft.entries"
                                 :errors="errors"
                                 :picked="draft.outcomePicked === true"

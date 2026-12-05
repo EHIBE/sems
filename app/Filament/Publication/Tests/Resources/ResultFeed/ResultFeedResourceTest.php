@@ -116,6 +116,20 @@ it('shows the unverified warning on unverified results only', function (VersionS
     'rejected' => [VersionState::Rejected, ''],
 ]);
 
+it('always shows the unverified callout while the feed lists an unapproved version', function (VersionState $state, bool $shown): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    ResultVersionFactory::new()->forEvent($event->eventId)->state(['state' => $state])->createOne();
+
+    $page = Livewire::test(ListResultFeed::class);
+
+    $shown ? $page->assertSee('Unverified. Can change.') : $page->assertDontSee('Unverified. Can change.');
+})->with([
+    'submitted' => [VersionState::Submitted, true],
+    'under review' => [VersionState::UnderReview, true],
+    'approved' => [VersionState::Approved, false],
+    'rejected' => [VersionState::Rejected, false],
+]);
+
 it('lists the event, its category, the scope and the ranks', function (): void {
     $event = SubmissionsWorld::event(entries: 3);
     $category = CategoryFactory::new()->createOne(['name' => 'Sports']);

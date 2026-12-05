@@ -12,6 +12,7 @@ const props = defineProps<{
     branding?: unknown;
     slides?: unknown;
     upcoming?: unknown;
+    maintenance?: unknown;
 }>();
 
 const initial = computed(() => parseSnapshot(props.snapshot));
@@ -19,6 +20,9 @@ const branding = computed(() => parsePageBranding(props.branding));
 const slides = computed(() => parseSlides(props.slides));
 const upcoming = computed(() => parseUpcoming(props.upcoming));
 const endpoint = standings.url();
+const maintenance = computed(() =>
+    typeof props.maintenance === 'string' ? props.maintenance : '',
+);
 
 const heading = computed(() =>
     initial.value === null
@@ -44,5 +48,6 @@ const description = computed(
         :branding="branding"
         :slides="slides"
         :upcoming="upcoming"
+        :maintenance="maintenance"
     />
 </template>

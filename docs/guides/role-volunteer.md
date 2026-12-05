@@ -50,6 +50,12 @@ If the app cannot send at all, use the paper sheet. COA enters it later.
 
 A Hiyas segment is listed as its own event, such as "Hiyas ng NDDU: Binibini, Talent". Its result comes from the judges' scores, so you do not type a ranking for it or for the pageant.
 
+## Install and notices
+
+- Open the **Install guide** (from the install prompt or the **Account** page) for the Android and iOS steps to add the app to your home screen.
+- On **Account**, under **Notices**, turn notices on. Your phone then tells you when COA assigns or removes your rounds, and when a result is approved, rejected or returned, even when the app is closed. Signing out turns them off for that phone.
+- Debate matches name the sides Government and Opposition.
+
 ## If something goes wrong
 
 | Problem | What to do |
@@ -63,4 +69,4 @@ A Hiyas segment is listed as its own event, such as "Hiyas ng NDDU: Binibini, Ta
 
 You practise on the rehearsal edition, which uses fake data and is never public. To work the event you must send one test result there.
 
-Sources: D134, D135, D195 to D197, D199, [24-training-and-handover.md](../24-training-and-handover.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), [23-runbook.md](../23-runbook.md) (INC-02, INC-10), [16-ux-and-ui.md](../16-ux-and-ui.md), OI-14 (edit window, ASSUMED), OI-90.
+Sources: D134, D135, D195 to D197, D199, [24-training-and-handover.md](../24-training-and-handover.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), [23-runbook.md](../23-runbook.md) (INC-02, INC-10), [16-ux-and-ui.md](../16-ux-and-ui.md), OI-14 (edit window, ASSUMED), OI-90. SEMS-82: D232, D247, D248, D259.

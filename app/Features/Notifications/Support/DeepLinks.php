@@ -24,7 +24,7 @@ final readonly class DeepLinks
             RecipientGroup::Tabulator => $this->tabulator($type, $target),
             RecipientGroup::Organizer => $this->organizer($type),
             RecipientGroup::Publication => $this->publication($type),
-            RecipientGroup::Admin => '/admin',
+            RecipientGroup::Admin => $type === NotificationType::HelpTicketOpened ? '/admin/help-desk' : '/admin',
             RecipientGroup::Volunteer, RecipientGroup::AssignedVolunteers => $target->eventId === null ? '/volunteer' : '/volunteer/events/'.$target->eventId,
             RecipientGroup::Judge, RecipientGroup::AssignedJudges => $target->roundId === null ? '/judge' : '/judge/rounds/'.$target->roundId,
         };
@@ -49,7 +49,8 @@ final readonly class DeepLinks
             NotificationType::JudgeUnlocked => '/tabulator/judging-progress',
             NotificationType::ScheduleChanged => '/tabulator/events',
             NotificationType::ReleaseCompleted => '/tabulator/standings',
-            NotificationType::HealthAlert => '/tabulator',
+            NotificationType::HealthAlert, NotificationType::VolunteerAssigned, NotificationType::VolunteerUnassigned => '/tabulator',
+            NotificationType::HelpTicketOpened, NotificationType::HelpTicketAnswered => '/tabulator/help-desk',
         };
     }
 
@@ -73,7 +74,8 @@ final readonly class DeepLinks
             NotificationType::JudgeUnlocked => '/organizer/judging-progress',
             NotificationType::ScheduleChanged => '/organizer/sessions-calendar',
             NotificationType::ReleaseCompleted => '/organizer/standings',
-            NotificationType::HealthAlert => '/organizer',
+            NotificationType::HealthAlert, NotificationType::VolunteerAssigned, NotificationType::VolunteerUnassigned => '/organizer',
+            NotificationType::HelpTicketOpened, NotificationType::HelpTicketAnswered => '/organizer/help-desk',
         };
     }
 
@@ -96,7 +98,8 @@ final readonly class DeepLinks
             NotificationType::JudgeUnlocked => '/publication/judging-progress',
             NotificationType::ScheduleChanged => '/publication/events',
             NotificationType::ReleaseCompleted => '/publication/standings',
-            NotificationType::DeductionReported, NotificationType::HealthAlert => '/publication',
+            NotificationType::DeductionReported, NotificationType::HealthAlert, NotificationType::VolunteerAssigned, NotificationType::VolunteerUnassigned => '/publication',
+            NotificationType::HelpTicketOpened, NotificationType::HelpTicketAnswered => '/publication/help-desk',
         };
     }
 }

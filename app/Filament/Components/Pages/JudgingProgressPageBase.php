@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Components\Pages;
 
+use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\DTOs\EventData;
 use App\Features\Judging\DTOs\JudgeBreakdownData;
 use App\Features\Judging\DTOs\RoundProgressRow;
 use App\Features\Judging\Enums\JudgeMethod;
@@ -16,6 +18,7 @@ use App\Filament\Components\Actions\ExportTableAction;
 use App\Filament\Components\Actions\JudgeScoresAction;
 use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Concerns\PanelActor;
+use App\Filament\Components\Forms\FormValues;
 use App\Filament\Components\Notification\ActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Support\ScoreSheetReport;
@@ -28,6 +31,7 @@ use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
@@ -84,7 +88,121 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
      */
     protected function getHeaderActions(): array
     {
-        return [ExportTableAction::make()->report(ReportKind::JudgingProgress)];
+        return [$this->pageantSheetAction(), ExportTableAction::make()->report(ReportKind::JudgingProgress)];
+    }
+
+    /**
+     * @return array<int, EventData> The pageants of the current edition with a judged segment this panel may print, keyed by event id
+     */
+    private function printablePageants(): array
+    {
+        $events = resolve(EventCatalog::class)->forCurrentEdition();
+        $printable = array_unique(array_map(static fn (EventData $event): int => (int) $event->parentEventId, array_filter($events, fn (EventData $event): bool => $event->isSegment() && $this->printableSegmentRow($event->id) instanceof RoundProgressRow)));
+
+        $pageants = [];
+
+        foreach ($events as $event) {
+            if ($event->isPageant && ! $event->isSegment() && in_array($event->id, $printable, true)) {
+                $pageants[$event->id] = $event;
+            }
+        }
+
+        return $pageants;
+    }
+
+    private function printableSegmentRow(int $eventId): ?RoundProgressRow
+    {
+        return array_find($this->board->rows(), fn (RoundProgressRow $row): bool => $row->eventId === $eventId && $this->showsScoresOf(['is_official' => $row->isOfficial]));
+    }
+
+    /**
+     * @return list<array{name: string, weightHundredths: int, eventId: int, roundId: int}> The printable segments of the pageant in creation order
+     */
+    private function pageantSegments(int $pageantId): array
+    {
+        $segments = [];
+
+        foreach (resolve(EventCatalog::class)->forCurrentEdition() as $event) {
+            $row = $event->parentEventId === $pageantId ? $this->printableSegmentRow($event->id) : null;
+
+            if ($row instanceof RoundProgressRow) {
+                $segments[] = ['name' => $event->name, 'weightHundredths' => $event->segmentWeightHundredths ?? 0, 'eventId' => $event->id, 'roundId' => $row->roundId];
+            }
+        }
+
+        usort($segments, static fn (array $left, array $right): int => $left['eventId'] <=> $right['eventId']);
+
+        return $segments;
+    }
+
+    /**
+     * @return array<string, string> Handle by handle of the judges seated in any printable segment of the pageant
+     */
+    private function pageantJudges(int $pageantId): array
+    {
+        $handles = [];
+
+        foreach ($this->pageantSegments($pageantId) as $segment) {
+            foreach ($this->board->activeJudges($segment['eventId']) as $handle) {
+                $handles[$handle] = $handle;
+            }
+        }
+
+        ksort($handles);
+
+        return $handles;
+    }
+
+    private function pageantSheetAction(): Action
+    {
+        return Action::make('printPageantSheets')
+            ->label('All segments, one judge')
+            ->icon(Heroicon::OutlinedPrinter)
+            ->color('gray')
+            ->visible(fn (): bool => ExportTableAction::allows(ReportKind::ScoreSheet) && $this->printablePageants() !== [])
+            ->modalHeading('Print every segment of a pageant for one judge')
+            ->modalDescription('One PDF on US Letter with each segment, the scores and totals of the judge, the weighted final and a signature line. Every print is recorded in the audit log.')
+            ->modalIcon(Heroicon::OutlinedPrinter)
+            ->modalSubmitActionLabel('Download PDF')
+            ->modalWidth('md')
+            ->schema([
+                Select::make('pageant')
+                    ->label('Pageant')
+                    ->options(fn (): array => array_map(static fn (EventData $event): string => $event->name, $this->printablePageants()))
+                    ->live()
+                    ->required()
+                    ->native(false),
+                Select::make('judge')
+                    ->label('Judge')
+                    ->options(fn (Get $get): array => $this->pageantJudges(FormValues::integer($get('pageant'))))
+                    ->required()
+                    ->native(false),
+            ])
+            ->action(function (array $data, ExportReportAction $export): ?BinaryFileResponse {
+                $pageant = $this->printablePageants()[FormValues::integer($data['pageant'] ?? null)] ?? null;
+                $handle = FormValues::text($data['judge'] ?? null);
+                $segments = [];
+
+                foreach ($pageant instanceof EventData ? $this->pageantSegments($pageant->id) : [] as $segment) {
+                    $breakdown = $this->board->breakdown($segment['eventId'], $segment['roundId']);
+
+                    if ($breakdown instanceof JudgeBreakdownData) {
+                        $segments[] = ['name' => $segment['name'], 'weightHundredths' => $segment['weightHundredths'], 'breakdown' => $breakdown];
+                    }
+                }
+
+                if (! $pageant instanceof EventData || $segments === [] || $handle === '') {
+                    Notification::make()->warning()->title('Nothing to print yet')->body('Choose a pageant and a judge with a printable segment.')->send();
+
+                    return null;
+                }
+
+                try {
+                    return $export->execute(PanelActor::current(), ScoreSheetReport::pageant($pageant->name.' - '.$handle, $handle, $segments));
+                } catch (ProblemException $problemException) {
+                    ActionFeedback::halt($problemException);
+                }
+            });
     }
 
     public function table(Table $table): Table

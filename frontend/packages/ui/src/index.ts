@@ -83,6 +83,7 @@ export type { SyncDefinition, SyncState } from './components/status/sync';
 
 export { default as Alert } from './components/feedback/Alert.vue';
 export { default as OfflineBanner } from './components/feedback/OfflineBanner.vue';
+export { default as InstallGuide } from './components/feedback/InstallGuide.vue';
 export { default as InstallPrompt } from './components/feedback/InstallPrompt.vue';
 export { default as ErrorState } from './components/feedback/ErrorState.vue';
 export { default as OfflinePage } from './components/feedback/OfflinePage.vue';

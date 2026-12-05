@@ -6,6 +6,7 @@ namespace App\Features\Standings\Providers;
 
 use App\Features\Editions\Contracts\DeliberationCloseGuard;
 use App\Features\Editions\Contracts\StandingsRefresh;
+use App\Features\Standings\Actions\CopyAwardsToRehearsalAction;
 use App\Features\Standings\Actions\PurgeDeductionReportsAction;
 use App\Features\Standings\Actions\PurgeStandingsAction;
 use App\Features\Standings\Contracts\DayPointsQuery;
@@ -27,6 +28,7 @@ use App\Features\Standings\Policies\DeductionReportPolicy;
 use App\Features\Standings\Policies\StandingsPolicy;
 use App\Features\Standings\Support\RecomputeAfterScoringChange;
 use App\Shared\Http\Middleware\EnsureUsableStaffAccount;
+use App\Shared\Rehearsal\RehearsalCopier;
 use App\Shared\Rehearsal\RehearsalPurger;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +46,7 @@ final class StandingsFeatureProvider extends ServiceProvider
         $this->app->bind(SegmentDeductions::class, EloquentSegmentDeductions::class);
         $this->app->bind(PageantAwards::class, EloquentPageantAwards::class);
         $this->app->tag([PurgeStandingsAction::class, PurgeDeductionReportsAction::class], RehearsalPurger::class);
+        $this->app->tag([CopyAwardsToRehearsalAction::class], RehearsalCopier::class);
     }
 
     public function boot(Gate $gate): void

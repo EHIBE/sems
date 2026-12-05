@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Editions\Providers;
 
+use App\Features\Editions\Actions\CopyEditionSettingsToRehearsalAction;
 use App\Features\Editions\Console\ResetRehearsalCommand;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Editions\Contracts\DeliberationCloseGuard;
@@ -21,6 +22,7 @@ use App\Features\Editions\Models\TieBreakRule;
 use App\Features\Editions\Policies\EditionPolicy;
 use App\Features\Editions\Policies\OverallScoringPolicy;
 use App\Features\Editions\Policies\TieBreakRulePolicy;
+use App\Shared\Rehearsal\RehearsalCopier;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -33,6 +35,8 @@ final class EditionsFeatureProvider extends ServiceProvider
         $this->app->bind(EditionCloseGuard::class, NoUnpublishedResults::class);
         $this->app->bind(DeliberationCloseGuard::class, NoDeliberation::class);
         $this->app->bind(OverallScoring::class, EloquentOverallScoring::class);
+
+        $this->app->tag([CopyEditionSettingsToRehearsalAction::class], RehearsalCopier::class);
     }
 
     public function boot(Gate $gate): void

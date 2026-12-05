@@ -41,7 +41,7 @@ final readonly class ConsolidationBoard
 
     /**
      * Team codes keyed by team id, best rank first, and one row per scored event, one total row per category, one additions row when any team has one and one overall row.
-     * A row holds kind, category, event, event_id, status, tone, is_judged and one cell per team keyed "team_{id}".
+     * A row holds kind, category, event, event_id, status, tone, is_judged, version_id (the latest final result version of an event row) and one cell per team keyed "team_{id}".
      * A preview replaces the stored standings of the view, for the tally toggles.
      *
      * @return array{teams: array<int, string>, rows: array<string, array<string, mixed>>}
@@ -166,6 +166,7 @@ final readonly class ConsolidationBoard
             'status' => $this->status($event, $final, $rounds),
             'tone' => $this->tone($event, $final),
             'is_judged' => $rounds !== [],
+            'version_id' => $final?->id,
         ];
 
         foreach (array_keys($teams) as $teamId) {

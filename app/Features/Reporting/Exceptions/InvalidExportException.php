@@ -34,7 +34,7 @@ final class InvalidExportException extends ProblemException
 
     public static function unknownFormat(): self
     {
-        return new self('Choose CSV, Excel or PDF.');
+        return new self('Choose CSV, Excel, PDF or JSON.');
     }
 
     public static function noColumns(): self

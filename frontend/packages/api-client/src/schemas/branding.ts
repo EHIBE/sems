@@ -36,7 +36,12 @@ export const brandingSchema = z.object({
     }),
 });
 
+export const maintenanceBannerSchema = z.object({
+    banner: z.string(),
+});
+
 export type Branding = z.output<typeof brandingSchema>;
+export type MaintenanceBanner = z.output<typeof maintenanceBannerSchema>;
 export type BrandingPanel = z.output<typeof brandingPanelSchema>;
 export type BrandingPanelKey = keyof Branding['panels'];
 

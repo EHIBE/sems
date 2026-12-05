@@ -8,6 +8,7 @@ use App\Features\Audit\Models\AuditLogEntry;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\Actor;
+use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
 
 final class AuditLogEntryPolicy
@@ -62,17 +63,35 @@ final class AuditLogEntryPolicy
         AuditAction::ResultReleaseScheduled,
     ];
 
+    public const array ORGANIZER_ACTOR_ROLES = [Role::Organizer];
+
+    public const array TABULATOR_ACTOR_ROLES = [Role::Tabulator, Role::Volunteer];
+
+    public const array TABULATOR_ACTOR_KINDS = [ActorKind::Judge];
+
     public function viewAny(Actor $user): bool
     {
         return $user->toActorData()->hasRole(Role::Tabulator, Role::Admin);
     }
 
-    public function view(Actor $user): bool
+    public function view(Actor $user, ?AuditLogEntry $entry = null, ?Role $actorRole = null): bool
     {
-        return $this->viewAny($user);
+        $actor = $user->toActorData();
+
+        if ($actor->hasRole(Role::Admin)) {
+            return true;
+        }
+
+        if (! $actor->hasRole(Role::Tabulator)) {
+            return false;
+        }
+
+        return ! $entry instanceof AuditLogEntry
+            || in_array($entry->actor_type, self::TABULATOR_ACTOR_KINDS, true)
+            || ($entry->actor_type === ActorKind::User && in_array($actorRole, self::TABULATOR_ACTOR_ROLES, true));
     }
 
-    public function viewScoped(Actor $user, ?AuditLogEntry $entry = null): bool
+    public function viewScoped(Actor $user, ?AuditLogEntry $entry = null, ?Role $actorRole = null): bool
     {
         if (! $user->toActorData()->hasRole(Role::Organizer)) {
             return false;
@@ -80,6 +99,10 @@ final class AuditLogEntryPolicy
 
         if (! $entry instanceof AuditLogEntry) {
             return true;
+        }
+
+        if ($entry->actor_type !== ActorKind::User || ! in_array($actorRole, self::ORGANIZER_ACTOR_ROLES, true)) {
+            return false;
         }
 
         if (in_array($entry->subject_type, self::RESULT_SUBJECTS, true)) {

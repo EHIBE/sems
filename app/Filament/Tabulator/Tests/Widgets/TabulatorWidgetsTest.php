@@ -62,7 +62,7 @@ it('colours the oldest waiting result by its age against the 30 minute limit', f
 })->with([
     'under 15 minutes is green' => [14, 'success'],
     'from 15 minutes is amber' => [15, 'warning'],
-    'at the 30 minute limit is red' => [30, 'danger'],
+    'at the 30 minute limit is still amber' => [30, 'warning'],
     'over 30 minutes is red' => [31, 'danger'],
 ]);
 

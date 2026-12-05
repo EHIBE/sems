@@ -29,6 +29,8 @@ final class JudgeScoresBreakdown
 {
     private const string MISSING = 'Missing';
 
+    private const string DROPPED = 'Dropped';
+
     /**
      * @return array<int, Component> The totals of every judge side by side, then the criterion scores of each judge
      */
@@ -130,7 +132,7 @@ final class JudgeScoresBreakdown
         }, $breakdown->entries);
 
         return Section::make('Totals by judge')
-            ->description('Each judge total out of 100 with the place it gives the entry on that sheet. A missing score is never counted as zero.')
+            ->description('Each judge total out of 100 with the place it gives the entry on that sheet. A missing score is never counted as zero. Under the trimmed mean, the highest and the lowest total of each entry are marked Dropped and do not count.')
             ->icon(Heroicon::OutlinedTableCells)
             ->compact()
             ->schema([
@@ -168,7 +170,7 @@ final class JudgeScoresBreakdown
 
             $total = $breakdown->total($judge->assignmentId, $entry->id);
             $rank = $breakdown->rank($judge->assignmentId, $entry->id);
-            $row['total'] = $total === null ? self::MISSING : FixedPoint::toText($total, FixedPoint::HUNDREDTHS);
+            $row['total'] = $total === null ? self::MISSING : FixedPoint::toText($total, FixedPoint::HUNDREDTHS).($breakdown->isDropped($judge->assignmentId, $entry->id) ? ' (dropped)' : '');
             $row['place'] = $rank === null ? null : self::place($rank);
 
             return $row;
@@ -210,13 +212,16 @@ final class JudgeScoresBreakdown
 
         $rank = $breakdown->rank($assignmentId, $entryId);
 
-        return [FixedPoint::toText($total, FixedPoint::HUNDREDTHS), self::place($rank ?? 0)];
+        $cell = [FixedPoint::toText($total, FixedPoint::HUNDREDTHS), self::place($rank ?? 0)];
+
+        return $breakdown->isDropped($assignmentId, $entryId) ? [...$cell, self::DROPPED] : $cell;
     }
 
     private static function cellColor(string $state): string
     {
         return match (true) {
             $state === self::MISSING => 'warning',
+            $state === self::DROPPED => 'danger',
             $state === '1st' => 'success',
             preg_match('/^\d+(st|nd|rd|th)$/', $state) === 1 => 'info',
             default => 'gray',

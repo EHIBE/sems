@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Providers\Filament;
 
 use App\Features\Editions\Contracts\CurrentEdition;
+use App\Filament\Components\Auth\EndIdlePanelSession;
 use App\Filament\Components\Auth\RequirePasswordChange;
 use App\Filament\Components\Auth\SemsLogin;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Panel\StaffPanel;
+use App\Shared\Settings\MaintenanceBanner;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -96,6 +98,10 @@ abstract class FeaturePanelProvider extends PanelProvider
                     ? view('filament.panel.rehearsal-band')->render()
                     : '',
             )
+            ->renderHook(
+                PanelsRenderHook::BODY_START,
+                fn (MaintenanceBanner $banner): string => view('filament.panel.maintenance-band', ['text' => $banner->text()])->render(),
+            )
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -110,7 +116,8 @@ abstract class FeaturePanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
                 RequirePasswordChange::class,
-            ]);
+            ])
+            ->authMiddleware([EndIdlePanelSession::class], isPersistent: true);
 
         if (PanelLanding::tryFrom($staffPanel->value) instanceof PanelLanding) {
             $panel->authenticatedRoutes(static function (): void {

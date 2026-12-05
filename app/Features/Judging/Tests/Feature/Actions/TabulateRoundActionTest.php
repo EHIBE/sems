@@ -19,6 +19,7 @@ use App\Features\Judging\Tests\Support\AuditRows;
 use App\Features\Judging\Tests\Support\JudgingFlow;
 use App\Features\Judging\Tests\Support\JudgingWorld;
 use App\Features\Judging\Tests\Support\Transitions;
+use App\Features\Scoring\Models\Round;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Submissions\Enums\VersionState;
 use App\Shared\Authorization\ActorData;
@@ -260,8 +261,19 @@ it('keeps the lock and announces a blocked tabulation while the method is not se
     Event::assertNotDispatched(RoundTabulated::class);
 });
 
-it('blocks a method that is not implemented yet', function (JudgeMethod $method): void {
-    $scene = JudgingWorld::scene(method: $method);
+it('tabulates by the trimmed mean method with three judges', function (): void {
+    $scene = JudgingWorld::scene(method: JudgeMethod::TrimmedMean);
+
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
+
+    $version = JudgingFlow::versions($scene)[0];
+
+    expect($version->remarks)->toBe('Tabulated from 3 judges by the trimmed mean method.');
+    expect(judgingTabulatedRanking($version)[$scene->entryIds[0]])->toBe(['rank' => 1, 'raw' => 90000]);
+});
+
+it('refuses the trimmed mean under three judges with a plain message', function (): void {
+    $scene = JudgingWorld::scene(judges: 2, method: JudgeMethod::TrimmedMean);
     Event::fake([TabulationBlocked::class]);
 
     JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
@@ -270,11 +282,9 @@ it('blocks a method that is not implemented yet', function (JudgeMethod $method)
 
     Event::assertDispatched(
         TabulationBlocked::class,
-        static fn (TabulationBlocked $event): bool => $event->reason === TabulationBlockedException::METHOD_NOT_IMPLEMENTED,
+        static fn (TabulationBlocked $event): bool => $event->reason === TabulationBlockedException::RESULT_REFUSED,
     );
-})->with([
-    'trimmed mean' => JudgeMethod::TrimmedMean,
-]);
+});
 
 it('throws the blocked tabulation to a direct caller after announcing it', function (): void {
     $scene = JudgingWorld::scene(method: JudgeMethod::Unset);
@@ -424,6 +434,82 @@ it('submits the final ranking from the last judged round under the last round on
 
     Event::assertDispatched(RoundTabulated::class, static fn (RoundTabulated $event): bool => $event->roundId === $scene->roundId(1) && $event->isFinalRanking);
     Event::assertDispatched(RoundTabulated::class, static fn (RoundTabulated $event): bool => $event->roundId === $scene->roundId(0) && ! $event->isFinalRanking);
+});
+
+it('sums the judged round totals into the final ranking under the sum of round scores rule', function (): void {
+    $scene = JudgingWorld::scene(rounds: 2, roundRule: RoundRule::SumOfRoundScores);
+
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(0), [9000, 8000, 7000]);
+
+    expect(JudgingFlow::versions($scene))->toBe([]);
+
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(1), [6000, 7500, 9000]);
+
+    $final = JudgingFlow::versions($scene);
+
+    expect($final)->toHaveCount(1);
+    expect($final[0]->roundId)->toBeNull();
+    expect($final[0]->remarks)->toBe('Combined from 2 judged rounds by the sum of round scores rule.');
+    expect(judgingTabulatedRanking($final[0]))->toBe([
+        $scene->entryIds[0] => ['rank' => 3, 'raw' => 150000],
+        $scene->entryIds[1] => ['rank' => 2, 'raw' => 155000],
+        $scene->entryIds[2] => ['rank' => 1, 'raw' => 160000],
+    ]);
+});
+
+it('weights the judged round totals into the final ranking under the weighted rounds rule', function (): void {
+    $scene = JudgingWorld::scene(rounds: 2, roundRule: RoundRule::WeightedRounds);
+    Round::query()->whereKey($scene->roundId(0))->update(['weight' => 30]);
+    Round::query()->whereKey($scene->roundId(1))->update(['weight' => 70]);
+
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(0), [9000, 8000, 7000]);
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(1), [6000, 8000, 9000]);
+
+    $final = JudgingFlow::versions($scene)[0];
+
+    expect($final->roundId)->toBeNull();
+    expect(judgingTabulatedRanking($final))->toBe([
+        $scene->entryIds[0] => ['rank' => 3, 'raw' => 69000],
+        $scene->entryIds[1] => ['rank' => 2, 'raw' => 80000],
+        $scene->entryIds[2] => ['rank' => 1, 'raw' => 84000],
+    ]);
+});
+
+it('refuses the final ranking while the round weights do not total 100', function (): void {
+    $scene = JudgingWorld::scene(rounds: 2, roundRule: RoundRule::WeightedRounds);
+    Round::query()->whereKey($scene->roundId(0))->update(['weight' => 30]);
+    Round::query()->whereKey($scene->roundId(1))->update(['weight' => 60]);
+    Event::fake([TabulationBlocked::class]);
+
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(0), [9000, 8000, 7000]);
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(1), [6000, 8000, 9000]);
+
+    expect(JudgingFlow::versions($scene))->toBe([]);
+
+    Event::assertDispatched(
+        TabulationBlocked::class,
+        static fn (TabulationBlocked $event): bool => $event->reason === TabulationBlockedException::RESULT_REFUSED,
+    );
+
+    $exception = Thrown::by(
+        fn () => resolve(TabulateRoundAction::class)->execute(ActorData::system(), $scene->roundId(1)),
+        TabulationBlockedException::class,
+    );
+
+    expect($exception->problemDetail())->toContain('total 90 percent');
+});
+
+it('waits for the earlier judged rounds before it combines the final ranking', function (): void {
+    $scene = JudgingWorld::scene(rounds: 2, roundRule: RoundRule::SumOfRoundScores);
+    Event::fake([TabulationBlocked::class]);
+
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(1), [6000, 8000, 9000]);
+
+    Event::assertDispatched(
+        TabulationBlocked::class,
+        static fn (TabulationBlocked $event): bool => $event->reason === TabulationBlockedException::ROUNDS_PENDING,
+    );
+    expect(JudgingFlow::versions($scene))->toBe([]);
 });
 
 it('uses the revision each judge last locked and nothing from other revisions', function (): void {

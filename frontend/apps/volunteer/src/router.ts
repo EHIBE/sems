@@ -45,6 +45,13 @@ export function createAppRouter(history: RouterHistory, pinia: Pinia): Router {
                 ),
             },
             {
+                path: '/install',
+                name: 'install',
+                component: lazyView(
+                    () => import('./features/auth/InstallGuideView.vue'),
+                ),
+            },
+            {
                 path: '/',
                 name: 'home',
                 component: lazyView(

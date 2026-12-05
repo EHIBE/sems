@@ -12,6 +12,8 @@ final readonly class ComputePageantRanking
 {
     public const int WEIGHT_TOTAL_HUNDREDTHS = 10000;
 
+    public function __construct(private ComputePageantFinalists $finalists = new ComputePageantFinalists) {}
+
     /**
      * @param  list<int>  $entryIds
      * @param  list<PageantSegmentScoresData>  $segments
@@ -30,21 +32,52 @@ final readonly class ComputePageantRanking
             throw InvalidPageantRankingException::weightsDoNotTotal($weights);
         }
 
+        $cut = $this->finalists->execute($entryIds, array_slice($segments, 0, -1));
+        $finalStage = array_slice($segments, $cut['nextIndex']);
         $totals = [];
         $contributions = [];
 
         foreach ($entryIds as $entryId) {
-            $numerator = 0;
-
             foreach ($segments as $segment) {
-                $numerator += $segment->pointsHundredthsTimesThousandths($entryId);
                 $contributions[$entryId][$segment->segmentEventId] = $segment->contributionThousandths($entryId);
             }
-
-            $totals[$entryId] = PageantSegmentScoresData::rounded($numerator);
         }
 
-        return $this->ranked($totals, $contributions, $this->keys($totals, $tiebreakers));
+        foreach ($cut['survivors'] as $entryId) {
+            $totals[$entryId] = PageantSegmentScoresData::stageTotal($finalStage, $entryId);
+        }
+
+        return [...$this->ranked($totals, $contributions, $this->keys($totals, $tiebreakers)), ...$this->eliminated($cut['eliminated'], $contributions, count($totals))];
+    }
+
+    /**
+     * @param  list<array<int, int>>  $stages  The earliest cut first
+     * @param  array<int, array<int, int>>  $contributions
+     * @return list<PageantPlacementData> The cut entries after the finalists: the latest cut first, each ordered by its stage score, a tie sharing the better place
+     */
+    private function eliminated(array $stages, array $contributions, int $placed): array
+    {
+        $placements = [];
+
+        foreach (array_reverse($stages) as $totals) {
+            $order = array_keys($totals);
+            usort($order, static fn (int $left, int $right): int => [$totals[$right], $left] <=> [$totals[$left], $right]);
+            $rank = $placed;
+            $previous = null;
+
+            foreach ($order as $position => $entryId) {
+                if ($totals[$entryId] !== $previous) {
+                    $rank = $placed + $position + 1;
+                    $previous = $totals[$entryId];
+                }
+
+                $placements[] = new PageantPlacementData($entryId, $totals[$entryId], $rank, $contributions[$entryId] ?? []);
+            }
+
+            $placed += count($order);
+        }
+
+        return $placements;
     }
 
     /**

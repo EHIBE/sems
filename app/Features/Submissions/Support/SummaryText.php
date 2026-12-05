@@ -39,7 +39,20 @@ final readonly class SummaryText
             return null;
         }
 
-        return implode(' vs. ', array_map($this->side(...), array_values($input->lines)));
+        return implode(' vs. ', array_map(
+            fn (SummaryLine $line, int $index): string => $this->sidePrefix($input, $index).$this->side($line),
+            array_values($input->lines),
+            [0, 1],
+        ));
+    }
+
+    public function sidePrefix(SummaryInput $input, int $index): string
+    {
+        if (! $input->sideLabels->isNamed()) {
+            return '';
+        }
+
+        return ($index === 0 ? $input->sideLabels->first() : $input->sideLabels->second()).' ';
     }
 
     /**

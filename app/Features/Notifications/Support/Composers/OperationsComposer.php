@@ -6,7 +6,10 @@ namespace App\Features\Notifications\Support\Composers;
 
 use App\Features\Editions\Support\WeightFormat;
 use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\Contracts\RoundSchedule;
+use App\Features\Events\DTOs\ScheduledRoundData;
 use App\Features\Events\Events\ScheduleChanged;
+use App\Features\Events\Events\VolunteerAssignmentChanged;
 use App\Features\Events\Support\PointsFormat;
 use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Notifications\DTOs\LinkTarget;
@@ -39,6 +42,7 @@ final readonly class OperationsComposer
         private RecipientResolver $recipients,
         private DisplayTime $time,
         private EventCatalog $catalog,
+        private RoundSchedule $rounds,
     ) {}
 
     /**
@@ -56,7 +60,13 @@ final readonly class OperationsComposer
         $target = $context->eventLabel();
         $eventIds = $event->eventId === null ? [] : [$event->eventId];
 
-        if ($event->eventId === null) {
+        if ($event->eventId === null && $event->isAddition) {
+            $target = 'the whole edition';
+
+            foreach ($this->catalog->forEdition($event->editionId) as $editionEvent) {
+                $eventIds[] = $editionEvent->id;
+            }
+        } elseif ($event->eventId === null) {
             $target = 'a category total';
 
             foreach ($this->catalog->forEdition($event->editionId) as $categoryEvent) {
@@ -73,6 +83,12 @@ final readonly class OperationsComposer
                     $team = $entry->teamCode;
                 }
             }
+        }
+
+        if ($event->isAddition) {
+            $summary = "Addition report for {$team} in {$target}: ".PointsFormat::toDecimal($event->pointsTenths)." points, {$event->guidelineArticle}.";
+
+            return $this->plans->staff($context, NotificationType::DeductionReported, [RecipientGroup::Tabulator], $summary, new LinkTarget(null, $event->eventId, null, $event->deductionReportId));
         }
 
         $amount = $event->percentHundredths === null ? PointsFormat::toDecimal($event->pointsTenths).' points' : WeightFormat::toDecimal($event->percentHundredths).' % of the segment score';
@@ -101,6 +117,52 @@ final readonly class OperationsComposer
             ...$this->plans->plan($context, $type, $this->recipients->assignedVolunteers($event->eventId), $summary, $target),
             ...$this->plans->plan($context, $type, $this->recipients->assignedJudges($event->eventId), $summary, $target),
         ];
+    }
+
+    /**
+     * @return list<PlannedNotification>
+     */
+    public function assignmentChanged(VolunteerAssignmentChanged $event): array
+    {
+        $context = $this->contexts->forEvent($event->editionId, $event->eventId);
+
+        if (! $context instanceof ComposerContext) {
+            return [];
+        }
+
+        $names = array_map(static fn (ScheduledRoundData $round): string => $round->name, $this->rounds->findMany([...$event->addedRoundIds, ...$event->removedRoundIds]));
+        $label = $context->eventLabel();
+        $added = $this->scopes($event->wholeEventAdded, $event->addedRoundIds, $names);
+        $removed = $this->scopes($event->wholeEventRemoved, $event->removedRoundIds, $names);
+        $sentences = [];
+
+        if ($added !== '') {
+            $sentences[] = "You were assigned to {$added} of {$label}.";
+        }
+
+        if ($removed !== '') {
+            $sentences[] = "You were removed from {$removed} of {$label}.";
+        }
+
+        $type = $added === '' ? NotificationType::VolunteerUnassigned : NotificationType::VolunteerAssigned;
+        $target = $added === '' ? new LinkTarget : new LinkTarget(null, $event->eventId);
+
+        return $this->plans->plan($context, $type, $this->recipients->owner($event->volunteerUserId), implode(' ', $sentences), $target);
+    }
+
+    /**
+     * @param  list<int>  $roundIds
+     * @param  array<int, string>  $names
+     */
+    private function scopes(bool $wholeEvent, array $roundIds, array $names): string
+    {
+        $parts = $wholeEvent ? ['the whole event'] : [];
+
+        foreach ($roundIds as $roundId) {
+            $parts[] = $names[$roundId] ?? 'a round';
+        }
+
+        return SummaryText::excerpt(implode(', ', $parts), SummaryText::REASON_LIMIT);
     }
 
     /**

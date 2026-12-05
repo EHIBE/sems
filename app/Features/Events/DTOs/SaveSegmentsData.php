@@ -40,9 +40,21 @@ final readonly class SaveSegmentsData
                 weightHundredths: WeightFormat::parse(Arr::get($row, 'weight'))
                     ?? throw InvalidSegmentException::field('segments', 'Each segment weight must be a number from 0.01 to 100 with at most two decimals.'),
                 isJudged: Arr::get($row, 'is_judged', true) !== false,
+                cutSize: self::cut(Arr::get($row, 'cut_size')),
             );
         }
 
         return new self($pageantId, $segments);
+    }
+
+    private static function cut(mixed $value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $cut = filter_var($value, FILTER_VALIDATE_INT);
+
+        return $cut === false ? throw InvalidSegmentException::field('segments', 'The cut size must be a whole number of candidates.') : $cut;
     }
 }

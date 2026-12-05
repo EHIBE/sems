@@ -15,9 +15,16 @@ final class InvalidRoundException extends ProblemException
 
     public const int SEQUENCE_MAX = 65535;
 
+    public const int WEIGHT_MAX = 100;
+
     public static function invalidField(string $field): self
     {
         return new self("The round field {$field} is missing or not valid.", ['field' => $field]);
+    }
+
+    public static function weightOutOfRange(int $weight): self
+    {
+        return new self("The round weight {$weight} must be a whole percent from 1 to 100.", ['field' => 'weight']);
     }
 
     public static function eventNotInCurrentEdition(int $eventId): self

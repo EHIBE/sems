@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Events\Contracts\PageantFinalists;
 use App\Features\Events\Models\EventEntry;
 use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\Enums\EntryStatus;
@@ -92,6 +93,29 @@ it('submits the weighted pageant ranking once the last segment is approved', fun
         ->and($ranking->createdBy)->toBeNull()
         ->and($ranking->remarks)->toBe(SubmitPageantRanking::REMARKS)
         ->and($lines)->toEqualCanonicalizing([$bc => [1, 83300], $ceat => [2, 78000]]);
+});
+
+it('lists only the finalists in later segments and ranks the crown by the segments after the cut', function (): void {
+    [$pageant, $talent, $final] = pageantWithTwoSegments();
+    [$ceat, $bc] = $pageant->entryIds;
+    DB::table('events')->where('id', $talent->eventId)->update(['cut_size' => 1]);
+
+    expect(resolve(PageantFinalists::class)->entryIdsOf($final->eventId))->toBeNull();
+
+    approveSegment($talent, ['90.000', '80.000']);
+
+    expect(resolve(PageantFinalists::class)->entryIdsOf($final->eventId))->toBe([$final->entryIds[0]]);
+
+    approveSegment($final, ['70.000', '0'], EntryStatus::NoShow);
+
+    $ranking = VerificationWorld::versionData(VerificationWorld::newestVersionId($pageant->eventId));
+    $lines = [];
+
+    foreach ($ranking->entries as $entry) {
+        $lines[$entry->eventEntryId] = [$entry->rank, $entry->rawScoreThousandths];
+    }
+
+    expect($lines)->toEqualCanonicalizing([$ceat => [1, 70000], $bc => [2, 80000]]);
 });
 
 it('scores an entry that did not compete in a segment as zero', function (): void {

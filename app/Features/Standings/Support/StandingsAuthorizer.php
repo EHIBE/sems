@@ -113,6 +113,17 @@ final readonly class StandingsAuthorizer
         throw ForbiddenException::forDeliberation();
     }
 
+    public function authorizeReviewOfOthersReport(ActorData $actor, int $editionId, int $reportId): void
+    {
+        if (DeductionReport::query()->whereKey($reportId)->value('filed_by') !== $actor->id) {
+            return;
+        }
+
+        $this->deny($actor, StandingsAccess::DELIBERATE_ABILITY, $editionId, AuditSubject::DeductionReport);
+
+        throw ForbiddenException::ownReport();
+    }
+
     public function authorizeDeductionReportView(ActorData $actor): void
     {
         if ($this->gate->forUser($actor)->allows('viewAny', DeductionReport::class)) {

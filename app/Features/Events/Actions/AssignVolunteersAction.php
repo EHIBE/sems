@@ -10,6 +10,7 @@ use App\Features\Events\Contracts\RoundSchedule;
 use App\Features\Events\DTOs\AssignedVolunteerData;
 use App\Features\Events\DTOs\AssignVolunteersData;
 use App\Features\Events\DTOs\VolunteerInputData;
+use App\Features\Events\Events\VolunteerAssignmentChanged;
 use App\Features\Events\Exceptions\EventValidationException;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\VolunteerAssignment;
@@ -21,6 +22,7 @@ use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\RequiresAbility;
 use App\Shared\Support\Clock;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
 
 #[RequiresAbility('events.assignments.save')]
@@ -33,6 +35,7 @@ final readonly class AssignVolunteersAction
         private VolunteerList $volunteers,
         private Clock $clock,
         private RoundSchedule $rounds,
+        private Dispatcher $dispatcher,
     ) {}
 
     /**
@@ -164,7 +167,44 @@ final readonly class AssignVolunteersAction
             after: ['volunteers' => $this->format($desired)],
         ));
 
+        $this->announce($event, $added, $existing, $desired);
+
         return $this->describeAll($desired, $known);
+    }
+
+    /**
+     * @param  array<string, VolunteerInputData>  $added
+     * @param  array<string, VolunteerAssignment>  $existing
+     * @param  array<string, VolunteerInputData>  $desired
+     */
+    private function announce(Event $event, array $added, array $existing, array $desired): void
+    {
+        $changes = [];
+
+        foreach ($added as $volunteer) {
+            $changes[$volunteer->userId]['added'][] = $volunteer->roundId ?? 0;
+        }
+
+        foreach ($existing as $key => $assignment) {
+            if (! isset($desired[$key])) {
+                $changes[$assignment->user_id]['removed'][] = $assignment->round_id ?? 0;
+            }
+        }
+
+        foreach ($changes as $userId => $change) {
+            $addedScopes = $change['added'] ?? [];
+            $removedScopes = $change['removed'] ?? [];
+
+            $this->dispatcher->dispatch(new VolunteerAssignmentChanged(
+                editionId: $event->edition_id,
+                eventId: $event->id,
+                volunteerUserId: $userId,
+                addedRoundIds: array_values(array_filter($addedScopes, static fn (int $scope): bool => $scope !== 0)),
+                removedRoundIds: array_values(array_filter($removedScopes, static fn (int $scope): bool => $scope !== 0)),
+                wholeEventAdded: in_array(0, $addedScopes, true),
+                wholeEventRemoved: in_array(0, $removedScopes, true),
+            ));
+        }
     }
 
     /**

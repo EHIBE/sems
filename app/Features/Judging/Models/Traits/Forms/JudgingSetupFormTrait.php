@@ -127,7 +127,7 @@ trait JudgingSetupFormTrait
         return [
             JudgeMethod::Unset->value => 'Not set',
             JudgeMethod::Average->value => 'Average of the judges',
-            JudgeMethod::TrimmedMean->value => 'Trimmed mean (not available yet)',
+            JudgeMethod::TrimmedMean->value => 'Trimmed mean: drops the highest and the lowest judge total of each entry (needs 3 or more judges)',
             JudgeMethod::RankSum->value => 'Rank sum: each judge ranks the entries, the lowest sum of ranks wins',
         ];
     }

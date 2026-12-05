@@ -169,6 +169,7 @@ it('serialises the volunteer event with the documented fields only', function ()
         'latest' => [['round_id' => null, 'version_number' => 2, 'state' => 'approved', 'rejection_reason' => null]],
         'whole_event' => true,
         'periods' => null,
+        'side_labels' => ['first' => 'Home', 'second' => 'Away'],
     ]);
     expect(array_intersect(shapeKeys($array), FORBIDDEN_KEYS))->toBe([]);
 });

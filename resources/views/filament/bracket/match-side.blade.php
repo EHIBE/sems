@@ -1,4 +1,5 @@
 <span class="grid min-w-0 flex-1 gap-0.5">
+    <span class="text-xs text-gray-600 dark:text-gray-400" data-side-label>{{ $number === 1 ? $this->event()->side_labels->first() : $this->event()->side_labels->second() }}</span>
     @if ($entry !== null)
         <span class="flex min-w-0 items-center gap-2">
             @if ($swatch !== null)

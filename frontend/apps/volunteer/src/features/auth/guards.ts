@@ -4,6 +4,7 @@ export type RouteName =
     | 'login'
     | 'change-password'
     | 'privacy'
+    | 'install'
     | 'home'
     | 'event'
     | 'result'
@@ -32,6 +33,7 @@ export function isRouteName(value: unknown): value is RouteName {
             'login',
             'change-password',
             'privacy',
+            'install',
             'home',
             'event',
             'result',
@@ -49,6 +51,10 @@ export function guardRedirect(
     target: RouteName,
     fullPath: string,
 ): GuardRedirect | null {
+    if (target === 'install') {
+        return null;
+    }
+
     if (state.status === 'signed_out' || state.status === 'restoring') {
         return target === 'login'
             ? null

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Standings\DTOs;
 
 use App\Features\Standings\Enums\DeductionKind;
+use App\Features\Standings\Enums\ReportDirection;
 use Carbon\CarbonImmutable;
 
 final readonly class DeductionReportData
@@ -32,7 +33,8 @@ final readonly class DeductionReportData
     /**
      * @param  list<string>  $photos  The raw bytes of each evidence photo. Empty on an edit keeps the stored photos
      * @param  int|null  $percentHundredths  The percent of the segment score for a percent deduction, in hundredths
-     * @param  int|null  $eventId  The event it takes points from, null when it takes them from a category total
+     * @param  ReportDirection  $direction  An addition report adds points to one team, to one event or to the team total when it has no event, and never takes a round or a category
+     * @param  int|null  $eventId  The event it takes points from, null when it takes them from a category total (an addition may have none)
      * @param  int|null  $categoryId  The category whose total it takes points from, null when it takes them from one event
      */
     public function __construct(
@@ -48,6 +50,7 @@ final readonly class DeductionReportData
         public DeductionKind $kind = DeductionKind::Fixed,
         public ?int $percentHundredths = null,
         public ?int $categoryId = null,
+        public ReportDirection $direction = ReportDirection::Deduction,
     ) {}
 
     /**

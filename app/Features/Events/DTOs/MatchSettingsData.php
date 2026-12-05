@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Events\DTOs;
 
 use App\Features\Events\Enums\PeriodWinnerRule;
+use App\Features\Events\Enums\SideLabels;
 
 final readonly class MatchSettingsData
 {
@@ -21,6 +22,7 @@ final readonly class MatchSettingsData
         public ?string $periodLabel = null,
         public ?string $extraPeriodLabel = null,
         public PeriodWinnerRule $periodWinnerRule = PeriodWinnerRule::MostPeriodsWon,
+        public SideLabels $sideLabels = SideLabels::HomeAndAway,
     ) {}
 
     public function hasPeriods(): bool

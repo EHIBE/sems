@@ -6,6 +6,7 @@ namespace App\Filament\Components\Tables;
 
 use App\Features\Standings\Enums\DeductionKind;
 use App\Features\Standings\Enums\DeductionReportStatus;
+use App\Features\Standings\Enums\ReportDirection;
 use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Support\PointsText;
 use App\Filament\Components\Queries\DeductionReportNames;
@@ -39,10 +40,14 @@ final class DeductionReportTable
                     ->state(fn (DeductionReport $record): string => $names->team($record))
                     ->weight(FontWeight::Bold)
                     ->description(fn (DeductionReport $record): string => $names->event($record).($record->round_id === null ? '' : ', '.$names->round($record))),
+                TextColumn::make('direction')
+                    ->label('Kind')
+                    ->badge()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('points_tenths')
                     ->label('Points')
-                    ->state(fn (DeductionReport $record): string => $record->kind === DeductionKind::Fixed ? '-'.PointsText::fromTenths($record->points_tenths ?? 0) : '-'.$record->amountText())
-                    ->color('danger')
+                    ->state(fn (DeductionReport $record): string => $record->isAddition() ? '+'.PointsText::fromTenths($record->points_tenths ?? 0) : ($record->kind === DeductionKind::Fixed ? '-'.PointsText::fromTenths($record->points_tenths ?? 0) : '-'.$record->amountText()))
+                    ->color(fn (DeductionReport $record): string => $record->direction->getColor())
                     ->weight(FontWeight::Medium)
                     ->sortable(),
                 TextColumn::make('guideline_article')
@@ -52,7 +57,7 @@ final class DeductionReportTable
                     ->searchable(['guideline_article', 'note'])
                     ->visibleFrom('md'),
                 TextColumn::make('occurred_at')
-                    ->label('Infraction time')
+                    ->label('Time')
                     ->formatStateUsing(fn (DeductionReport $record): string => DisplayTimezone::format($record->occurred_at, self::TIME_FORMAT))
                     ->sortable()
                     ->visibleFrom('md'),
@@ -72,6 +77,9 @@ final class DeductionReportTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                SelectFilter::make('direction')
+                    ->label('Kind')
+                    ->options(ReportDirection::class),
                 SelectFilter::make('status')
                     ->label('Status')
                     ->options(DeductionReportStatus::class),
@@ -87,7 +95,7 @@ final class DeductionReportTable
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])
             ->emptyStateIcon(Heroicon::OutlinedDocumentMagnifyingGlass)
-            ->emptyStateHeading('No deduction reports')
+            ->emptyStateHeading('No deduction or addition reports')
             ->emptyStateDescription($emptyDescription)
             ->recordAction(null)
             ->recordActions($recordActions);

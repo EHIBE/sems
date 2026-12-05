@@ -182,6 +182,7 @@ it('refuses a draw in an elimination match and accepts it in a round robin match
     'losers bracket' => [BracketSide::Losers, true],
     'grand final' => [BracketSide::GrandFinal, true],
     'battle for third' => [BracketSide::ThirdPlace, true],
+    'final of round robin and final' => [BracketSide::Final, true],
     'round robin' => [BracketSide::Group, false],
 ]);
 

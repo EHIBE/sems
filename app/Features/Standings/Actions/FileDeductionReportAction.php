@@ -40,7 +40,7 @@ final readonly class FileDeductionReportAction
         $this->authorizer->authorizeDeductionReport($actor, $data->editionId);
 
         $filedBy = $actor->id ?? throw ForbiddenException::forDeductionReport();
-        $text = $this->rules->assertInput($data, photosRequired: true);
+        $text = $this->rules->assertInput($data, photosRequired: ! $data->direction->isAddition());
 
         return $this->photos->storing($data->editionId, $data->photos, function (array $stored) use ($actor, $filedBy, $data, $text): DeductionReport {
             /** @var DeductionReport $report */
@@ -61,6 +61,7 @@ final readonly class FileDeductionReportAction
 
         $report = DeductionReport::query()->create([
             'edition_id' => $data->editionId,
+            'direction' => $data->direction,
             'event_id' => $data->eventId,
             'category_id' => $data->categoryId,
             'team_id' => $data->teamId,
@@ -82,6 +83,7 @@ final readonly class FileDeductionReportAction
             subjectId: $report->id,
             editionId: $data->editionId,
             after: [
+                ...($data->direction->isAddition() ? ['direction' => $data->direction->value] : []),
                 'event_id' => $data->eventId,
                 ...($data->categoryId === null ? [] : ['category_id' => $data->categoryId]),
                 'team_id' => $data->teamId,
@@ -93,7 +95,7 @@ final readonly class FileDeductionReportAction
             ],
         ));
 
-        $this->dispatcher->dispatch(new DeductionReported($data->editionId, $data->eventId, $data->teamId, $report->id, $report->points_tenths ?? 0, $text['guideline_article'], $report->percent_hundredths, $data->categoryId));
+        $this->dispatcher->dispatch(new DeductionReported($data->editionId, $data->eventId, $data->teamId, $report->id, $report->points_tenths ?? 0, $text['guideline_article'], $report->percent_hundredths, $data->categoryId, $data->direction->isAddition()));
 
         return $report;
     }

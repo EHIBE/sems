@@ -17,6 +17,7 @@ final readonly class PageantSegmentScoresData
         public int $weightHundredths,
         public array $scoresThousandths,
         public array $rawScoresThousandths = [],
+        public ?int $cutSize = null,
     ) {}
 
     public function rawThousandths(int $entryId): int
@@ -37,6 +38,23 @@ final readonly class PageantSegmentScoresData
     public function contributionThousandths(int $entryId): int
     {
         return self::rounded($this->pointsHundredthsTimesThousandths($entryId));
+    }
+
+    /**
+     * @param  list<self>  $stage
+     * @return int The weighted score of the entry over the segments of the stage alone, out of 100 in thousandths, rounded half up
+     */
+    public static function stageTotal(array $stage, int $entryId): int
+    {
+        $weights = array_sum(array_map(static fn (self $segment): int => $segment->weightHundredths, $stage));
+
+        if ($weights < 1) {
+            return 0;
+        }
+
+        $numerator = array_sum(array_map(static fn (self $segment): int => $segment->pointsHundredthsTimesThousandths($entryId), $stage));
+
+        return intdiv(2 * $numerator + $weights, 2 * $weights);
     }
 
     public static function rounded(int $hundredthsTimesThousandths): int

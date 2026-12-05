@@ -5,6 +5,7 @@ const components = [
     'Alert',
     'ConfirmDialog',
     'ErrorState',
+    'InstallGuide',
     'InstallPrompt',
     'LaneList',
     'LaneRow',

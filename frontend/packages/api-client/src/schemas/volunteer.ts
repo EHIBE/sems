@@ -97,6 +97,11 @@ export const periodSettingsSchema = z.object({
     winner_rule: periodWinnerRuleSchema,
 });
 
+export const sideLabelsSchema = z.object({
+    first: z.string().min(1),
+    second: z.string().min(1),
+});
+
 export const latestVersionSchema = z.object({
     round_id: idSchema.nullable(),
     version_number: idSchema,
@@ -116,6 +121,7 @@ export const volunteerEventSchema = z.object({
     rounds: z.array(eventRoundSchema),
     latest: z.array(latestVersionSchema),
     periods: periodSettingsSchema.nullable().default(null),
+    side_labels: sideLabelsSchema.default({ first: 'Home', second: 'Away' }),
 });
 
 export const resultEntrySchema = z.object({
