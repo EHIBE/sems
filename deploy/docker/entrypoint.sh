@@ -53,8 +53,13 @@ php artisan migrate --force --no-interaction
 # First-boot seed, or reseed if a SQLite file was explicitly replaced.
 if [ "${SEMS_SEED_ON_FIRST_BOOT:-true}" = true ]; then
     if [ "$NEW_DB" = true ] || [ ! -f "$DATA_DIR/.seeded" ]; then
-        echo 'Seeding test data...'
-        php artisan db:seed --force --no-interaction
+        if [ "${APP_ENV:-production}" = production ]; then
+            echo 'Seeding the production baseline...'
+            php artisan db:seed --class=ProductionSeeder --force --no-interaction
+        else
+            echo 'Seeding test data...'
+            php artisan db:seed --force --no-interaction
+        fi
         touch "$DATA_DIR/.seeded"
     fi
 fi
