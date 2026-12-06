@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * @property int $id
@@ -54,6 +55,32 @@ final class HelpTicket extends Model
     public static function visibleToQuery(Builder $query, ActorData $actor): Builder
     {
         return $actor->hasRole(Role::Admin) ? $query : $query->where('requester_id', (int) $actor->id);
+    }
+
+    /**
+     * @param  Builder<HelpTicket>  $query
+     * @return Builder<HelpTicket>
+     */
+    public static function withReplierNameQuery(Builder $query): Builder
+    {
+        return $query->addSelect(['replier_name' => static fn (QueryBuilder $users): QueryBuilder => $users
+            ->from('users')
+            ->select('name')
+            ->whereColumn('users.id', 'help_tickets.replied_by')
+            ->whereNull('users.deleted_at')
+            ->limit(1),
+        ]);
+    }
+
+    public function answeredByLabel(): string
+    {
+        if ($this->replied_by === null) {
+            return 'Not answered yet';
+        }
+
+        $name = $this->getAttribute('replier_name');
+
+        return is_string($name) ? $name : 'Former admin';
     }
 
     /**
