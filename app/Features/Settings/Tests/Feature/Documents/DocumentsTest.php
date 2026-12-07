@@ -202,3 +202,7 @@ it('lists only the documents visible to the actor with a constant number of quer
     expect(Document::visibleToQuery(Document::query(), $actor)->count())->toBe(1)
         ->and(Document::visibleToQuery(Document::query(), documentActor(Role::Admin)->toActorData())->count())->toBe(2);
 });
+
+it('lets Livewire hold a temporary upload as large as the PDF limit', function (): void {
+    expect(config('livewire.temporary_file_upload.rules'))->toContain('max:'.intdiv(UploadDocumentData::MAX_BYTES, 1024));
+});
