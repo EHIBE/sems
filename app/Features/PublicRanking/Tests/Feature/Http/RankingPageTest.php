@@ -36,7 +36,18 @@ it('renders the ranking page without data before the first release', function ()
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
             ->component('Ranking')
-            ->where('snapshot', null));
+            ->where('snapshot', null)
+            ->where('release_delay_minutes', null));
+});
+
+it('hands the page the release delay of the released edition', function (): void {
+    SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    Releases::afterReleasing(PublicRankingWorld::activeReal(45));
+
+    get(route('home'))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('release_delay_minutes', 45));
 });
 
 it('hands the released document to the page', function (): void {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\PublicRanking\Api\Controllers;
 
+use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Events\Actions\Engines\ListUpcomingSessions;
 use App\Features\Events\Contracts\PublicSchedule;
 use App\Features\Events\DTOs\PublicScheduleData;
@@ -27,11 +28,14 @@ final class RankingPageController
         PublicSchedule $schedule,
         ListUpcomingSessions $upcoming,
         Clock $clock,
+        CurrentEdition $editions,
     ): Response {
         $snapshot = $action->execute();
+        $isReleased = $snapshot instanceof PublishedSnapshotData;
 
         return Inertia::render('Ranking', [
-            'snapshot' => $snapshot instanceof PublishedSnapshotData ? $snapshot->payload : null,
+            'snapshot' => $isReleased ? $snapshot->payload : null,
+            'release_delay_minutes' => $isReleased ? $editions->find($snapshot->editionId)?->releaseDelayMinutes : null,
             'branding' => $branding->publicData(),
             'slides' => $slides->active(),
             'upcoming' => Inertia::optional(fn (): array => $this->upcoming($schedule->forPublicEdition(), $upcoming, $clock)),
