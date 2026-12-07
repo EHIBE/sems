@@ -11,13 +11,15 @@ final readonly class UploadDocumentData
 {
     public const int TITLE_MAX_LENGTH = 120;
 
-    public const int MAX_BYTES = 20971520;
+    public const int MAX_MEGABYTES = 256;
+
+    public const int MAX_BYTES = self::MAX_MEGABYTES * 1024 * 1024;
 
     public function __construct(
         public DocumentKind $kind,
         public ?DocumentPanel $panel,
         public string $title,
-        public string $bytes,
+        public string $filePath,
         public string $originalName,
     ) {}
 }

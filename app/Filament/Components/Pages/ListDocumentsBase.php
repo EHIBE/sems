@@ -43,14 +43,13 @@ abstract class ListDocumentsBase extends ListRecords
                 ->schema(Document::getForm($isAdmin))
                 ->action(function (array $data, UploadDocumentAction $upload) use ($isAdmin): void {
                     $file = is_array($data['file'] ?? null) ? reset($data['file']) : ($data['file'] ?? null);
-                    $bytes = $file instanceof TemporaryUploadedFile ? $file->get() : '';
 
                     try {
                         $upload->execute(PanelActor::current(), new UploadDocumentData(
                             $isAdmin ? DocumentKind::Manual : DocumentKind::Guideline,
                             is_string($data['panel'] ?? null) ? DocumentPanel::tryFrom($data['panel']) : null,
                             is_string($data['title'] ?? null) ? $data['title'] : '',
-                            is_string($bytes) ? $bytes : '',
+                            $file instanceof TemporaryUploadedFile ? $file->getRealPath() : '',
                             $file instanceof TemporaryUploadedFile ? $file->getClientOriginalName() : '',
                         ));
                     } catch (ProblemException $problemException) {
