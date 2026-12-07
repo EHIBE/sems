@@ -28,9 +28,10 @@ RUN apt-get update \
         'opcache.validate_timestamps=0' \
         'expose_php=Off' \
         'memory_limit=512M' \
-        'upload_max_filesize=6M' \
-        'post_max_size=8M' \
-        'max_execution_time=60' \
+        'upload_max_filesize=256M' \
+        'post_max_size=260M' \
+        'max_execution_time=300' \
+        'max_input_time=300' \
         > /usr/local/etc/php/conf.d/sems.ini \
     && rm -rf /var/lib/apt/lists/*
 
