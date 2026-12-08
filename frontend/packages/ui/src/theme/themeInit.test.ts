@@ -163,15 +163,21 @@ describe('theme pre-paint script', () => {
     });
 
     it('takes every theme colour from the palette tokens', () => {
-        const infield = `${tokenValue('light', 'infield')} ${tokenValue('dark', 'infield')}`;
         const field = /--sems-infield:\s*(#[0-9a-f]{6});/.exec(
             read('frontend/packages/ui/src/scoreboard.css'),
         )?.[1];
         const pwa = `${tokenValue('light', 'infield')} ${(field ?? '').toUpperCase()}`;
+        const solids = Array.from(
+            read('resources/js/components/public/public-theme.css').matchAll(
+                /--pub-solid:\s*(#[0-9a-f]{6});/g,
+            ),
+            (match) => (match[1] ?? '').toUpperCase(),
+        );
+        const publicPages = `${solids[1] ?? ''} ${solids[0] ?? ''}`;
 
         expect(metaColours(read('resources/views/app.blade.php'))).toEqual([
-            infield,
-            infield,
+            publicPages,
+            publicPages,
         ]);
         expect(metaColours(read('frontend/apps/volunteer/index.html'))).toEqual(
             [pwa, pwa],

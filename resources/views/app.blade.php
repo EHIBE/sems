@@ -3,8 +3,8 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#0B7A6E" media="(prefers-color-scheme: light)" data-light="#D6F7E6" data-dark="#0B7A6E">
-        <meta name="theme-color" content="#0B7A6E" media="(prefers-color-scheme: dark)" data-light="#D6F7E6" data-dark="#0B7A6E">
+        <meta name="theme-color" content="#0B7A6E" media="(prefers-color-scheme: light)" data-light="#E3FBF4" data-dark="#0B7A6E">
+        <meta name="theme-color" content="#0B7A6E" media="(prefers-color-scheme: dark)" data-light="#E3FBF4" data-dark="#0B7A6E">
         <script src="/theme-init.js?v=3"></script>
 
         <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
