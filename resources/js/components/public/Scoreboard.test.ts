@@ -690,7 +690,7 @@ describe('race track', () => {
         expect(markup).toContain('>10<');
         expect(markup).toContain('>20<');
         expect(markup).not.toContain('>13.5<');
-        expect(markup).toContain('pub-trail');
+        expect(markup).toContain('pub-lane-bar');
     });
 
     it('draws no scale when nobody has points', async () => {
