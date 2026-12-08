@@ -30,6 +30,12 @@ const shown = computed(() =>
 );
 const hidden = computed(() => props.results.length - FIRST_SHOWN);
 
+function barHeight(rank: number, result: RecentResult): string {
+    const lowest = Math.max(...result.ranks.map((line) => line.rank), 1);
+
+    return ((lowest - rank + 1) / lowest).toFixed(3);
+}
+
 function isFresh(result: RecentResult): boolean {
     return isFreshRelease(result.released_at, props.nowMs);
 }
@@ -106,17 +112,22 @@ function isFresh(result: RecentResult): boolean {
                         }}</time></span
                     >
                 </div>
-                <ol class="pub-places">
+                <ol
+                    class="pub-places pub-chart"
+                    :aria-label="`Final ranks for ${result.event}`"
+                >
                     <li
                         v-for="(line, index) in result.ranks"
                         :key="`${line.rank}-${line.code}`"
                         class="pub-place"
                         :data-podium="index < PODIUM ? index + 1 : undefined"
+                        :style="{ '--h': barHeight(line.rank, result) }"
                     >
                         <span class="pub-place-rank"
                             ><span class="sr-only">Rank </span
                             >{{ line.rank }}</span
                         >
+                        <span class="pub-place-bar" aria-hidden="true"></span>
                         <TeamChip
                             :code="line.code"
                             :colors="teams[line.code]?.colors ?? null"
