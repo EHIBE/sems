@@ -38,7 +38,7 @@ import { useTheme } from '@/components/public/useTheme';
 import { schedule } from '@/routes';
 import Wordmark from '@/components/public/Wordmark.vue';
 import { DEFAULT_PAGE_BRANDING, type PageBranding } from './branding';
-import { NAV_LINKS } from './content';
+import { EVENT_IDENTITY, NAV_LINKS } from './content';
 import FaqSection from './FaqSection.vue';
 import LandingFooter from './LandingFooter.vue';
 import LandingNav from './LandingNav.vue';
@@ -62,9 +62,11 @@ const props = withDefaults(
         slides?: TvSlide[];
         upcoming?: UpcomingSession[];
         maintenance?: string;
+        releaseDelayMinutes?: number | null;
     }>(),
     {
         maintenance: '',
+        releaseDelayMinutes: null,
         branding: () => DEFAULT_PAGE_BRANDING,
         slides: () => [],
         upcoming: () => [],
@@ -347,7 +349,7 @@ onBeforeUnmount(() => {
                     class="pub-field"
                     :aria-busy="loading"
                 >
-                    <div class="pub-wrap pub-field-grid">
+                    <div class="pub-wrap pub-card pub-field-grid">
                         <div class="pub-field-head">
                             <Wordmark v-if="tv" />
                             <div class="pub-title">
@@ -396,6 +398,23 @@ onBeforeUnmount(() => {
                                 <span class="sr-only">Time now </span
                                 >{{ clock }}
                             </p>
+                            <div class="pub-kislap">
+                                <span class="pub-prism" aria-hidden="true"
+                                    ><span></span
+                                ></span>
+                                <p class="pub-kislap-mark">
+                                    {{ EVENT_IDENTITY.mark
+                                    }}<span>{{ EVENT_IDENTITY.year }}</span>
+                                </p>
+                                <p class="pub-kislap-line">
+                                    {{ EVENT_IDENTITY.tagline }}
+                                </p>
+                                <p class="pub-kislap-dates">
+                                    <time :datetime="EVENT_IDENTITY.startsOn">{{
+                                        EVENT_IDENTITY.dates
+                                    }}</time>
+                                </p>
+                            </div>
                         </div>
 
                         <div class="pub-board">
@@ -547,8 +566,14 @@ onBeforeUnmount(() => {
                         </p>
                     </div>
                 </section>
-                <OrganisationsSection :branding="branding" />
-                <FaqSection :branding="branding" />
+                <OrganisationsSection
+                    :branding="branding"
+                    :release-delay-minutes="releaseDelayMinutes"
+                />
+                <FaqSection
+                    :branding="branding"
+                    :release-delay-minutes="releaseDelayMinutes"
+                />
             </template>
         </main>
 

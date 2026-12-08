@@ -1,3 +1,4 @@
+import { plural } from '@/components/public/snapshot';
 import type { PageBranding } from './branding';
 
 export interface NavLink {
@@ -25,10 +26,34 @@ export const NAV_LINKS: NavLink[] = [
     { href: '#faq', label: 'FAQ' },
 ];
 
-export function verificationSentence(branding: PageBranding): string {
+export const EVENT_IDENTITY = {
+    mark: 'KISLAP',
+    year: '\u201926',
+    tagline:
+        'Kindling the Marist spirit, radiating hope through a prism of unity',
+    dates: 'December 14\u201319, 2026',
+    startsOn: '2026-12-14',
+} as const;
+
+function releaseClause(organizer: string, delayMinutes: number | null): string {
+    if (delayMinutes === null) {
+        return `only after the release delay ${organizer} sets`;
+    }
+
+    if (delayMinutes === 0) {
+        return `as soon as it is verified, because ${organizer} set no release delay`;
+    }
+
+    return `only after a release delay of ${plural(delayMinutes, 'minute')}, which ${organizer} sets`;
+}
+
+export function verificationSentence(
+    branding: PageBranding,
+    delayMinutes: number | null = null,
+): string {
     const { organizer, tabulator } = branding.panels;
 
-    return `Volunteers enter each result at the venue, ${tabulator.label} alone verifies it, and it reaches this page only after a release delay of 120 minutes by default, which ${organizer.label} can change.`;
+    return `Volunteers enter each result at the venue, ${tabulator.label} alone verifies it, and it reaches this page ${releaseClause(organizer.label, delayMinutes)}.`;
 }
 
 export interface PathStep {
@@ -90,13 +115,20 @@ export function credits(branding: PageBranding): Organisation[] {
     ];
 }
 
-export function faqs(branding: PageBranding): Faq[] {
+export function faqs(
+    branding: PageBranding,
+    delayMinutes: number | null = null,
+): Faq[] {
     const coa = branding.panels.tabulator.label;
+    const delay =
+        delayMinutes === null || delayMinutes === 0
+            ? ''
+            : ` The delay is ${plural(delayMinutes, 'minute')} for now, set by ${branding.panels.organizer.label}.`;
 
     return [
         {
             question: 'Why is a result not here yet?',
-            answer: `A result appears only after ${coa} verifies it and the release delay has passed. The delay is 120 minutes by default.`,
+            answer: `A result appears only after ${coa} verifies it and the release delay has passed.${delay}`,
         },
         {
             question: 'Who decides the official results?',

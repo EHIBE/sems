@@ -13,6 +13,7 @@ const props = defineProps<{
     slides?: unknown;
     upcoming?: unknown;
     maintenance?: unknown;
+    release_delay_minutes?: unknown;
 }>();
 
 const initial = computed(() => parseSnapshot(props.snapshot));
@@ -20,6 +21,13 @@ const branding = computed(() => parsePageBranding(props.branding));
 const slides = computed(() => parseSlides(props.slides));
 const upcoming = computed(() => parseUpcoming(props.upcoming));
 const endpoint = standings.url();
+const releaseDelayMinutes = computed(() =>
+    typeof props.release_delay_minutes === 'number' &&
+    Number.isInteger(props.release_delay_minutes) &&
+    props.release_delay_minutes >= 0
+        ? props.release_delay_minutes
+        : null,
+);
 const maintenance = computed(() =>
     typeof props.maintenance === 'string' ? props.maintenance : '',
 );
@@ -49,5 +57,6 @@ const description = computed(
         :slides="slides"
         :upcoming="upcoming"
         :maintenance="maintenance"
+        :release-delay-minutes="releaseDelayMinutes"
     />
 </template>

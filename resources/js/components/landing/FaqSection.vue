@@ -3,17 +3,31 @@ import { computed } from 'vue';
 import type { PageBranding } from './branding';
 import { faqs } from './content';
 
-const props = defineProps<{
-    branding: PageBranding;
-}>();
+const props = withDefaults(
+    defineProps<{
+        branding: PageBranding;
+        releaseDelayMinutes?: number | null;
+    }>(),
+    { releaseDelayMinutes: null },
+);
 
-const questions = computed(() => faqs(props.branding));
+const questions = computed(() =>
+    faqs(props.branding, props.releaseDelayMinutes),
+);
 </script>
 
 <template>
     <section id="faq" aria-labelledby="faq-heading" class="pub-section">
         <div class="pub-wrap pub-faq-wrap">
-            <h2 id="faq-heading" class="pub-h2">Questions</h2>
+            <div class="pub-faq-intro">
+                <h2 id="faq-heading" class="pub-h2">
+                    Frequently asked questions
+                </h2>
+                <p class="pub-lede">
+                    How a result reaches this page, and what the page keeps
+                    about you.
+                </p>
+            </div>
             <div class="pub-faq">
                 <details
                     v-for="faq in questions"
@@ -21,21 +35,20 @@ const questions = computed(() => faqs(props.branding));
                     class="pub-faq-item"
                 >
                     <summary class="pub-faq-question">
+                        <span>{{ faq.question }}</span>
                         <svg
                             class="pub-faq-icon"
-                            width="18"
-                            height="18"
+                            width="22"
+                            height="22"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
-                            stroke-width="2.5"
+                            stroke-width="2"
                             stroke-linecap="round"
-                            stroke-linejoin="round"
                             aria-hidden="true"
                         >
-                            <path d="M9 6l6 6-6 6" />
+                            <path d="M12 5v14M5 12h14" />
                         </svg>
-                        <span>{{ faq.question }}</span>
                     </summary>
                     <p class="pub-faq-answer">{{ faq.answer }}</p>
                 </details>
