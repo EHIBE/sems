@@ -236,7 +236,7 @@ onBeforeUnmount(() => {
                 class="pub-section sch-board"
                 aria-labelledby="day-heading"
             >
-                <div class="pub-wrap">
+                <div class="pub-wrap pub-card sch-card">
                     <div class="sch-board-head">
                         <h2 id="day-heading" class="pub-h2 sch-h2">
                             {{ heading }}
