@@ -8,44 +8,24 @@
         <link rel="icon" href="{{ asset('favicon.svg') }}?v=3" type="image/svg+xml" />
         <style>
             :root {
-                --sems-accent: #0b5d33;
-                --sems-infield: #0b5d33;
+                --sems-accent: #f8da8b;
+                --sems-infield: #0b6f6c;
                 --sems-infield-ink: #ffffff;
-                --sems-infield-muted: #cfe3d7;
-                --sems-infield-line: rgb(255 255 255 / 0.28);
+                --sems-infield-muted: #d5efe9;
+                --sems-infield-line: rgb(255 255 255 / 0.3);
                 --sems-bib: #ffffff;
-                --sems-bib-ink: #111827;
+                --sems-bib-ink: #06222b;
                 --sems-page: #ffffff;
-                --sems-surface: #f4f7f5;
-                --sems-fg: #111827;
-                --sems-fg-muted: #4b5563;
-                --sems-border: #cbd5cf;
-                --sems-primary: #0b5d33;
-                --sems-primary-hover: #08472a;
+                --sems-surface: #0b7a6e;
+                --sems-fg: #06222b;
+                --sems-fg-muted: #2c4a52;
+                --sems-border: rgb(6 34 43 / 0.16);
+                --sems-primary: #0b1f26;
+                --sems-primary-hover: #06222b;
                 --sems-primary-ink: #ffffff;
-                --sems-focus: #029347;
-                --sems-plate-shadow: rgb(3 31 17 / 0.35);
-                color-scheme: light dark;
-            }
-
-            @media (prefers-color-scheme: dark) {
-                :root {
-                    --sems-infield: #0e3f26;
-                    --sems-infield-ink: #e8ede9;
-                    --sems-infield-muted: #a9c9b5;
-                    --sems-infield-line: rgb(232 237 233 / 0.22);
-                    --sems-bib: #e8ede9;
-                    --sems-bib-ink: #0f1511;
-                    --sems-page: #1b2520;
-                    --sems-surface: #0f1511;
-                    --sems-fg: #e8ede9;
-                    --sems-fg-muted: #a7b3ab;
-                    --sems-border: #2a362f;
-                    --sems-primary: #1e7a49;
-                    --sems-primary-hover: #0b5d33;
-                    --sems-focus: #3dbe7a;
-                    --sems-plate-shadow: rgb(0 0 0 / 0.5);
-                }
+                --sems-focus: #0a6f88;
+                --sems-plate-shadow: rgb(0 40 40 / 0.35);
+                color-scheme: light;
             }
 
             @yield('accent')
@@ -65,7 +45,7 @@
                 min-height: 100dvh;
                 display: flex;
                 flex-direction: column;
-                background: var(--sems-surface);
+                background: var(--sems-surface) linear-gradient(165deg, #0b7a6e 0%, #13803f 22%, #0e7a6c 48%, #127f72 72%, #0a6f66 100%) fixed;
                 color: var(--sems-fg);
                 font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
                 font-size: 1rem;
@@ -107,8 +87,8 @@
                 max-width: 32rem;
                 overflow: hidden;
                 background: var(--sems-page);
-                border: 1px solid var(--sems-border);
-                border-radius: 0.75rem;
+                border-radius: 1.75rem;
+                box-shadow: 0 10px 40px rgb(0 40 40 / 0.18);
             }
 
             .sems-error-field {
@@ -248,9 +228,11 @@
 
             .sems-error-heading {
                 margin: 0;
-                font-size: 1.375rem;
-                line-height: 1.3;
-                font-weight: 800;
+                font-family: Tinos, Georgia, 'Times New Roman', serif;
+                font-size: 1.625rem;
+                font-style: italic;
+                line-height: 1.2;
+                font-weight: 700;
                 letter-spacing: -0.01em;
                 text-wrap: balance;
             }
@@ -281,7 +263,7 @@
                 gap: 0.5rem;
                 min-height: 2.75rem;
                 padding: 0.5rem 1.125rem;
-                border-radius: 0.5rem;
+                border-radius: 999px;
                 border: 2px solid var(--sems-primary);
                 font: inherit;
                 font-weight: 600;
@@ -309,11 +291,11 @@
             .sems-error-button-secondary {
                 background: transparent;
                 color: var(--sems-fg);
-                border-color: var(--sems-border);
+                border-color: var(--sems-fg);
             }
 
             .sems-error-button-secondary:hover {
-                background: var(--sems-surface);
+                background: rgb(6 34 43 / 0.06);
             }
 
             .sems-error-button:focus-visible {
@@ -346,7 +328,7 @@
                 }
 
                 .sems-error-heading {
-                    font-size: 1.5rem;
+                    font-size: 1.875rem;
                 }
 
                 .sems-error-actions {
