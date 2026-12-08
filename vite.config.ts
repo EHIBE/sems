@@ -12,6 +12,8 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.ts',
                 'resources/css/filament/panel/theme.css',
+                'resources/fonts/tinos-latin-700-italic.woff2',
+                'resources/fonts/dm-sans-latin-wght.woff2',
             ],
             refresh: true,
         }),
