@@ -56,6 +56,10 @@ abstract class ListDocumentsBase extends ListRecords
                         ProblemNotification::make($problemException)->send();
 
                         return;
+                    } finally {
+                        if ($file instanceof TemporaryUploadedFile) {
+                            $file->delete();
+                        }
                     }
 
                     Notification::make()->success()->title('Document uploaded')->send();
