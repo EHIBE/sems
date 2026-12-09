@@ -1,6 +1,6 @@
 ---
 name: SEMS
-description: Scoring and Event Monitoring System for NDDU Intramurals 2026. Staff panels and PWAs are drawn as an athletics infield; the public pages wear the KISLAP '26 green world.
+description: Scoring and Event Monitoring System for NDDU Intramurals 2026. Staff panels and PWAs are drawn as an athletics infield; the public pages wear the KISLAP '26 prism night of the event poster.
 colors:
     infield: '#0b5d33'
     infield-deep: '#08472a'
@@ -77,55 +77,73 @@ colors:
     dark-rehearsal: '#231b0a'
     dark-rehearsal-plate: '#1a1408'
     dark-rehearsal-ink: '#f3d28c'
-    pub-teal: '#0b7a6e'
-    pub-green: '#13803f'
-    pub-teal-mid: '#0e7a6c'
-    pub-teal-light: '#127f72'
-    pub-teal-deep: '#0a6f66'
+    pub-night-top: '#3a0c6e'
+    pub-night: '#1e0f51'
+    pub-night-mid: '#2b1259'
+    pub-night-low: '#4a169a'
+    pub-glow-magenta: '#840892'
+    pub-solid: '#2a0d63'
     pub-text: '#ffffff'
-    pub-text-soft: 'rgb(255 255 255 / 0.96)'
-    pub-line: 'rgb(255 255 255 / 0.5)'
-    pub-ink: '#06222b'
-    pub-ink-soft: '#2c4a52'
-    pub-ink-line: 'rgb(6 34 43 / 0.22)'
-    pub-card: 'rgb(255 255 255 / 0.9)'
-    pub-card-solid: '#ffffff'
-    pub-faq: 'rgb(6 34 43 / 0.12)'
-    pub-faq-item: 'rgb(6 34 43 / 0.22)'
-    pub-bar: '#0b6f6c'
-    pub-bar-end: '#0d7f7c'
-    pub-bar-leader: '#06222b'
-    pub-bar-leader-end: '#0b4a52'
-    pub-mini: '#f8da8b'
-    pub-pill-fill: '#0b1f26'
-    pub-accent: '#12b5d6'
-    pub-focus-on-card: '#0a6f88'
-    pub-live: '#c4261f'
-    pub-mint-1: '#f3fff9'
-    pub-mint-2: '#d6f7e6'
-    pub-mint-3: '#e3fbf4'
-    pub-mint-4: '#c4efe0'
-    pub-light-text: '#0b2a33'
-    pub-light-text-soft: '#2c4a52'
-    pub-light-line: 'rgb(11 42 51 / 0.25)'
-    pub-light-card: 'rgb(255 255 255 / 0.94)'
-    pub-light-faq: 'rgb(255 255 255 / 0.55)'
-    pub-light-faq-item: 'rgb(255 255 255 / 0.85)'
+    pub-text-soft: 'rgb(255 255 255 / 0.9)'
+    pub-line: 'rgb(255 255 255 / 0.32)'
+    pub-ink: '#ffffff'
+    pub-ink-soft: '#dcd0ff'
+    pub-ink-line: 'rgb(255 255 255 / 0.2)'
+    pub-on-ink: '#1d0b4d'
+    pub-card: 'rgb(22 8 60 / 0.74)'
+    pub-card-solid: '#1d0b4d'
+    pub-card-edge: 'rgb(255 255 255 / 0.16)'
+    pub-faq: 'rgb(255 255 255 / 0.06)'
+    pub-faq-item: 'rgb(255 255 255 / 0.1)'
+    pub-bar: '#4b1aa6'
+    pub-bar-end: '#6d2bd9'
+    pub-holo-pink: '#ffa6d9'
+    pub-holo-gold: '#ffe08a'
+    pub-holo-aqua: '#a4f4ea'
+    pub-holo-lilac: '#ece4ff'
+    pub-bar-leader-text: '#1d0b4d'
+    pub-mini: '#ffd36e'
+    pub-pill-fill: '#ffffff'
+    pub-pill-text: '#2a0d63'
+    pub-accent: '#3fe3f2'
+    pub-live: '#ff5c7a'
+    pub-up: '#5ef0a0'
+    pub-lilac-1: '#fbf6ff'
+    pub-lilac-2: '#f1e8ff'
+    pub-lilac-3: '#ece2ff'
+    pub-light-solid: '#f3ecff'
+    pub-light-text: '#1d0b4d'
+    pub-light-text-soft: '#46307a'
+    pub-light-ink-soft: '#4a3a75'
+    pub-light-card: 'rgb(255 255 255 / 0.9)'
+    pub-light-bar: '#5b21b6'
+    pub-light-bar-end: '#7c3aed'
+    pub-light-bar-leader: '#1d0b4d'
     pub-light-mini: '#9a6a00'
-    pub-light-pill-fill: '#0b2a33'
-    pub-light-focus: '#0a6f88'
+    pub-light-pill-fill: '#1d0b4d'
+    pub-light-accent: '#0e7490'
+    pub-light-focus: '#6d28d9'
+    pub-light-live: '#be123c'
+    pub-light-up: '#047857'
+    pub-light-warn: '#8a4b00'
 typography:
+    pub-poster-mark:
+        fontFamily: 'Tinos, Georgia, Times New Roman, serif'
+        fontSize: 'clamp(4.25rem, 1.5rem + 13vw, 11.5rem)'
+        fontWeight: 700
+        lineHeight: 0.9
+        letterSpacing: '0.015em'
     pub-display:
-        fontFamily: 'Tinos, Georgia, Times New Roman, serif'
-        fontSize: 'clamp(1.875rem, 1.3rem + 1.9vw, 2.5rem)'
-        fontWeight: 700
-        lineHeight: 1.1
-        letterSpacing: '-0.01em'
+        fontFamily: 'Big Shoulders Display, Arial Narrow, DM Sans, sans-serif'
+        fontSize: 'clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem)'
+        fontWeight: 800
+        lineHeight: 0.95
+        letterSpacing: '0.01em'
     pub-headline:
-        fontFamily: 'Tinos, Georgia, Times New Roman, serif'
-        fontSize: 'clamp(1.75rem, 1.45rem + 1vw, 2.125rem)'
-        fontWeight: 700
-        lineHeight: 1.1
+        fontFamily: 'Big Shoulders Display, Arial Narrow, DM Sans, sans-serif'
+        fontSize: 'clamp(2rem, 1.6rem + 1.6vw, 2.75rem)'
+        fontWeight: 800
+        lineHeight: 0.95
     pub-numeral:
         fontFamily: 'Tinos, Georgia, Times New Roman, serif'
         fontSize: '1.75rem'
@@ -275,16 +293,16 @@ components:
         padding: '8px 18px 8px 12px'
         height: '{spacing.pub-bar-h}'
     pub-lane-bar-leader:
-        backgroundColor: '{colors.pub-bar-leader}'
-        textColor: '{colors.pub-text}'
+        backgroundColor: '{colors.pub-holo-gold}'
+        textColor: '{colors.pub-bar-leader-text}'
     pub-tag:
         backgroundColor: 'transparent'
         typography: '{typography.pub-label}'
         rounded: '{rounded.pub-pill}'
         padding: '2px 12px'
     pub-curtain:
-        backgroundColor: '{colors.pub-ink}'
-        textColor: '{colors.pub-text}'
+        backgroundColor: '{colors.pub-pill-fill}'
+        textColor: '{colors.pub-pill-text}'
         rounded: '{rounded.pub-box}'
         padding: '24px 28px'
     pub-banner:
@@ -362,7 +380,7 @@ SEMS has two worlds since SEMS-74.
 
 The staff surfaces are drawn as the infield of an athletics track. A committed band of NDDU green carries the brand on the Filament panel header band, the panel login band and the volunteer and judge app headers. On it sit white painted lane lines and white bib plates with four pin holes. Everything outside the infield is a quiet ground (white or a faintly green-tinted grey in light, near-black green in dark) with lists separated by one-pixel lane rules instead of cards. Gold is spent on one thing: the next thing to do on a working screen. The four staff panels and the two PWAs are operating surfaces: the world shows in the header band, the lane rules, the bib chips and the result path, and stock controls (Filament's, and the `@sems/ui` kit's) do the work. The world lends palette, type and one signature move per surface, never the layout of a working screen.
 
-The public surfaces (Ranking `/`, Schedule `/schedule`, TV mode and the slideshow, the standings curtain, the banners and the error pages) wear the KISLAP '26 green world (SEMS-74, D263 to D269). It replaces the public Infield look and the SEMS-45 varsity programme: no bib plates, no race track, no Big Shoulders and no NDDU green field on the public pages any more. A deep teal-to-green gradient fills the page; white rounded cards float on it, carrying the standings and the schedule in dark ink; headings are Tinos italic and text is DM Sans. The standings are horizontal bars that grow from a fixed floor by their share of the scale, the leader's bar darkest with a pale gold underline. A pale mint light theme is the alternative, and green is the default whatever the device prefers until the viewer chooses (`resources/js/components/public/useTheme.ts`). The KISLAP '26 block on the standings card carries one small CSS prism.
+The public surfaces (Ranking `/`, Schedule `/schedule`, TV mode and the slideshow, the standings curtain, the banners and the error pages) wear the KISLAP '26 prism night, taken from the event poster (SEMS-74, D263 to D270). The poster wins over the score tracker reference wherever they differ (D270). A deep purple night fills the page, with a magenta glow at the top, amber in the upper corners, blue at the left and violet at the lower right. Each page opens on the poster masthead: a CSS light burst and glass prism, "KISLAP" in a holographic Tinos 700 with "’26", the tagline in condensed caps, "Vivomarista 2026" and the dates. Headings are Big Shoulders Display 800 caps, text is DM Sans and numbers are Tinos. The standings and schedule sit on dark glass cards. The standings are horizontal bars that grow from a fixed floor by their share of the scale, and the leader's bar is holographic. The nav, favicon, error band and share image carry the SEMS mark from the score tracker (a hexagon S with a gold band between code brackets); the panels and PWAs keep the Segment S. A pale lilac light theme is the alternative, and the purple night is the default whatever the device prefers until the viewer chooses (`resources/js/components/public/useTheme.ts`).
 
 The build is the source of every value below. Token files: `frontend/packages/ui/src/palette.css` (all `--sems-*` colours for both PWAs, light, dark by preference and dark by choice), `frontend/packages/ui/src/tokens.css` (Tailwind mapping, radii, shadows, type, motion, tap size), `frontend/packages/ui/src/scoreboard.css` (the PWA scoreboard and Big Shoulders), `resources/js/components/public/public-theme.css` (every `--pub-*` token, fonts, components and motion of the public world), `resources/js/components/schedule/schedule.css` (the schedule), `resources/views/errors/layout.blade.php` (the self-contained error pages), `resources/css/filament/panel/theme.css` (the panel subset) and `app/Filament/Components/Panel/StaffPanel.php` with `PanelAccent.php` (per-panel organisation accents). Narrative and mark detail live in `docs/16-ux-and-ui.md`.
 
@@ -370,10 +388,10 @@ The build is the source of every value below. Token files: `frontend/packages/ui
 
 - Staff: NDDU green infield band, white lane lines and bib plates, gold for the next action, lists ruled by 1 px lane lines.
 - Staff: three-checkpoint result path (Sent, Verified, Released); system type in the apps, Inter in the panels, Big Shoulders Display in the PWAs.
-- Public: a fixed teal-green gradient field with white rounded cards in dark ink, or a pale mint field in the light theme.
-- Public: Tinos italic headings and numerals, DM Sans text, both self-hosted under the OFL.
-- Public: standings as growing bars on a fixed floor, the leader's bar darkest with a pale gold underline.
-- Light and dark (staff) and green and mint (public) from one token set each, text at WCAG AA.
+- Public: a fixed purple prism night with glow corners and dark glass cards, or a pale lilac field with white cards in the light theme.
+- Public: the poster masthead (light burst, glass prism, holographic KISLAP), Big Shoulders caps headings, Tinos numerals, DM Sans text, all self-hosted under the OFL.
+- Public: standings as growing bars on a fixed floor, the leader's bar holographic with a pale gold underline.
+- Light and dark (staff) and night and lilac (public) from one token set each, text at WCAG AA.
 
 ## Colors
 
@@ -414,28 +432,30 @@ Staff: one green field, one gold signal, and a quiet green-grey ground for every
 
 Soft pairs, each `-ink` on its own `-bg`, all tested at 4.5:1: `success-*`, `warning-*`, `info-*`, `neutral-*`, `danger-*`, and `accent-bg` with `accent-soft-ink`. Solid `danger` is the destructive button fill and outline. The **Rehearsal** set (`rehearsal`, `rehearsal-plate`, `rehearsal-ink`, `rehearsal-line`, and dark versions) exists only in the panel theme, for the hatched rehearsal band; the hatch is `rgb(217 150 37 / 0.3)` light and `rgb(232 176 74 / 0.2)` dark.
 
-### Public world (SEMS-74)
+### Public world (SEMS-74, D270)
 
-Replaces the public Infield colours (the NDDU green field, bib white plates and leader gold lane) and the SEMS-45 programme paper (D263). Every value is a `--pub-*` custom property on `.pub-root` in `public-theme.css`; the `--sems-*` tokens are no longer remapped there.
+Taken from the KISLAP '26 poster (D270); it replaces the public Infield colours, the SEMS-45 programme paper and the first green SEMS-74 field. Every value is a `--pub-*` custom property on `.pub-root` in `public-theme.css`.
 
-- **KISLAP Gradient** (`pub-teal`, `pub-green`, `pub-teal-mid`, `pub-teal-light`, `pub-teal-deep`): `--pub-bg`, a 165 degree gradient through those five stops at 0, 22, 48, 72 and 100 percent, fixed to the viewport. The stops were deepened from the reference design so white text passes AA on every one of them. `pub-teal` is also `--pub-solid`, the colour of the `html` ground, the scrollbar track and the frosted masthead.
-- **White on the field** (`pub-text`, `pub-text-soft`, `pub-line`): text on the gradient, soft text for ledes, meta and notes (96% white, lifted to AA), and the 50% white rule between sections, under the masthead and along the results timeline.
-- **Card Ink** (`pub-ink`, `pub-ink-soft`, `pub-ink-line`): dark teal-black text on the white cards, its soft version for meta, and the 22% ink rule for the standings start line, schedule rows and empty lanes.
-- **Cards** (`pub-card`, `pub-card-solid`): the 90% white standings, race chart and schedule cards, and solid white for banners, select fields, logo plates and the error card.
-- **Standings Bars** (`pub-bar` to `pub-bar-end`, `pub-bar-leader` to `pub-bar-leader-end`): 90 degree teal gradients for each team's bar and a near-black teal one for the leader, white text on both.
-- **Pale Gold** (`pub-mini`, `pub-light-mini`): the leader bar's 4 px inset underline, the "+points" flag, the fresh-result dot and its ring, the place columns below first, the corrected tag outline, the gold segment of the wordmark, the current TV dot and the TV progress bar. It is also the focus ring on the green field (`--pub-focus`). In the mint theme it deepens to `#9a6a00` so it holds AA on the pale ground.
-- **Pill Ink** (`pub-pill-fill`, `pub-light-pill-fill`): filled pills (pressed day and mode buttons, the Up next tag, the skip link, `::selection`, the TV controls) with white text.
-- **Cyan Accent** (`pub-accent`): the FAQ panel's 3 px outline, the caret, and (as a 10% tint) the Up next schedule row. `pub-focus-on-card` is the focus ring inside white cards.
-- **Live Red** (`pub-live`): the live dot, the "Just released" and "Now" tags, error and offline banner outlines, a team moving down, and (as a 7% tint) the started schedule row.
-- **Mint Theme** (`html[data-theme='light']`): the gradient becomes `pub-mint-1` to `pub-mint-4` (165 degrees, stops 0, 30, 60, 100 percent), `--pub-solid` is `pub-mint-3`, text is `pub-light-text` with `pub-light-text-soft`, rules `pub-light-line`, cards `pub-light-card`, the FAQ panel and rows `pub-light-faq` and `pub-light-faq-item`, the focus ring `pub-light-focus`, and the shadows soften (see Elevation). Card ink, bars and live red are the same in both themes.
+- **Prism Night** (`pub-night-top`, `pub-night`, `pub-night-mid`, `pub-night-low`, `pub-glow-magenta`): `--pub-bg`, a vertical gradient through the four night stops at 0, 40, 68 and 100 percent under five radial glows sampled from the poster: magenta at the top centre, amber at both upper corners, blue at the left and violet at the lower right. It is fixed to the viewport. `pub-solid` is the `html` ground, the scrollbar track, the frosted nav and the theme colour.
+- **White on the night** (`pub-text`, `pub-text-soft`, `pub-line`): text on the field, soft text at 90% white (at least 4.68:1 on the brightest glow), and the 32% white rule.
+- **Glass Cards** (`pub-card`, `pub-card-solid`, `pub-card-edge`): the standings, race chart and schedule cards are 74% night glass with an 18 px backdrop blur, a 1 px 16% white edge and a faint top highlight. `pub-card-solid` is the opaque version for banners and selects. Card text is `pub-ink` (white) and `pub-ink-soft`.
+- **Holographic** (`pub-holo-pink`, `pub-holo-gold`, `pub-holo-aqua`, `pub-holo-lilac`): the leader's bar (90 degrees through the four stops, `pub-bar-leader-text` on top) and, through `--pub-holo`, the KISLAP mark's text gradient with a white glow.
+- **Standings Bars** (`pub-bar` to `pub-bar-end`): violet gradients with white text (7:1 or better) for every team but the leader.
+- **Rays** (`--pub-ray-a`, `-b`, `-c`): pink, amber and cyan at 75% (35% in lilac) for the light burst.
+- **Pale Gold** (`pub-mini`, `pub-light-mini`): the leader bar's 4 px underline, the "+points" flag, the fresh-result dot, the gold band of the SEMS mark, the TV position and the focus ring (`--pub-focus`, also inside cards).
+- **Pill White** (`pub-pill-fill`, `pub-pill-text`): filled pills, the skip link, `::selection` and the curtain are white with night text; in lilac they are night with white text. `pub-on-ink` is the text on an ink-filled tag.
+- **Accent, live and movement** (`pub-accent`, `pub-live`, `pub-up`): cyan for the FAQ outline and the caret, rose for live and down (`pub-on-live` text on it), mint green for a team moving up.
+- **Lilac Theme** (`html[data-theme='light']`): the night becomes `pub-lilac-1` to `pub-lilac-3` under soft pink, cyan and violet glows. Cards are 90% white with night ink, bars `pub-light-bar` to `pub-light-bar-end`, the leader's bar `pub-light-bar-leader` night with white text, and the KISLAP mark a deep holographic gradient (magenta, amber, teal, violet). The focus ring is `pub-light-focus`.
 
 ### Named Rules
 
 **The One Gold Rule.** On staff surfaces gold marks the next thing to do on a working screen, and nothing else. Gold is a fill; gold text uses `accent-ink` or `accent-soft-ink`.
 
-**The Pale Gold Rule.** On the public pages `pub-mini` marks the leader and what just changed (the leader underline, the "+points" flag, the fresh dot, the TV position) and nothing else that could be read as a team colour. It is never body text; on the mint ground it is `#9a6a00`.
+**The Pale Gold Rule.** On the public pages `pub-mini` marks the leader and what just changed (the leader underline, the "+points" flag, the fresh dot, the TV position) and nothing else that could be read as a team colour. It is never body text; on the lilac ground it is `#9a6a00`.
 
-**The Green First Rule.** The public pages open on the green gradient whatever the device prefers; the mint theme appears only after the viewer chooses it, and the choice is remembered.
+**The Poster First Rule.** The poster is final for the public look (D270): where the score tracker reference and the poster differ, the poster wins. The public pages open on the purple night whatever the device prefers; the lilac theme appears only after the viewer chooses it, and the choice is remembered.
+
+**The One Burst Rule.** The light burst, the prism and the holographic gradient belong to the masthead, the KISLAP mark and the leader's bar. No other text is a gradient and nothing else glows.
 
 **The Field Rule.** The infield green is spent on the band and the field. Below it the ground is quiet; colour there is status, data or the one gold signal.
 
@@ -445,18 +465,19 @@ Replaces the public Infield colours (the NDDU green field, bib white plates and 
 
 ## Typography
 
-**Public Display Font:** Tinos (Liberation-metric serif, self-hosted woff2 at 400, 700, 400 italic and 700 italic, about 18 KB each, `resources/fonts/tinos-latin-*.woff2`, OFL in `Tinos-OFL.txt`, `font-display: swap`), with Georgia and Times New Roman as fallback. Public pages only.
+**Public Mark and Numeral Font:** Tinos (Liberation-metric serif, self-hosted woff2 at 400, 700, 400 italic and 700 italic, about 18 KB each, `resources/fonts/tinos-latin-*.woff2`, OFL in `Tinos-OFL.txt`, `font-display: swap`), with Georgia and Times New Roman as fallback. Public pages only.
 **Public Body Font:** DM Sans (variable, weights 400 to 700, `resources/fonts/dm-sans-latin-wght.woff2`, 36.9 KB, OFL in `DMSans-OFL.txt`, `font-display: swap`), with the system stack as fallback. Public pages only.
-**PWA Display Font:** Big Shoulders Display (variable, weights 100 to 900, `resources/fonts/big-shoulders-display-latin-wght.woff2`, 35.4 KB, OFL), loaded by `frontend/packages/ui/src/scoreboard.css` for both PWAs. It left the public pages in SEMS-74 (D263).
+**Condensed Display Font:** Big Shoulders Display (variable, weights 100 to 900, `resources/fonts/big-shoulders-display-latin-wght.woff2`, 35.4 KB, OFL), loaded by `frontend/packages/ui/src/scoreboard.css` for both PWAs and by `public-theme.css` for the public headings and the poster's caps lines (D270), preloaded on the public pages.
 **App Body Font:** the system stack (`system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif`) in both PWAs and on the error pages.
 **Panel Font:** Inter as bundled by Filament. The panels never call `Panel::font()`.
 
-**Character:** on the public pages, a bookish italic serif for headings and numbers against a clean geometric sans for everything read; in the PWAs, a condensed athletic numeral face over the phone's own text face. Scores, points, ranks and times use tabular figures on every surface (the whole `.pub-root` sets `tabular-nums`).
+**Character:** on the public pages, the poster's pairing: condensed grotesque caps for headings and the tagline, an ornamental serif for the KISLAP mark and the numbers, and a clean geometric sans for everything read; in the PWAs, a condensed athletic numeral face over the phone's own text face. Scores, points, ranks and times use tabular figures on every surface (the whole `.pub-root` sets `tabular-nums`).
 
 ### Hierarchy
 
-- **Public Display** (`pub-display`, Tinos 700 italic): the edition title on the standings card. TV mode sets it in `vh`.
-- **Public Headline** (`pub-headline`, Tinos 700 italic, balanced): section headings. `.pub-h3` is 1.375rem at 1.15 for steps and awards; result titles are 1.625rem; the curtain headline is `clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem)`; schedule events are 1.375rem.
+- **Poster Mark** (`pub-poster-mark`, Tinos 700 holographic, "’26" at 0.3em italic): the KISLAP mark in the masthead (3rem to 6.5rem in the compact schedule masthead). The tagline, "Vivomarista 2026" and the dates are Big Shoulders 700 caps.
+- **Public Display** (`pub-display`, Big Shoulders 800 caps): the edition title on the standings card. TV mode sets it in `vh`.
+- **Public Headline** (`pub-headline`, Big Shoulders 800 caps, balanced): section headings; `.pub-h3` stays Tinos 700 upright. `.pub-h3` is 1.375rem at 1.15 for steps and awards; result titles are 1.625rem; the curtain headline is `clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem)`; schedule events are 1.375rem.
 - **Public Numeral** (`pub-numeral`, Tinos 700 upright, tabular): lane points (1.75rem, 1.375rem on phones), lane ranks (3.25rem, 2.125rem on phones), schedule start times (2rem, 1.625rem on phones), the curtain countdown (1.5rem), place ranks, the clock and the TV slide numerals (4.6vh to 6.5vh).
 - **Public Meta** (Tinos italic, 0.875 to 1.25rem): the updated stamp, result meta, lane facts, the KISLAP line, the schedule note and the "vs" of a matchup.
 - **Public Body** (`pub-body`, DM Sans 400 to 500, 1rem at 1.5): running text, ledes at 1.0625rem held to 60ch, FAQ answers at 0.9375rem held to 65ch, nav links at 1.0625rem 500, team names on bars at 1rem 700.
@@ -469,9 +490,9 @@ Replaces the public Infield colours (the NDDU green field, bib white plates and 
 
 ### Named Rules
 
-**The Two Worlds Type Rule.** Tinos and DM Sans belong to the public pages, Big Shoulders Display to the two PWAs, Inter to the panels. None crosses over, and no other web font is loaded. The error pages load no font at all: Georgia italic stands in for Tinos.
+**The Two Worlds Type Rule.** Tinos and DM Sans belong to the public pages, Big Shoulders Display to the two PWAs and the public headings, Inter to the panels. Tinos and DM Sans never reach the panels or PWAs, and no other web font is loaded. The error pages load no font at all: Georgia italic stands in for Tinos.
 
-**The Italic Heading Rule.** Public headings are Tinos 700 italic; public numbers are Tinos 700 upright. A heading is never set in DM Sans, and points, ranks and times are never set in italic.
+**The Caps Heading Rule.** Public h1 and h2 headings are Big Shoulders 800 caps; public numbers are Tinos 700 upright. A heading is never set in DM Sans, and points, ranks and times are never set in italic.
 
 **The Tabular Rule.** Every score, point total, rank, gap and time uses tabular figures.
 
@@ -503,14 +524,14 @@ Rhythm comes from Tailwind's 4 px step in the kit (lane rows 12 by 16 px, cards 
 
 Staff surfaces are flat by default. Depth comes from the infield band against a quiet ground and from 1 px rules. Shadows exist in two places only: the kit's raised card variant, and dialogs and sheets. The panel top bar has its shadow removed.
 
-The public world floats: white cards lie on the gradient with one soft teal-tinted shadow, and small plates (step marks, the race chart frame) take a lower one. The masthead is the one frosted surface: 90% `--pub-solid` with a 12 px blur and 1.2 saturation, so the gradient shows through as the page scrolls under it.
+The public world floats: glass cards lie on the night with one deep violet shadow (white cards with a soft violet one in lilac), and small plates (step marks, the race chart frame) take a lower one. The masthead is the one frosted surface: 90% `--pub-solid` with a 12 px blur and 1.2 saturation, so the gradient shows through as the page scrolls under it.
 
 ### Shadow Vocabulary
 
 - **Card** (`box-shadow: 0 1px 2px var(--sems-shadow), 0 1px 3px var(--sems-shadow)`): kit `Card` with `variant="raised"` only. The default card is the lane variant with no shadow.
 - **Dialog** (`box-shadow: 0 12px 32px var(--sems-shadow), 0 2px 6px var(--sems-shadow)`): dialogs and sheets over the scrim.
-- **Public card** (`--pub-shadow`, `0 10px 40px rgb(0 40 40 / 0.18)`; mint `0 10px 40px rgb(0 60 50 / 0.12)`): the standings card, the TV controls, the TV partner and credit plates, and the error card.
-- **Public plate** (`--pub-shadow-low`, `0 4px 14px rgb(0 40 40 / 0.14)`; mint `0 4px 14px rgb(0 60 50 / 0.1)`): the race chart frame and the organisation step marks.
+- **Public card** (`--pub-shadow`, `0 14px 48px rgb(8 0 36 / 0.5)`; lilac `0 10px 40px rgb(60 20 120 / 0.14)`): the standings card, the TV controls, the TV partner and credit plates, and the error card.
+- **Public plate** (`--pub-shadow-low`, `0 4px 14px rgb(8 0 36 / 0.35)`; lilac `0 4px 14px rgb(60 20 120 / 0.1)`): the race chart frame and the organisation step marks.
 - **Leader underline** (`box-shadow: inset 0 -4px 0 var(--pub-mini)`): the leader's standings bar. An inset rule, not a lift.
 
 `--sems-shadow` is `rgb(17 24 39 / 0.14)` light and `rgb(0 0 0 / 0.5)` dark.
@@ -566,14 +587,15 @@ The judge app (`/judge`) left the infield in SEMS-50 for an arena scoreboard. Th
 - **Out of the scale.** Every criterion is scored on the event scale (0 to 10 in the demo), never out of its weight. Each plate carries a muted `/10` beside it, each criterion reads `Out of 10 · 30% of total`, and the sheet and one-entry headers say "Score every criterion out of 10, not out of its weight. The app applies the weights for you." The number comes from the scale maximum, not a constant.
 - **Layout.** From 1024 px the score sheet and the review are ruled tables in one panel with a scoreboard header strip (title, scale, `1/5 entries scored` with the gold bar). Below 1024 px each entry is its own panel: position, bib, name and total on top, then one labelled plate per criterion, two or three to a row, with no sideways scroll down to 320 px.
 
-### Public pages: the KISLAP green world (SEMS-74)
+### Public pages: the KISLAP prism night (SEMS-74, D270)
 
 Replaces the Infield public look, the SEMS-45 varsity programme with its track bend, bib race and podium steps (D263 to D269 in `docs/26-decisions.md`). The panels and both PWAs keep the infield world above. Every public value lives in `public-theme.css` and `schedule.css`.
 
-- **Buttons and pills.** `pub-button-pill` (filled `pub-pill-fill`) and `pub-button-outline` (2 px current-colour border), both full pills at least 2.75rem tall, DM Sans 700 0.9375rem. Hover lifts 2 px over 140 ms; press returns and scales to 0.98. Day and mode toggles are 1.5 px outlined pills that fill with `pub-pill-fill` when `aria-pressed`. Focus is a 3 px ring at 3 px offset in `pub-mini` on the green (`pub-light-focus` in mint) and `pub-focus-on-card` inside white cards.
+- **Buttons and pills.** `pub-button-pill` (filled `pub-pill-fill`) and `pub-button-outline` (2 px current-colour border), both full pills at least 2.75rem tall, DM Sans 700 0.9375rem. Hover lifts 2 px over 140 ms; press returns and scales to 0.98. Day and mode toggles are 1.5 px outlined pills that fill with `pub-pill-fill` when `aria-pressed`. Focus is a 3 px ring at 3 px offset in `pub-mini` on the night and in the glass cards (`pub-light-focus` in lilac).
 - **Tags.** Pills with a 1.5 px current-colour outline, DM Sans 700 0.75rem: final (ink fill), fresh "Just released" (live red fill), corrected (`pub-mini` outline).
 - **Live pill.** A 1.5 px ink-outlined pill, 2rem tall, with a 0.625rem dot: live red pulsing while polling is healthy, amber `#b7791f` when paused, soft ink otherwise.
-- **KISLAP '26 block (D264).** At the foot of the standings card's left column, under a 1 px ink rule: the prism (3.5rem), "KISLAP" in Tinos 700 1.75rem with "'26" raised in italic, the tagline in Tinos italic 0.9375rem held to 34ch, and the dates in DM Sans 700 0.8125rem. The prism's hue turns once every 14 s and stops under reduced motion. The poster is not used.
+- **Poster masthead (D270).** `KislapMasthead.vue` opens the standings and (compact) the schedule, outside `main` so the skip link passes it. It holds "Vivomarista 2026" at the top right, the burst (pink, amber and cyan conic slabs with a finer white ray layer, masked to a ring, a white core glow and a glass prism; the rays turn once every 180 s and stop under reduced motion), the KISLAP mark, the tagline held to 44ch and the dates at the bottom left. The rows align with the content column.
+- **KISLAP '26 block (D264, TV only).** In TV mode, at the foot of the standings card's left column, under a 1 px ink rule: the prism (3.5rem), "KISLAP" in Tinos 700 1.75rem with "'26" raised in italic, the tagline in Tinos italic 0.9375rem held to 34ch, and the dates in DM Sans 700 0.8125rem. The prism's hue turns once every 14 s and stops under reduced motion. The poster is not used.
 - **Results by place (D266).** Each released result hangs on a 1 px `pub-line` timeline with a white dot (a `pub-mini` dot with a 4 px pale gold ring when fresh): the event in Tinos italic 1.625rem, meta in soft Tinos italic, then a chart at most 24rem wide and 9.5rem tall on a 1 px floor where each place is a column `calc(0.375rem + var(--h) * 5.25rem)` tall, first in white and the rest in `pub-mini`, the rank above in Tinos and the team code below over a short team-colour stripe. The team name stays for screen readers.
 - **Race chart.** A white `pub-box` frame with the low shadow: team-colour lines 3 px over a 5 px ink casing at 55%, the leader's 5 over 8, a dashed ink cursor, 44 px day and mode pills above, and a readout of swatches, codes and Tinos points below.
 - **Organisations.** Four 5.75rem circular step marks (`#f4f4f1`, low shadow) on one 1 px rule, each with a Tinos italic step name and soft text; credits follow under a dashed rule with 3rem round logos.
@@ -584,13 +606,13 @@ Replaces the Infield public look, the SEMS-45 varsity programme with its track b
 
 ### Standings bars (signature, public page, D265)
 
-Five lanes on the standings card, 1.125rem apart, each a rank (Tinos 3.25rem) beside a track that opens on a 2 px `pub-ink-line` start line. In the track a bar holds the team logo (2.5rem white circle, 2rem on phones), the squad name (DM Sans 700) and the medals, and the points (Tinos 1.75rem with a small unit) sit in a fixed score column at the track's end. Under the bar a meta line in soft ink carries the gap (bold ink), lane facts in Tinos italic, and movement (green `#0a6b3a` up, live red down with the arrow turned).
+Five lanes on the standings card, 1.125rem apart, each a rank (Tinos 3.25rem) beside a track that opens on a 2 px `pub-ink-line` start line. In the track a bar holds the team logo (2.5rem white circle, 2rem on phones), the squad name (DM Sans 700) and the medals, and the points (Tinos 1.75rem with a small unit) sit in a fixed score column at the track's end. Under the bar a meta line in soft ink carries the gap (bold ink), lane facts in Tinos italic, and movement (`pub-up` up, live red down with the arrow turned).
 
-The bar's width is `calc(var(--pub-bar-min) + var(--p) * (100% - var(--pub-bar-min)))`: a fixed floor (`pub-bar-min`, 13.5rem) that always fits the logo and name, plus the team's share `--p` of the scale above the scale's low tick. The scale above the bars is offset by the same floor (`margin-left: var(--pub-bar-min)`, right margin the score column), so each centred tick (`left: calc(var(--q) * 100%)`, `translateX(-50%)`) sits exactly where a bar of that value ends. Phones hide the scale. The leader's bar is the near-black `pub-bar-leader` gradient with the 4 px `pub-mini` inset underline. A mystery team's bar is hatched `#2c4a52` and `#24404a` at 135 degrees behind a "?" logo. When a snapshot changes, the bar's width eases over 260 ms and a `pub-mini` "+points" pill rises from the bar end and fades (2.6 s). Empty standings draw five ghost lanes: faint Tinos ranks and quartered ink rules.
+The bar's width is `calc(var(--pub-bar-min) + var(--p) * (100% - var(--pub-bar-min)))`: a fixed floor (`pub-bar-min`, 13.5rem) that always fits the logo and name, plus the team's share `--p` of the scale above the scale's low tick. The scale above the bars is offset by the same floor (`margin-left: var(--pub-bar-min)`, right margin the score column), so each centred tick (`left: calc(var(--q) * 100%)`, `translateX(-50%)`) sits exactly where a bar of that value ends. Phones hide the scale. The leader's bar is the holographic `pub-bar-leader` gradient (night in lilac) with the 4 px `pub-mini` inset underline. A mystery team's bar is hatched `#3b2a6e` and `#33235f` at 135 degrees behind a "?" logo. When a snapshot changes, the bar's width eases over 260 ms and a `pub-mini` "+points" pill rises from the bar end and fades (2.6 s). Empty standings draw five ghost lanes: faint Tinos ranks and quartered ink rules.
 
 ### Schedule (public, D268)
 
-Day pills (1.25rem corners, 1.5 px white outline; the chosen day filled with pill ink) show the day in Tinos 700 1.25rem over the date. The day sits on a white `pub-schedule-card`; the team and category filters stay native selects, styled as white ink-outlined pills with an inline chevron. Each session is a ruled row (1 px `pub-ink-line`): the start in Tinos 700 2rem (soft when done), the event in Tinos italic 1.375rem with its label in DM Sans, the venue and meta in soft ink, then the status tags on the right. The Up next row takes a 10% `pub-accent` tint and the started row a 7% live red tint, both with 1.25rem corners and no rules beside them. Tags: done (faint outline, soft ink), started "Now" (live red fill), next (pill ink fill), rescheduled (amber outline `#9a5b00`, text `#7a4800`), closed (dashed outline). A two-team session is a matchup line on a 5% ink tint (1rem corners, at most 34rem): logo, code and squad, a Tinos italic "vs", the away side mirrored; a side not known yet is soft ink at 500 weight; done matchups desaturate their logos. No month calendar is drawn. A dashed rule closes the card above a Tinos italic note.
+Day pills (1.25rem corners, 1.5 px white outline; the chosen day filled with pill ink) show the day in Tinos 700 1.25rem over the date. The day sits on a white `pub-schedule-card`; the team and category filters stay native selects, styled as white ink-outlined pills with an inline chevron. Each session is a ruled row (1 px `pub-ink-line`): the start in Tinos 700 2rem (soft when done), the event in Tinos italic 1.375rem with its label in DM Sans, the venue and meta in soft ink, then the status tags on the right. The Up next row takes a 10% `pub-accent` tint and the started row a 7% live red tint, both with 1.25rem corners and no rules beside them. Tags: done (faint outline, soft ink), started "Now" (live red fill), next (pill ink fill), rescheduled (`--pub-warn` outline and text), closed (dashed outline). A two-team session is a matchup line on a 5% ink tint (1rem corners, at most 34rem): logo, code and squad, a Tinos italic "vs", the away side mirrored; a side not known yet is soft ink at 500 weight; done matchups desaturate their logos. No month calendar is drawn. A dashed rule closes the card above a Tinos italic note.
 
 ### TV mode and slideshow (public)
 
@@ -639,7 +661,7 @@ While a super administrator views SEMS as another staff account (D112), a solid 
 
 ### Error and wrong panel pages (SEMS-57, restyled in SEMS-74)
 
-The 403, 404, 419 and 500 pages and the wrong panel page (D113) share one self-contained layout with inline styles and no asset from the build manifest, so a 500 page never fails on a missing bundle (D269). The panels share the same pages. The body is the public gradient (the same five stops, fixed) on `pub-teal`, light only. A 3.5rem band in `pub-bar` teal carries the SEMS lockup (28 px), a 4 px `pub-mini` bar on top (the refused panel's accent on the wrong panel page) and two thin white rules along its foot. Below, one white card is centred: at most 32rem wide, 1.75rem radius, the public card shadow. It opens on a teal field crossed by a pair of 30% white rules that carries the page's sign: on an error page the code on a white plate (4px radius, 800-weight 2.75rem tabular digits); on the wrong panel page the refused panel's logo plate, a dashed arrow, and the viewer's own plate ringed in white and captioned "Your panel". Below the field: the heading in Georgia 700 italic (1.625rem, 1.875rem from 30rem), the message in soft ink, and the actions: one pill-ink filled pill with a trailing arrow, and on the wrong panel page an outlined "Sign out". Buttons stack full width on phones and sit in a row from 30rem. "Error <code>. Reference <request id>" closes the card in small type under a 1 px ink rule. Text is the system stack; no web font loads. Focus is a 3 px `pub-focus-on-card` outline at 2 px offset.
+The 403, 404, 419 and 500 pages and the wrong panel page (D113) share one self-contained layout with inline styles and no asset from the build manifest, so a 500 page never fails on a missing bundle (D269). The panels share the same pages. The body is the prism night (the magenta glow over the four night stops, fixed) on `pub-solid`, light only. A 3.5rem night band carries the public SEMS mark (`sems-public-mark.svg`, 28 px), a 4 px `pub-mini` bar on top (the refused panel's accent on the wrong panel page) and two thin white rules along its foot. Below, one white card is centred: at most 32rem wide, 1.75rem radius, the public card shadow. It opens on a night field crossed by a pair of 30% white rules that carries the page's sign: on an error page the code on a white plate (4px radius, 800-weight 2.75rem tabular digits); on the wrong panel page the refused panel's logo plate, a dashed arrow, and the viewer's own plate ringed in white and captioned "Your panel". Below the field: the heading in Georgia 700 italic (1.625rem, 1.875rem from 30rem), the message in soft ink, and the actions: one pill-ink filled pill with a trailing arrow, and on the wrong panel page an outlined "Sign out". Buttons stack full width on phones and sit in a row from 30rem. "Error <code>. Reference <request id>" closes the card in small type under a 1 px ink rule. Text is the system stack; no web font loads. Focus is a 3 px `pub-focus-on-card` outline at 2 px offset.
 
 ### Sync pill
 
@@ -647,7 +669,7 @@ One per PWA header: a 2 px soft badge at least 32 px tall with icon, words and t
 
 ### The SEMS mark (D48)
 
-The Segment S: the S of SEMS drawn as a scoreboard digit (it also reads as 5) from five bevelled segments, four in the body colour and the middle one gold. Path data has one source, `frontend/packages/ui/src/components/brand/artwork.ts` (`SEMS_MARK`, `SEMS_WORDMARK`); files in `public/images/brand/` (`sems-mark.svg`, `sems-lockup.svg`, `sems-lockup-dark.svg`, `og-sems.png`). What the artwork sets: body `#0B5D33` on light grounds and `#E8EDE9` (or the current text colour) on dark and green grounds; the middle segment gold in every version except the judge tile, where the tile is gold and the segment green; only the first S of the wordmark carries gold; the files keep 24 units above and below the artwork. Clear space, minimum size and a misuse list are not set: see `docs/16-ux-and-ui.md` and open item OI-89. The NDDU seal and the SSG, COA, TVP and JPG logos are organisation marks, never the SEMS mark; they appear on the public page, the panel logins and the panel header bands, and not in the volunteer or judge app.
+The Segment S: the S of SEMS drawn as a scoreboard digit (it also reads as 5) from five bevelled segments, four in the body colour and the middle one gold. Path data has one source, `frontend/packages/ui/src/components/brand/artwork.ts` (`SEMS_MARK`, `SEMS_WORDMARK`); files in `public/images/brand/` (`sems-mark.svg`, `sems-lockup.svg`, `sems-lockup-dark.svg`, `og-sems.png`). What the artwork sets: body `#0B5D33` on light grounds and `#E8EDE9` (or the current text colour) on dark and green grounds; the middle segment gold in every version except the judge tile, where the tile is gold and the segment green; only the first S of the wordmark carries gold; the files keep 24 units above and below the artwork. Clear space, minimum size and a misuse list are not set: see `docs/16-ux-and-ui.md` and open item OI-89. The public pages use the SEMS mark from the score tracker instead (D270): a hexagon S with a gold band between code brackets, traced into seven polygons (`Wordmark.vue`, `public/images/brand/sems-public-mark.svg`), the body in the current text colour and the band in `pub-mini`. The public favicon set uses the S alone on a rounded night tile (`sems-public-icon.svg`, `.ico` at 16, 32 and 48, `sems-public-apple-touch.png` at 180), and `og-sems-public.png` (1200 by 630) puts the full mark above KISLAP on a burst. The panels, PWAs and their favicons keep the Segment S. The NDDU seal and the SSG, COA, TVP and JPG logos are organisation marks, never the SEMS mark; they appear on the public page, the panel logins and the panel header bands, and not in the volunteer or judge app.
 
 ### Motion
 
@@ -664,10 +686,10 @@ Movement uses `transform`, `opacity`, `clip-path` and SVG `stroke-dashoffset`, a
 - **Do** spend staff gold (`lead`) on the next action only, with `lead-ink` on it.
 - **Do** separate list items with 1 px lane rules on every surface.
 - **Do** show a result's state with the three-checkpoint result path wherever that state is already on screen in the panels and the volunteer app.
-- **Do** build public surfaces from the `--pub-*` tokens in `public-theme.css`: the gradient field, white cards in `pub-ink`, Tinos italic headings, DM Sans text.
-- **Do** open the public pages on the green gradient whatever the device prefers, and switch to mint only on the viewer's choice.
+- **Do** build public surfaces from the `--pub-*` tokens in `public-theme.css`: the prism night, glass cards in `pub-ink`, Big Shoulders caps headings, Tinos numerals, DM Sans text.
+- **Do** check a public change against the poster first; it is final (D270). Open the public pages on the purple night whatever the device prefers, and switch to lilac only on the viewer's choice.
 - **Do** size a standings bar as `calc(var(--pub-bar-min) + var(--p) * (100% - var(--pub-bar-min)))` and offset its scale by the same floor; hide the scale on phones.
-- **Do** keep white public text on gradient stops at least as deep as `#0b7a6e`, `#13803f`, `#0e7a6c`, `#127f72` and `#0a6f66`, and soft text at `rgb(255 255 255 / 0.96)`.
+- **Do** keep public text at AA on the brightest glow (`#7643f4`): white, or soft text at `rgb(255 255 255 / 0.9)`.
 - **Do** keep text at 4.5:1 and UI parts at 3:1 in every theme, and add every new kit token pair to `frontend/packages/ui/src/tokens/tokens.test.ts`.
 - **Do** keep touch targets at 44 px (56 px for volunteer rank controls and large buttons, 48 px or 6vh for TV controls), body text at 16 px and inputs at 18 px on phones.
 - **Do** use tabular figures for scores, points, ranks, gaps and times.
@@ -679,9 +701,9 @@ Movement uses `transform`, `opacity`, `clip-path` and SVG `stroke-dashoffset`, a
 ### Don't:
 
 - **Don't** set text in raw gold or in SSG yellow on staff surfaces; use `accent-ink`, `accent-soft-ink` or the panel's ink. On the public pages `pub-mini` is never body text.
-- **Don't** bring bib plates, the race track, Big Shoulders Display or the NDDU green field back to the public pages, or Tinos and DM Sans into the panels and PWAs; load no other web font.
+- **Don't** bring bib plates, the race track, the Segment S or the NDDU green field back to the public pages, or Tinos and DM Sans into the panels and PWAs; load no other web font.
 - **Don't** colour a public standings bar by team; team colour is a stripe, a chart line or a swatch beside the code.
-- **Don't** blur any public surface but the masthead, and don't add glows or gradient text anywhere; on staff surfaces add no glass, gradients or coloured side stripes thicker than 1 px.
+- **Don't** blur any public surface but the nav and the glass cards, and don't add glows or gradient text beyond the One Burst Rule; on staff surfaces add no glass, gradients or coloured side stripes thicker than 1 px.
 - **Don't** add hard offset shadows on any surface.
 - **Don't** add eyebrow or kicker labels, uppercase letter-spaced micro labels, or section numbers.
 - **Don't** use emoji or Unicode glyphs as icons: lucide in the kit and PWAs, inline SVG on the public pages, Heroicons in Filament and the error pages.
