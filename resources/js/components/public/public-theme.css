@@ -88,7 +88,7 @@ html:has(.pub-root),
     );
     --pub-solid: #0b7a6e;
     --pub-text: #ffffff;
-    --pub-text-soft: rgb(255 255 255 / 0.86);
+    --pub-text-soft: rgb(255 255 255 / 0.96);
     --pub-line: rgb(255 255 255 / 0.5);
     --pub-ink: #06222b;
     --pub-ink-soft: #2c4a52;
@@ -96,8 +96,8 @@ html:has(.pub-root),
     --pub-card: rgb(255 255 255 / 0.9);
     --pub-card-solid: #ffffff;
     --pub-glass: rgb(255 255 255 / 0.08);
-    --pub-faq: rgb(255 255 255 / 0.14);
-    --pub-faq-item: rgb(255 255 255 / 0.16);
+    --pub-faq: rgb(6 34 43 / 0.12);
+    --pub-faq-item: rgb(6 34 43 / 0.22);
     --pub-bar: linear-gradient(90deg, #0b6f6c, #0d7f7c);
     --pub-bar-leader: linear-gradient(90deg, #06222b, #0b4a52);
     --pub-bar-text: #ffffff;
@@ -131,7 +131,7 @@ html[data-theme='light']:has(.pub-root),
     --pub-glass: rgb(255 255 255 / 0.55);
     --pub-faq: rgb(255 255 255 / 0.55);
     --pub-faq-item: rgb(255 255 255 / 0.85);
-    --pub-mini: #c98a0c;
+    --pub-mini: #9a6a00;
     --pub-pill-fill: #0b2a33;
     --pub-focus: #0a6f88;
     --pub-shadow: 0 10px 40px rgb(0 60 50 / 0.12);
@@ -648,10 +648,6 @@ html:has(.pub-root) {
     top: 0;
     left: calc(var(--q) * 100%);
     transform: translateX(-50%);
-}
-
-.pub-scale-mark:first-child {
-    transform: none;
 }
 
 .pub-lane-rank {
