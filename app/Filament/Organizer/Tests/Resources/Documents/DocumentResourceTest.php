@@ -9,7 +9,6 @@ use App\Filament\Organizer\Resources\Documents\Pages\ListDocuments;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
@@ -71,7 +70,7 @@ it('removes the temporary upload after a stored and after a refused PDF', functi
         ]);
 
     $bodies = array_filter(
-        FileUploadConfiguration::storage()->allFiles(FileUploadConfiguration::directory()),
+        Storage::disk('tmp-for-tests')->allFiles('livewire-tmp'),
         fn (string $path): bool => ! str_ends_with($path, '.json'),
     );
 
