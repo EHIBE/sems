@@ -227,7 +227,7 @@
     margin-top: 0.25rem;
     padding: 0.625rem 0.875rem;
     border-radius: 1rem;
-    background: rgb(6 34 43 / 0.05);
+    background: var(--pub-tint);
 }
 
 .sch-side {
@@ -297,7 +297,7 @@
     gap: 0.5rem;
     padding: 0.25rem 0.875rem 0.25rem 0.25rem;
     border-radius: var(--pub-pill);
-    background: rgb(6 34 43 / 0.05);
+    background: var(--pub-tint);
     color: var(--pub-ink);
     font-size: 0.875rem;
 }
@@ -332,7 +332,7 @@
 .sch-tag[data-state='started'] {
     border-color: var(--pub-live);
     background: var(--pub-live);
-    color: #ffffff;
+    color: var(--pub-on-live);
 }
 
 .sch-tag[data-state='next'] {
@@ -342,8 +342,8 @@
 }
 
 .sch-tag[data-state='rescheduled'] {
-    border-color: #9a5b00;
-    color: #7a4800;
+    border-color: var(--pub-warn);
+    color: var(--pub-warn);
 }
 
 .sch-tag[data-state='closed'] {
