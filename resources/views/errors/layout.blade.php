@@ -8,23 +8,23 @@
         <link rel="icon" href="{{ asset('images/brand/sems-public-icon.svg') }}?v=1" type="image/svg+xml" />
         <style>
             :root {
-                --sems-accent: #f8da8b;
-                --sems-infield: #0b6f6c;
+                --sems-accent: #ffd36e;
+                --sems-infield: #1d0b4d;
                 --sems-infield-ink: #ffffff;
-                --sems-infield-muted: #d5efe9;
+                --sems-infield-muted: #dcd0ff;
                 --sems-infield-line: rgb(255 255 255 / 0.3);
                 --sems-bib: #ffffff;
-                --sems-bib-ink: #06222b;
+                --sems-bib-ink: #1d0b4d;
                 --sems-page: #ffffff;
-                --sems-surface: #0b7a6e;
-                --sems-fg: #06222b;
-                --sems-fg-muted: #2c4a52;
-                --sems-border: rgb(6 34 43 / 0.16);
-                --sems-primary: #0b1f26;
-                --sems-primary-hover: #06222b;
+                --sems-surface: #2a0d63;
+                --sems-fg: #1d0b4d;
+                --sems-fg-muted: #4a3a75;
+                --sems-border: rgb(29 11 77 / 0.16);
+                --sems-primary: #1d0b4d;
+                --sems-primary-hover: #2a0d63;
                 --sems-primary-ink: #ffffff;
-                --sems-focus: #0a6f88;
-                --sems-plate-shadow: rgb(0 40 40 / 0.35);
+                --sems-focus: #6d28d9;
+                --sems-plate-shadow: rgb(8 0 36 / 0.45);
                 color-scheme: light;
             }
 
@@ -45,7 +45,7 @@
                 min-height: 100dvh;
                 display: flex;
                 flex-direction: column;
-                background: var(--sems-surface) linear-gradient(165deg, #0b7a6e 0%, #13803f 22%, #0e7a6c 48%, #127f72 72%, #0a6f66 100%) fixed;
+                background: radial-gradient(70% 45% at 50% 0%, rgb(132 8 146 / 0.85), transparent 70%) fixed, var(--sems-surface) linear-gradient(180deg, #3a0c6e 0%, #1e0f51 40%, #2b1259 68%, #4a169a 100%) fixed;
                 color: var(--sems-fg);
                 font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
                 font-size: 1rem;
@@ -54,8 +54,8 @@
             }
 
             ::selection {
-                background: #abd5bb;
-                color: #031f11;
+                background: #ffd36e;
+                color: #1d0b4d;
             }
 
             .sems-error-band {
@@ -295,7 +295,7 @@
             }
 
             .sems-error-button-secondary:hover {
-                background: rgb(6 34 43 / 0.06);
+                background: rgb(29 11 77 / 0.06);
             }
 
             .sems-error-button:focus-visible {
