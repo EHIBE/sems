@@ -47,7 +47,7 @@ A result has one path: volunteer or judge, then COA verification, then a delayed
 ## Brand Commitments
 
 - Name: "Scoring and Event Monitoring System", short name SEMS (D47). App names: "SEMS Volunteer" and "SEMS Judge".
-- Interface chrome is NDDU green and gold (D16, UX-05). Filament panels keep NDDU green `#0B5D33` as their primary colour. Each panel carries its organisation colour (a branding accent since SEMS-33) as a 4 px top bar and its organisation logo on a white bib plate in the green header band (UX-06).
+- Interface chrome is NDDU green and gold (D16, UX-05). Filament panels keep NDDU green `#0B5D33` as their primary colour. Each panel carries its organisation colour (a branding accent since SEMS-33) as a 4 px top bar and its organisation logo on a white bib plate in the green header band (UX-06). Since SEMS-74 the public pages have their own look: a green gradient by default and a pale mint light theme, Tinos italic headings, DM Sans text and the KISLAP '26 identity (D263, D264).
 - The NDDU seal and the SSG, COA, TVP and JPG logos are organisation marks with permission for use (OI-51, confirmed by the owner for the public page). They appear as organisation marks, never as the SEMS mark.
 - A SEMS mark of its own is the favicon, app icon, wordmark and panel brand (D48).
 - Voice: plain, direct and specific to intramurals, results and verification. No generic marketing copy.
