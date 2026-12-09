@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex" />
         <title>@yield('title') - SEMS</title>
-        <link rel="icon" href="{{ asset('favicon.svg') }}?v=3" type="image/svg+xml" />
+        <link rel="icon" href="{{ asset('images/brand/sems-public-icon.svg') }}?v=1" type="image/svg+xml" />
         <style>
             :root {
                 --sems-accent: #f8da8b;
@@ -352,7 +352,7 @@
         <x-filament-impersonate::banner />
 
         <header class="sems-error-band">
-            <img src="{{ asset('images/brand/sems-lockup-dark.svg') }}" alt="SEMS" width="82" height="28" />
+            <img src="{{ asset('images/brand/sems-public-mark.svg') }}" alt="SEMS" width="60" height="28" />
         </header>
 
         <main class="sems-error-main">
