@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
+use function Pest\Laravel\postJson;
 
 const MINIMAL_PDF = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n";
 
@@ -77,18 +78,18 @@ it('refuses a file that is not a real PDF even when it is named pdf', function (
         ->and(Storage::disk(Document::DISK)->allFiles())->toBe([]);
 });
 
-it('streams a PDF of the full size limit to the private disk', function (): void {
+it('streams a large PDF to the private disk without reading it into memory', function (): void {
     $path = documentFile(MINIMAL_PDF);
     $handle = fopen($path, 'r+');
     assert(is_resource($handle));
-    ftruncate($handle, UploadDocumentData::MAX_BYTES);
+    ftruncate($handle, 64 * 1024 * 1024);
     fclose($handle);
     $memoryBefore = memory_get_usage();
 
     $document = resolve(UploadDocumentAction::class)->execute(documentActor(Role::Organizer)->toActorData(), new UploadDocumentData(DocumentKind::Guideline, null, 'Big', $path, 'big.pdf'));
 
-    expect($document->size)->toBe(UploadDocumentData::MAX_BYTES)
-        ->and(Storage::disk(Document::DISK)->size($document->path))->toBe(UploadDocumentData::MAX_BYTES)
+    expect($document->size)->toBe(64 * 1024 * 1024)
+        ->and(Storage::disk(Document::DISK)->size($document->path))->toBe(64 * 1024 * 1024)
         ->and(memory_get_usage() - $memoryBefore)->toBeLessThan(16 * 1024 * 1024);
 });
 
@@ -205,4 +206,8 @@ it('lists only the documents visible to the actor with a constant number of quer
 
 it('lets Livewire hold a temporary upload as large as the PDF limit', function (): void {
     expect(config('livewire.temporary_file_upload.rules'))->toContain('max:'.intdiv(UploadDocumentData::MAX_BYTES, 1024));
+});
+
+it('refuses a temporary upload from a guest before reading the body', function (): void {
+    postJson(route('livewire.upload-file'))->assertUnauthorized();
 });

@@ -9,7 +9,7 @@ return [
         'disk' => env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK'),
         'rules' => ['required', 'file', 'max:'.intdiv(UploadDocumentData::MAX_BYTES, 1024)],
         'directory' => null,
-        'middleware' => null,
+        'middleware' => ['auth', 'throttle:10,1'],
         'preview_mimes' => [
             'png', 'gif', 'bmp', 'svg', 'wav', 'mp4',
             'mov', 'avi', 'wmv', 'mp3', 'm4a',
