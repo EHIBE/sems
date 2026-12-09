@@ -4,7 +4,7 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-958` |
+| Owns IDs | `CL-01` to `CL-959` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
 | Status | One section per ticket, A to Z and AA to AZ. Section AZ is SEMS-74, 2026-12-10. Section AY is SEMS-82, 2026-12-05. Section AX is SEMS-81, 2026-12-04. Section AW is SEMS-80, 2026-12-03. Section AV is SEMS-79, 2026-12-03. Section AU is SEMS-78, 2026-12-03. Section AT is SEMS-77, 2026-12-02. Section AS is SEMS-73, 2026-12-01. Section AR is SEMS-72, 2026-12-01. Section AQ is SEMS-71, 2026-11-30. Section AP is SEMS-70, 2026-11-30. Section AO is SEMS-69, 2026-11-29. Section AN is SEMS-68, 2026-11-29. Section AM is SEMS-67, 2026-11-28. Section AL is SEMS-66, 2026-11-27. Section AK is SEMS-65, 2026-11-27. Section AJ is SEMS-60, 2026-11-25. Section AI is SEMS-59, 2026-11-25. Section AH is SEMS-58, 2026-11-25. Section AG is SEMS-57, 2026-11-22. Section AF is SEMS-56, 2026-11-22. Section AE is SEMS-55, 2026-11-19. Section AD is SEMS-52, 2026-11-18. Section Z is SEMS-50, 2026-11-13. Section AA is SEMS-53, 2026-11-14. Section AB is SEMS-48 and section AC is SEMS-51, both 2026-11-15. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. Section Y is SEMS-49, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
@@ -1452,3 +1452,4 @@ SEMS-74 redesigns the public pages after the reference design and the KISLAP '26
 | CL-956 | Lift the soft text, FAQ rows and light gold to WCAG AA and centre every scale tick. Commit `39e7410c` | `resources/js/components` |
 | CL-957 | Docs: DESIGN.md records the new public world and PRODUCT.md notes it (D263 to D269). The ranking surface brief in the git-ignored `.impeccable` is replaced locally | `DESIGN.md`, `PRODUCT.md` |
 | CL-958 | Docs: this section | `docs/30-change-log.md` |
+| CL-959 | Test: read the Livewire test disk so the temporary PDF test catches a leak; proven to fail with the fix removed. Commit `c6df2d57` | `app/Filament/Organizer` |
