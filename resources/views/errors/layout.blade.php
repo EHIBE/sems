@@ -228,7 +228,7 @@
 
             .sems-error-heading {
                 margin: 0;
-                font-family: Tinos, Georgia, 'Times New Roman', serif;
+                font-family: Georgia, 'Times New Roman', serif;
                 font-size: 1.625rem;
                 font-style: italic;
                 line-height: 1.2;
