@@ -54,6 +54,19 @@ it('gives the same result when it runs twice and never changes an existing passw
         ->and(Venue::query()->count())->toBe(15);
 });
 
+it('keeps the teams and categories an organizer edited when it runs again', function (): void {
+    seed(ProductionSeeder::class);
+    Team::query()->firstOrFail()->update(['squad_name' => 'Renamed Squad']);
+    Category::query()->firstOrFail()->update(['name' => 'Renamed Category']);
+
+    seed(ProductionSeeder::class);
+
+    expect(Team::query()->where('squad_name', 'Renamed Squad')->count())->toBe(1)
+        ->and(Category::query()->where('name', 'Renamed Category')->count())->toBe(1)
+        ->and(Team::query()->count())->toBe(5)
+        ->and(Category::query()->count())->toBe(4);
+});
+
 it('refuses and writes nothing when no super administrator password is configured', function (): void {
     config(['sems.local_accounts.superadmin_password' => '']);
     $settings = Setting::query()->count();
