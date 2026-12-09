@@ -208,6 +208,6 @@ it('lets Livewire hold a temporary upload as large as the PDF limit', function (
     expect(config('livewire.temporary_file_upload.rules'))->toContain('max:'.intdiv(UploadDocumentData::MAX_BYTES, 1024));
 });
 
-it('refuses a temporary upload from a guest before reading the body', function (): void {
+it('refuses a temporary upload from a guest before storing anything', function (): void {
     postJson(route('livewire.upload-file'))->assertUnauthorized();
 });
