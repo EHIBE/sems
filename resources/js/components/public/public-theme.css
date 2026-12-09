@@ -177,11 +177,7 @@ html:has(.pub-root) {
     text-decoration-thickness: 1px;
 }
 
-.pub-root h1,
-.pub-root h2,
-.pub-root h3,
-.pub-root h4,
-.pub-root p {
+:where(.pub-root) :where(h1, h2, h3, h4, p) {
     margin: 0;
 }
 
@@ -309,7 +305,7 @@ html:has(.pub-root) {
     top: 0;
     z-index: 100;
     border-bottom: 1px solid var(--pub-line);
-    background: var(--pub-glass);
+    background: color-mix(in srgb, var(--pub-solid) 90%, transparent);
     backdrop-filter: blur(12px) saturate(1.2);
     -webkit-backdrop-filter: blur(12px) saturate(1.2);
     view-transition-name: pub-masthead;
@@ -1618,7 +1614,7 @@ html:has(.pub-root) {
     gap: 1.5vh 3vw;
 }
 
-.pub-tv .pub-wordmark {
+.pub-tv .pub-field .pub-wordmark {
     height: 4vh;
     color: var(--pub-ink);
 }
@@ -1819,8 +1815,8 @@ html:has(.pub-root) {
     flex: 1;
     flex-direction: column;
     justify-content: center;
-    gap: 5vh;
-    padding-top: 4vh;
+    gap: 3vh;
+    padding-top: 2.5vh;
 }
 
 .pub-slide-title {
@@ -1863,7 +1859,7 @@ html:has(.pub-root) {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 2.6fr);
     align-items: center;
     gap: 3vw;
-    padding: 2.4vh 0 2.4vh 3vw;
+    padding: 1.2vh 0 1.2vh 3vw;
     border-left: 1px solid var(--pub-line);
 }
 
@@ -1885,7 +1881,7 @@ html:has(.pub-root) {
 
 .pub-slide-event h3 {
     font-family: var(--pub-serif);
-    font-size: 5vh;
+    font-size: 4.2vh;
     font-style: italic;
     font-weight: 700;
     line-height: 1.05;
@@ -1919,7 +1915,7 @@ html:has(.pub-root) {
     grid-template-columns: auto auto minmax(0, 1fr);
     align-items: center;
     gap: 1.2vw;
-    padding: 1.6vh 1.6vw;
+    padding: 1vh 1.4vw;
     border-radius: 2.4vh;
     background: var(--pub-card);
     color: var(--pub-ink);
@@ -1946,9 +1942,9 @@ html:has(.pub-root) {
     justify-items: start;
     gap: 0.8vh;
     min-width: 0;
-    font-size: 2.4vh;
+    font-size: 2.2vh;
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.1;
 }
 
 .pub-slide-team .pub-bib {
