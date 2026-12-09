@@ -90,10 +90,11 @@ describe('LandingPage', () => {
         );
     });
 
-    it('shows the KISLAP 26 event identity in the standings card', async () => {
+    it('opens the page with the KISLAP 26 poster masthead', async () => {
         const markup = await render(snapshotFixture());
 
-        expect(markup).toContain('pub-prism');
+        expect(markup).toContain('pub-burst-prism');
+        expect(markup).toContain('Vivomarista 2026');
         expect(markup).toContain(
             'Kindling the Marist spirit, radiating hope through a prism of unity',
         );

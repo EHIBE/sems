@@ -36,6 +36,7 @@ import { useSlideshow } from '@/components/public/useSlideshow';
 import { useSnapshotPolling } from '@/components/public/useSnapshotPolling';
 import { useTheme } from '@/components/public/useTheme';
 import { schedule } from '@/routes';
+import KislapMasthead from '@/components/public/KislapMasthead.vue';
 import Wordmark from '@/components/public/Wordmark.vue';
 import { DEFAULT_PAGE_BRANDING, type PageBranding } from './branding';
 import { EVENT_IDENTITY, NAV_LINKS } from './content';
@@ -339,6 +340,7 @@ onBeforeUnmount(() => {
             @toggle-tv="setTv(true)"
         />
         <MaintenanceBanner :text="maintenance" />
+        <KislapMasthead v-if="!tv" />
 
         <main id="content" tabindex="-1">
             <Transition name="pub-slide">
@@ -398,7 +400,7 @@ onBeforeUnmount(() => {
                                 <span class="sr-only">Time now </span
                                 >{{ clock }}
                             </p>
-                            <div class="pub-kislap">
+                            <div v-if="tv" class="pub-kislap">
                                 <span class="pub-prism" aria-hidden="true"
                                     ><span></span
                                 ></span>
