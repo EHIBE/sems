@@ -9,7 +9,11 @@ defineEmits<{
 </script>
 
 <template>
-    <button type="button" class="pub-button" @click="$emit('toggle')">
+    <button
+        type="button"
+        class="pub-button pub-pill-filled"
+        @click="$emit('toggle')"
+    >
         <svg
             v-if="isDark"
             width="20"

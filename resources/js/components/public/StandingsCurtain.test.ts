@@ -262,13 +262,13 @@ describe('the curtain on the page', () => {
 });
 
 describe('mystery bibs', () => {
-    it('draws a mystery bib in every anonymous lane, with no team code, name or colour', async () => {
+    it('draws a mystery bar in every anonymous lane, with no team code, name or colour', async () => {
         const markup = await render(Leaderboard, {
             rows: anonymousRows(),
             movement: {},
         });
 
-        expect(markup.match(/pub-bib-mystery/g)).toHaveLength(5);
+        expect(markup.match(/data-mystery/g)).toHaveLength(5);
         expect(markup.match(/Mystery team/g)).toHaveLength(5);
         expect(markup).not.toContain('data-code=');
 

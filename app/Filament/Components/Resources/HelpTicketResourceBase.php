@@ -51,7 +51,7 @@ abstract class HelpTicketResourceBase extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return HelpTicket::visibleToQuery(parent::getEloquentQuery(), PanelActor::current());
+        return HelpTicket::withReplierNameQuery(HelpTicket::visibleToQuery(parent::getEloquentQuery(), PanelActor::current()));
     }
 
     public static function table(Table $table): Table

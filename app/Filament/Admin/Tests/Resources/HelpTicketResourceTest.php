@@ -8,6 +8,7 @@ use App\Features\Settings\Models\HelpTicket;
 use App\Filament\Admin\Resources\HelpDesk\Pages\ListHelpTickets as AdminListHelpTickets;
 use App\Filament\Organizer\Resources\HelpDesk\Pages\ListHelpTickets as OrganizerListHelpTickets;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
@@ -42,4 +43,38 @@ it('lets staff open a ticket and see only their own with the reply', function ()
         ->assertNotified();
 
     expect(HelpTicket::query()->where('requester_id', $organizer->id)->count())->toBe(2);
+});
+
+it('shows which admin answered each ticket to admins and to the requester', function (): void {
+    $admin = User::factory()->admin()->create(['name' => 'Desk Admin']);
+    $formerAdmin = User::factory()->admin()->create(['name' => 'Gone Admin']);
+    $organizer = User::factory()->organizer()->create();
+    $answered = HelpTicket::factory()->answered()->create(['requester_id' => $organizer->id, 'replied_by' => $admin->id]);
+    $byFormerAdmin = HelpTicket::factory()->answered()->create(['requester_id' => $organizer->id, 'replied_by' => $formerAdmin->id]);
+    $open = HelpTicket::factory()->create(['requester_id' => $organizer->id]);
+    $formerAdmin->delete();
+
+    Filament::setCurrentPanel('admin');
+    actingAs($admin);
+    Livewire::test(AdminListHelpTickets::class)
+        ->assertTableColumnStateSet('replier_name', 'Desk Admin', $answered)
+        ->assertTableColumnStateSet('replier_name', 'Former admin', $byFormerAdmin)
+        ->assertTableColumnStateSet('replier_name', 'Not answered yet', $open);
+
+    Filament::setCurrentPanel('organizer');
+    actingAs($organizer);
+    Livewire::test(OrganizerListHelpTickets::class)
+        ->assertTableColumnStateSet('replier_name', 'Desk Admin', $answered)
+        ->assertDontSee($admin->email);
+});
+
+it('reads the answering admin names in the same query as the tickets', function (): void {
+    $admin = User::factory()->admin()->create();
+    HelpTicket::factory()->answered()->count(5)->create(['replied_by' => $admin->id]);
+
+    DB::enableQueryLog();
+    $labels = HelpTicket::withReplierNameQuery(HelpTicket::query())->get()->map(fn (HelpTicket $ticket): string => $ticket->answeredByLabel());
+
+    expect(DB::getQueryLog())->toHaveCount(1)
+        ->and($labels->unique()->all())->toBe([$admin->name]);
 });

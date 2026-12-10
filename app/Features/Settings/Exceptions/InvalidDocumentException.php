@@ -32,7 +32,7 @@ final class InvalidDocumentException extends ProblemException
 
     public static function tooLarge(): self
     {
-        return new self('The PDF is larger than 20 MB.', ProblemType::PayloadTooLarge);
+        return new self(sprintf('The PDF is larger than %d MB.', UploadDocumentData::MAX_MEGABYTES), ProblemType::PayloadTooLarge);
     }
 
     public static function notFound(): self

@@ -60,6 +60,26 @@ it('refuses and stores nothing for a non PDF upload', function (): void {
     expect(Document::query()->count())->toBe(0);
 });
 
+it('removes the temporary upload after a stored and after a refused PDF', function (string $content): void {
+    actingAs(User::factory()->organizer()->create());
+
+    Livewire::test(ListDocuments::class)
+        ->callAction('upload', [
+            'title' => 'Event schedule',
+            'file' => UploadedFile::fake()->createWithContent('schedule.pdf', $content),
+        ]);
+
+    $bodies = array_filter(
+        Storage::disk('tmp-for-tests')->allFiles('livewire-tmp'),
+        fn (string $path): bool => ! str_ends_with($path, '.json'),
+    );
+
+    expect($bodies)->toBe([]);
+})->with([
+    'stored' => "%PDF-1.4\n%%EOF\n",
+    'refused' => 'plain text',
+]);
+
 it('deletes a guideline from the table', function (): void {
     actingAs(User::factory()->organizer()->create());
     $document = Document::factory()->create();

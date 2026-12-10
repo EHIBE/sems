@@ -67,8 +67,38 @@ describe('LandingPage', () => {
         const markup = await render(snapshotFixture());
 
         expect(markup).toContain('COA alone verifies it');
-        expect(markup).toContain('120 minutes by default');
-        expect(markup).toContain('which SSG can change');
+        expect(markup).toContain('only after the release delay SSG sets');
+        expect(markup).not.toContain('120 minutes');
+    });
+
+    it('names the release delay the edition uses', async () => {
+        const markup = await renderToString(
+            createSSRApp(LandingPage, {
+                initial: parseSnapshot(snapshotFixture()),
+                endpoint: '/board/standings.json',
+                branding: ndduBranding(),
+                now: Date.parse('2026-12-14T16:10:00+08:00'),
+                releaseDelayMinutes: 45,
+            }),
+        );
+
+        expect(markup).toContain(
+            'only after a release delay of 45 minutes, which SSG sets',
+        );
+        expect(markup).toContain(
+            'The delay is 45 minutes for now, set by SSG.',
+        );
+    });
+
+    it('opens the page with the KISLAP 26 poster masthead', async () => {
+        const markup = await render(snapshotFixture());
+
+        expect(markup).toContain('pub-burst-prism');
+        expect(markup).toContain('Vivomarista 2026');
+        expect(markup).toContain(
+            'Kindling the Marist spirit, radiating hope through a prism of unity',
+        );
+        expect(markup).toContain('datetime="2026-12-14"');
     });
 
     it('takes every organisation name, label and logo from the branding', async () => {
@@ -140,10 +170,10 @@ describe('LandingPage', () => {
         expect(markup).toContain('pub-empty-lanes');
     });
 
-    it('places each bib along its lane by its share of the leader points', async () => {
+    it('sizes each standings bar by its share of the leader points', async () => {
         const markup = await render(snapshotFixture());
 
-        expect(markup).toContain('pub-bibplate');
+        expect(markup).toContain('pub-lane-bar');
         expect(markup).toContain('--p:1.0000');
         expect(markup).toContain('--p:0.9741');
     });

@@ -61,7 +61,7 @@ function current(link: NavLink): 'location' | 'page' | undefined {
                 <button
                     v-if="hasTvMode"
                     type="button"
-                    class="pub-button pub-only-wide"
+                    class="pub-button pub-pill-outline pub-only-wide"
                     aria-pressed="false"
                     @click="$emit('toggleTv')"
                 >

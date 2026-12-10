@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 
-const OG_IMAGE_PATH = '/images/brand/og-sems.png';
+const OG_IMAGE_PATH = '/images/brand/og-sems-public.png';
 
 defineProps<{
     title: string;
@@ -53,7 +53,7 @@ const ogImage = absoluteUrl(OG_IMAGE_PATH);
         <meta
             head-key="og:image:alt"
             property="og:image:alt"
-            content="SEMS, the Scoring and Event Monitoring System"
+            content="The SEMS mark above KISLAP ‘26 and the tagline on a purple prism burst"
         />
         <meta head-key="twitter:card" name="twitter:card" content="summary" />
         <meta head-key="twitter:title" name="twitter:title" :content="title" />

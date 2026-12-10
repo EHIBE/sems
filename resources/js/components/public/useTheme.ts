@@ -24,7 +24,6 @@ export interface ThemeDependencies {
     storage?: () => ThemeStorage;
     root?: () => ThemeRoot;
     metas?: () => Iterable<ThemeColorMeta>;
-    prefersDark?: () => boolean;
 }
 
 export interface Theme {
@@ -51,11 +50,8 @@ function browserMetas(): Iterable<ThemeColorMeta> {
 
 export function useTheme(dependencies: ThemeDependencies = {}): Theme {
     const choice = ref<ThemeChoice | null>(null);
-    const systemDark = ref(false);
 
-    const effective = computed<ThemeChoice>(
-        () => choice.value ?? (systemDark.value ? 'dark' : 'light'),
-    );
+    const effective = computed<ThemeChoice>(() => choice.value ?? 'dark');
     const isDark = computed(() => effective.value === 'dark');
 
     function storage(): ThemeStorage | null {
@@ -63,18 +59,6 @@ export function useTheme(dependencies: ThemeDependencies = {}): Theme {
             return (dependencies.storage ?? browserStorage)();
         } catch {
             return null;
-        }
-    }
-
-    function readSystem(): boolean {
-        try {
-            return (
-                dependencies.prefersDark ??
-                (() =>
-                    window.matchMedia('(prefers-color-scheme: dark)').matches)
-            )();
-        } catch {
-            return false;
         }
     }
 
@@ -100,7 +84,6 @@ export function useTheme(dependencies: ThemeDependencies = {}): Theme {
     }
 
     function restore(): void {
-        systemDark.value = readSystem();
         choice.value = readStored();
 
         if (choice.value !== null) {

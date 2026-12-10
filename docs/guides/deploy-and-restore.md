@@ -50,6 +50,13 @@ Before you start, the release must contain the built frontends: `public/build`, 
 4. After the deploy, revoke UPDATE and DELETE on `audit_log` from the app's database user.
 5. Make sure the queue workers run. Backups already hold the uploaded documents.
 
+## Once, for the SEMS-74 release
+
+1. On an empty production database, put `SEMS_SUPERADMIN_PASSWORD` in `shared/.env` and run `php artisan db:seed --class=ProductionSeeder --force --no-interaction` once. It seeds the super admin, the branding, the teams, the categories and the venues, nothing else. Running it again changes nothing.
+2. Set the PHP-FPM upload limits for 256 MB PDFs and reload PHP-FPM: `upload_max_filesize=256M`, `post_max_size=260M`, `max_input_time=300`, `max_execution_time=300` (OI-321).
+3. The new `deploy/nginx/sems.conf` allows 260 MB only on the Livewire upload path. Copy it to the host and reload nginx.
+4. Behind the Cloudflare proxy keep PDFs under 100 MB (OI-327).
+
 ## Roll back
 
 1. Decide whether the failed release changed the database. The rollback script does not touch the database.
@@ -76,7 +83,7 @@ Write down how long the restore took. Nobody knows yet, and the event-day recove
 
 Jenkins builds and runs `https://test.sems-nddu.site` in one Docker container whenever `testing` changes. Nobody deploys it by hand. Check it after the first deploy and after any change to Jenkins or the host nginx:
 
-- [ ] The secrets in the `Jenkinsfile` are test-only values, never reused on staging or production (D100, OI-193).
+- [ ] The secrets in the `Jenkinsfile` are test-only values, never reused on staging or production (D100, OI-193). Move them into Jenkins credentials and rotate them (OI-323).
 - [ ] The `Jenkinsfile` has `APP_ENV=local`, `APP_DEBUG=false` (D97), `APP_URL=https://test.sems-nddu.site` with no trailing slash, no `ASSET_URL`, `TRUSTED_PROXIES=172.16.0.0/12` and `SESSION_SECURE_COOKIE=true`, `SESSION_EXPIRE_ON_CLOSE=true` (D125).
 - [ ] The host nginx proxies to port `14004` and sends `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Port` and `X-Forwarded-Proto` (OI-195). No Cloudflare is in front. If one is ever added, its SSL/TLS mode is Full or Full (strict), never Flexible.
 - [ ] The container runs `optimize` and `filament:optimize` on every boot. On a host without the container, run `php artisan optimize:clear`, then `php artisan optimize` and `php artisan filament:optimize`, and restart PHP-FPM and the queue worker.

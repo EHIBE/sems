@@ -3,11 +3,17 @@ import { computed } from 'vue';
 import type { PageBranding } from './branding';
 import { credits, resultPath, verificationSentence } from './content';
 
-const props = defineProps<{
-    branding: PageBranding;
-}>();
+const props = withDefaults(
+    defineProps<{
+        branding: PageBranding;
+        releaseDelayMinutes?: number | null;
+    }>(),
+    { releaseDelayMinutes: null },
+);
 
-const sentence = computed(() => verificationSentence(props.branding));
+const sentence = computed(() =>
+    verificationSentence(props.branding, props.releaseDelayMinutes),
+);
 const steps = computed(() => resultPath(props.branding));
 const people = computed(() => credits(props.branding));
 </script>
@@ -24,10 +30,6 @@ const people = computed(() => credits(props.branding));
             </h2>
             <p class="pub-lede">{{ sentence }}</p>
             <div class="pub-path-wrap">
-                <span class="pub-baton" aria-hidden="true"
-                    ><span class="pub-baton-run"
-                        ><span class="pub-baton-dot"></span></span
-                ></span>
                 <ol class="pub-path" aria-label="The path of a result">
                     <li v-for="step in steps" :key="step.key" class="pub-step">
                         <span class="pub-step-mark">

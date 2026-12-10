@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-864` |
+| Owns IDs | `CL-01` to `CL-965` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to Z and AA to AX. Section AX is SEMS-81, 2026-12-04. Section AW is SEMS-80, 2026-12-03. Section AV is SEMS-79, 2026-12-03. Section AU is SEMS-78, 2026-12-03. Section AT is SEMS-77, 2026-12-02. Section AS is SEMS-73, 2026-12-01. Section AR is SEMS-72, 2026-12-01. Section AQ is SEMS-71, 2026-11-30. Section AP is SEMS-70, 2026-11-30. Section AO is SEMS-69, 2026-11-29. Section AN is SEMS-68, 2026-11-29. Section AM is SEMS-67, 2026-11-28. Section AL is SEMS-66, 2026-11-27. Section AK is SEMS-65, 2026-11-27. Section AJ is SEMS-60, 2026-11-25. Section AI is SEMS-59, 2026-11-25. Section AH is SEMS-58, 2026-11-25. Section AG is SEMS-57, 2026-11-22. Section AF is SEMS-56, 2026-11-22. Section AE is SEMS-55, 2026-11-19. Section AD is SEMS-52, 2026-11-18. Section Z is SEMS-50, 2026-11-13. Section AA is SEMS-53, 2026-11-14. Section AB is SEMS-48 and section AC is SEMS-51, both 2026-11-15. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. Section Y is SEMS-49, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to Z and AA to AZ. Section AZ is SEMS-74, 2026-12-10. Section AY is SEMS-82, 2026-12-05. Section AX is SEMS-81, 2026-12-04. Section AW is SEMS-80, 2026-12-03. Section AV is SEMS-79, 2026-12-03. Section AU is SEMS-78, 2026-12-03. Section AT is SEMS-77, 2026-12-02. Section AS is SEMS-73, 2026-12-01. Section AR is SEMS-72, 2026-12-01. Section AQ is SEMS-71, 2026-11-30. Section AP is SEMS-70, 2026-11-30. Section AO is SEMS-69, 2026-11-29. Section AN is SEMS-68, 2026-11-29. Section AM is SEMS-67, 2026-11-28. Section AL is SEMS-66, 2026-11-27. Section AK is SEMS-65, 2026-11-27. Section AJ is SEMS-60, 2026-11-25. Section AI is SEMS-59, 2026-11-25. Section AH is SEMS-58, 2026-11-25. Section AG is SEMS-57, 2026-11-22. Section AF is SEMS-56, 2026-11-22. Section AE is SEMS-55, 2026-11-19. Section AD is SEMS-52, 2026-11-18. Section Z is SEMS-50, 2026-11-13. Section AA is SEMS-53, 2026-11-14. Section AB is SEMS-48 and section AC is SEMS-51, both 2026-11-15. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. Section Y is SEMS-49, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -1405,3 +1405,57 @@ SEMS-82 builds what the 2026-12-03 meeting with COA and SSG asked for and the ow
 | CL-913 | Docs: VAPID, mail, triggers, grants, help desk runbook, training, glossary and reference data | `docs/19`, `docs/23`, `docs/24`, `docs/28`, `docs/29` |
 | CL-914 | Docs: the guides, the workflow video script and the task index | `docs/guides`, `docs/README.md` |
 | CL-915 | Docs: status of the 2026-12-03 register rows done in SEMS-82 (local file, `docs/meeting-notes` is git-ignored) | `docs/meeting-notes` |
+
+## AZ. SEMS-74 Public redesign
+
+SEMS-74 redesigns the public pages after the reference design and the KISLAP '26 poster, adds the help desk "Answered by" column, the production seeder and 256 MB PDF uploads, and fixes what the audit and the security review confirmed in that code. Decisions D260 to D269, open items OI-321 to OI-331.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-919 | Read the answering admin name with each help ticket. Commit `d76099ad` | `app/Features/Settings` |
+| CL-920 | Show the answering admin on help desk tickets. Commit `839fb47b` | `app/Features/Settings`, `app/Filament/Components` |
+| CL-921 | Test: cover the answering admin, an unanswered ticket and a former admin. Commit `0165ac61` | `app/Filament/Admin` |
+| CL-922 | Add a production seeder for the VIVOMARISTA baseline. Commit `8ff580f2` | `database/seeders` |
+| CL-923 | Test: prove the production seeder is idempotent and refuses without a password. Commit `a5f351e4` | `tests/Feature` |
+| CL-924 | Build: seed the production baseline on the first boot of a production container. Commit `c26f0bd0` | `deploy/docker` |
+| CL-925 | Chore: ignore the VIVOMARISTA poster sources. Commit `f3f0ebdf` | `.gitignore` |
+| CL-926 | Perf: stream uploaded PDF documents to the private disk instead of memory. Commit `d633aeea` | `app/Features/Settings`, `app/Filament/Components` |
+| CL-927 | Let Livewire accept temporary uploads up to the PDF limit. Commit `884eb238` | `app/Features/Settings`, `config/livewire.php` |
+| CL-928 | Build: allow 260 MB bodies only on the container upload path. Commit `4cb25f29` | `deploy/docker` |
+| CL-929 | Build: allow 260 MB bodies only on the host upload path. Commit `8f62dcde` | `deploy/nginx` |
+| CL-930 | Build: raise the PHP upload and request time limits for large PDFs. Commit `dc72579b` | `Dockerfile` |
+| CL-931 | Build: self-host the Tinos and DM Sans latin fonts with their licences. Commit `1cba7b63` | `resources/fonts` |
+| CL-932 | Hand the ranking page the release delay of the released edition. Commit `6c1b5fd7` | `app/Features/PublicRanking` |
+| CL-933 | Open the public pages on the green theme until the viewer chooses. Commit `933954ae` | `resources/js/components` |
+| CL-934 | Draw the standings as bars sized from the scale floor. Commit `32b256ed` | `resources/js/components` |
+| CL-935 | Chart each released result by place. Commit `81fc1ca2` | `resources/js/components` |
+| CL-936 | Name the release delay the edition uses and show the KISLAP identity. Commit `8a4d39e6` | `resources/js/components`, `resources/js/pages` |
+| CL-937 | Style: turn the TV and theme buttons into outline and filled pills. Commit `dba54f38` | `resources/js/components` |
+| CL-938 | Style: restyle the public pages on the green and mint themes with Tinos and DM Sans. Commit `ceb0199c` | `resources/js/components` |
+| CL-939 | Build: preload the headline fonts and match the theme colour bar. Commit `26a357c5` | `resources/views`, `vite.config.ts` |
+| CL-940 | Style: set the schedule on a day card with pill days and status tags. Commit `2a31688e` | `resources/js/components` |
+| CL-941 | Style: carry the green world and serif headline onto the error pages. Commit `fdd33e28` | `resources/views/errors` |
+| CL-942 | Style: draw the page progress bar in the pill ink. Commit `dcb66b7d` | `resources/js` |
+| CL-943 | Take the public theme colour bar from the public palette, not the PWA infield. Commit `10c0b706` | `frontend/packages`, `resources/views` |
+| CL-944 | Accept Livewire temporary uploads only from signed-in staff. Commit `145b0f30` | `app/Features/Settings`, `config/livewire.php` |
+| CL-945 | Remove the temporary PDF once the document upload ends. Commit `8bf3bdab` | `app/Filament/Components`, `app/Filament/Organizer` |
+| CL-946 | Keep edited teams and categories when the production seeder runs again. Commit `66e53197` | `database/seeders`, `tests/Feature` |
+| CL-947 | Style: name only installed serif faces on the error pages. Commit `94a95cfb` | `resources/views/errors` |
+| CL-948 | Keep the nav readable over the card and fit the TV slides. Commit `7505fd4d` | `resources/js/components` |
+| CL-949 | Test: name the guest upload test by what it proves. Commit `0cadcedf` | `app/Features/Settings` |
+| CL-950 | Docs: record decisions D260 to D269. Commit `7f8b8329` | `docs/26-decisions.md` |
+| CL-951 | Docs: add open items OI-321 to OI-331 from the audit and the merge. Commit `b2cc7a50` | `docs/27-open-items.md` |
+| CL-952 | Docs: describe the redesigned public pages and the release delay prop. Commit `3a1d3599` | `docs/14-public-ranking.md`, `docs/16-ux-and-ui.md` |
+| CL-953 | Docs: add the temporary upload control SEC-32 and abuse case AB155. Commit `2df9138f` | `docs/17-security.md` |
+| CL-954 | Docs: document the fonts, upload limits, production seed and runbook steps. Commit `4f9c7913` | `docs/06-tech-stack.md`, `docs/19-infrastructure-and-deployment.md`, `docs/23-runbook.md` and more |
+| CL-955 | Docs: add the release steps to the deploy guide and the task index row. Commit `672240b7` | `docs/README.md`, `docs/guides` |
+| CL-956 | Lift the soft text, FAQ rows and light gold to WCAG AA and centre every scale tick. Commit `39e7410c` | `resources/js/components` |
+| CL-957 | Docs: DESIGN.md records the new public world and PRODUCT.md notes it (D263 to D269). The ranking surface brief in the git-ignored `.impeccable` is replaced locally | `DESIGN.md`, `PRODUCT.md` |
+| CL-958 | Docs: this section | `docs/30-change-log.md` |
+| CL-959 | Test: read the Livewire test disk so the temporary PDF test catches a leak; proven to fail with the fix removed. Commit `c6df2d57` | `app/Filament/Organizer` |
+| CL-960 | Feat: the public pages carry the score tracker's SEMS mark in the nav, footer and TV, plus a public favicon set and share image; panels and PWAs keep the Segment S (D270). Commit `f6d223d3` | `public/images/brand`, `resources/views`, `resources/js/components/public` |
+| CL-961 | Style: the public field becomes the poster's purple prism night with glass cards, a holographic leader bar, Big Shoulders caps headings and a lilac light theme (D270). Commit `2b907a65` | `resources/js/components/public/public-theme.css`, `resources/js/components/schedule/schedule.css`, `resources/views/app.blade.php` |
+| CL-962 | Feat: the KISLAP poster masthead opens the standings and, compact, the schedule; the in-card KISLAP block stays for TV only (D270). Commit `2b5cbdf6` | `resources/js/components/public/KislapMasthead.vue`, `resources/js/components/landing`, `resources/js/components/schedule` |
+| CL-963 | Style: the error pages move to the purple poster ground and the public mark (D270). Commit `f8bee593` | `resources/views/errors/layout.blade.php` |
+| CL-964 | Fix: the share image uses the apostrophe in "’26". Commit `d8f03fb8` | `public/images/brand/og-sems-public.png` |
+| CL-965 | Docs: DESIGN.md, D270 and this section record the poster world | `DESIGN.md`, `docs/26-decisions.md`, `docs/30-change-log.md` |

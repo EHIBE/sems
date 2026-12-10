@@ -42,6 +42,10 @@ trait HelpTicketTableTrait
                 ->limit(80)
                 ->wrap()
                 ->visibleFrom('md'),
+            TextColumn::make('replier_name')
+                ->label('Answered by')
+                ->state(fn (HelpTicket $record): string => $record->answeredByLabel())
+                ->icon(Heroicon::OutlinedUserCircle),
             TextColumn::make('created_at')
                 ->label('Opened at ('.$timezone.')')
                 ->dateTime('Y-m-d H:i', $timezone)

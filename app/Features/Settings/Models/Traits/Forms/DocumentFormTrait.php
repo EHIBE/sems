@@ -32,7 +32,7 @@ trait DocumentFormTrait
                 ->maxSize(intdiv(UploadDocumentData::MAX_BYTES, 1024))
                 ->storeFiles(false)
                 ->required()
-                ->helperText('PDF only, at most 20 MB.'),
+                ->helperText(sprintf('PDF only, at most %d MB.', UploadDocumentData::MAX_MEGABYTES)),
         ];
     }
 

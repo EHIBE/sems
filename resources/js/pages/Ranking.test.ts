@@ -110,7 +110,7 @@ describe('Ranking page', () => {
         const markup = await page(snapshotFixture());
 
         expect(markup).toMatch(
-            /property="og:image" content="(?:https?:\/\/[^"]+)?\/images\/brand\/og-sems\.png"/,
+            /property="og:image" content="(?:https?:\/\/[^"]+)?\/images\/brand\/og-sems-public\.png"/,
         );
         expect(markup).toContain('property="og:image:width" content="1200"');
         expect(markup).toContain('property="og:image:height" content="630"');

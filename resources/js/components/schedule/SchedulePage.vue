@@ -6,6 +6,7 @@ import {
 } from '@/components/landing/branding';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingNav from '@/components/landing/LandingNav.vue';
+import KislapMasthead from '@/components/public/KislapMasthead.vue';
 import MaintenanceBanner from '@/components/public/MaintenanceBanner.vue';
 import '@/components/public/public-theme.css';
 import type { Team } from '@/components/public/types';
@@ -171,6 +172,7 @@ onBeforeUnmount(() => {
             @toggle-theme="theme.toggle"
         />
         <MaintenanceBanner :text="maintenance" />
+        <KislapMasthead compact />
 
         <main id="content" tabindex="-1">
             <section
@@ -236,7 +238,7 @@ onBeforeUnmount(() => {
                 class="pub-section sch-board"
                 aria-labelledby="day-heading"
             >
-                <div class="pub-wrap">
+                <div class="pub-wrap pub-card sch-card">
                     <div class="sch-board-head">
                         <h2 id="day-heading" class="pub-h2 sch-h2">
                             {{ heading }}

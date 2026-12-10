@@ -535,6 +535,35 @@ See [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) "
 
 In the admin panel **System settings**, set `maintenance.banner_text` and turn on `flags.maintenance_banner`. Panels show it at once; the PWAs on their next start (OI-314); the public pages on the next load. Turn it off after the work.
 
+## SEMS-74 operations (2026-12-10)
+
+### First production seed
+
+Run once on an empty production database, after `php artisan migrate --force`:
+
+1. Put `SEMS_SUPERADMIN_PASSWORD` in `.env`. Never paste it into a ticket, a chat or a log.
+2. Run `php artisan db:seed --class=ProductionSeeder --force --no-interaction`. It seeds the super admin `ehibe@ehibe.com`, the branding, the five teams, the four categories and the venues, and no edition, event or other account (D261).
+3. Sign in as the super admin and create the edition.
+
+Without the password the seeder stops and writes nothing. Running it again changes nothing: the super admin keeps the password, and teams or categories that already exist are left as the organizers edited them. The Docker image runs it by itself on its first boot when `APP_ENV` is `production`.
+
+### PDF uploads up to 256 MB
+
+Nginx allows 260 MB only on the Livewire upload path (`deploy/nginx/sems.conf`, `deploy/docker/nginx.conf`). The Docker image sets the PHP limits. On the bare-metal host set them in the PHP-FPM ini (OI-321), then reload FPM:
+
+```ini
+upload_max_filesize = 256M
+post_max_size = 260M
+max_input_time = 300
+max_execution_time = 300
+```
+
+Behind the Cloudflare proxy a body over 100 MB is refused before it reaches the server (OI-327). Uploads need a signed-in session and allow 10 a minute.
+
+### Merging SEMS-74
+
+`deploy/docker/nginx.conf` and `deploy/nginx/sems.conf` conflict with `main`; keep both sides' changes. Drop `main`'s commit `513545b1` (it adds `production` to `LocalAccountsSeeder::ENVIRONMENTS`), because `ProductionSeeder` replaces it (OI-330).
+
 ## Incidents
 
 | ID | Incident | First action | Then | Fallback if unresolved |

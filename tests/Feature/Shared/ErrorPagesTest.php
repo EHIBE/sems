@@ -18,7 +18,7 @@ it('shows a guest a styled not found page that leads to the public page', functi
         ->assertSee('Go to the SEMS home page')
         ->assertSee('href="'.url('/').'"', false)
         ->assertSee('Error 404. Reference '.$response->headers->get('X-Request-Id'))
-        ->assertSee('sems-lockup-dark.svg');
+        ->assertSee('sems-public-mark.svg');
 });
 
 it('leads a signed in staff user from a not found page to their own panel', function (): void {

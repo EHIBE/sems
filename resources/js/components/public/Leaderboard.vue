@@ -9,7 +9,6 @@ import {
 } from 'vue';
 import AnimatedPoints from './AnimatedPoints.vue';
 import TeamLogo from './TeamLogo.vue';
-import { stripePaint } from './colors';
 import { laneScale, laneShare } from './motion';
 import {
     formatPoints,
@@ -69,15 +68,6 @@ const scale = computed(() =>
         step: (tick - range.value.low) / (range.value.high - range.value.low),
         label: String(tick),
     })),
-);
-
-const markers = computed(() =>
-    Object.fromEntries(
-        scale.value
-            .filter((mark) => mark.step > 0 && mark.step < 1)
-            .slice(0, 5)
-            .map((mark, index) => [`--m${index + 1}`, mark.step.toFixed(4)]),
-    ),
 );
 
 useLaneMotion(body, { onBeforeUpdate, onUpdated });
@@ -191,7 +181,6 @@ function movedLabel(code: string): string {
     <ol
         ref="body"
         class="pub-lanes"
-        :style="markers"
         :aria-label="
             isPercentage
                 ? 'Team standings, ranked by overall score'
@@ -221,47 +210,50 @@ function movedLabel(code: string): string {
             <span class="pub-lane-rank"
                 ><span class="sr-only">Rank </span>{{ row.rank }}</span
             >
-            <span class="pub-run" aria-hidden="true">
-                <span
-                    v-if="row.team !== null"
-                    class="pub-trail"
-                    :style="stripePaint(row.team.colors)"
-                ></span>
-                <span v-if="row.team !== null" class="pub-bibplate">
+            <div class="pub-track">
+                <span class="pub-run">
+                    <span class="pub-lane-bar">
+                        <TeamLogo v-if="row.team !== null" :team="row.team" />
+                        <span v-else class="pub-crest" aria-hidden="true"
+                            ><span class="pub-crest-code">?</span></span
+                        >
+                        <span class="pub-lane-who">
+                            <template v-if="row.team !== null">
+                                <span class="sr-only">{{
+                                    `${row.team.code}, `
+                                }}</span>
+                                <strong class="pub-team">{{
+                                    row.team.squad_name
+                                }}</strong>
+                            </template>
+                            <strong v-else class="pub-team"
+                                >Mystery team</strong
+                            >
+                            <span class="pub-medals"
+                                >Gold {{ row.gold }}, silver {{ row.silver }},
+                                bronze {{ row.bronze }}</span
+                            >
+                        </span>
+                    </span>
                     <span
-                        class="pub-bib-stripe"
-                        :style="stripePaint(row.team.colors)"
-                    ></span>
-                    <TeamLogo :team="row.team" />
-                    <span class="pub-bib-code">{{ row.team.code }}</span>
-                    <span class="pub-pins"></span>
+                        v-if="deltas[laneKey(row, index)] !== undefined"
+                        :key="deltas[laneKey(row, index)].serial"
+                        class="pub-delta"
+                        aria-hidden="true"
+                        >{{ deltas[laneKey(row, index)].text }}</span
+                    >
                 </span>
-                <span v-else class="pub-bibplate pub-bib-mystery">
-                    <span class="pub-bib-code">?</span>
-                    <span class="pub-pins"></span>
+                <span class="pub-lane-score">
+                    <AnimatedPoints
+                        :value="value(row)"
+                        :delay="raceDelay(index)"
+                        :decimals="scoreDecimals(method)"
+                    />
+                    <span class="pub-unit">{{ unit }}</span>
                 </span>
-                <span
-                    v-if="deltas[laneKey(row, index)] !== undefined"
-                    :key="deltas[laneKey(row, index)].serial"
-                    class="pub-delta"
-                    >{{ deltas[laneKey(row, index)].text }}</span
-                >
-            </span>
-            <span class="pub-lane-score">
-                <AnimatedPoints
-                    :value="value(row)"
-                    :delay="raceDelay(index)"
-                    :decimals="scoreDecimals(method)"
-                />
-                <span class="pub-unit">{{ unit }}</span>
-            </span>
-            <span class="pub-lane-who">
-                <template v-if="row.team !== null">
-                    <TeamLogo :team="row.team" />
-                    <span class="sr-only">{{ `${row.team.code}, ` }}</span>
-                    <span class="pub-team">{{ row.team.squad_name }}</span>
-                </template>
-                <span v-else class="pub-team">Mystery team</span>
+            </div>
+            <p class="pub-lane-meta">
+                <span class="pub-gap">{{ gap(row) }}</span>
                 <span v-if="row.tied" class="pub-tag pub-tag-tied">{{
                     tiedWith(row)
                 }}</span>
@@ -285,21 +277,18 @@ function movedLabel(code: string): string {
                         <path d="M12 19V5M5 12l7-7 7 7" /></svg
                     >{{ movedLabel(laneKey(row, index)) }}</span
                 >
-            </span>
-            <span class="pub-gap">{{ gap(row) }}</span>
-            <span class="pub-lane-meta"
-                ><span v-if="row.team !== null" class="pub-lane-dept">{{
-                    `${row.team.name}. `
-                }}</span
-                ><span v-if="isPercentage" class="pub-lane-points">{{
-                    `${formatPoints(row.points)} points. `
-                }}</span
-                ><span class="pub-lane-events">{{
-                    `${plural(row.events_counted, 'event')} counted. `
-                }}</span
-                >Gold {{ row.gold }}, silver {{ row.silver }}, bronze
-                {{ row.bronze }}</span
-            >
+                <span class="pub-lane-facts"
+                    ><span v-if="row.team !== null" class="pub-lane-dept">{{
+                        `${row.team.name}. `
+                    }}</span
+                    ><span v-if="isPercentage" class="pub-lane-points">{{
+                        `${formatPoints(row.points)} points. `
+                    }}</span
+                    ><span class="pub-lane-events">{{
+                        `${plural(row.events_counted, 'event')} counted.`
+                    }}</span></span
+                >
+            </p>
         </li>
     </ol>
 </template>

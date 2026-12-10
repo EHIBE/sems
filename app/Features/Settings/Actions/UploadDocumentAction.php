@@ -20,6 +20,7 @@ use App\Shared\Authorization\RequiresAbility;
 use finfo;
 use Illuminate\Contracts\Filesystem\Factory as Filesystems;
 use Illuminate\Database\Connection;
+use Illuminate\Http\File;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
@@ -43,14 +44,15 @@ final readonly class UploadDocumentAction
         $this->authorizer->authorizeUpload($actor, $input->kind);
         $this->validate($input);
 
-        $path = Document::DIRECTORY.'/'.Str::random(40).'.pdf';
+        $size = $this->validFileSize($input->filePath);
+        $path = $this->filesystems->disk(Document::DISK)->putFileAs(Document::DIRECTORY, new File($input->filePath), Str::random(40).'.pdf');
 
-        if (! $this->filesystems->disk(Document::DISK)->put($path, $input->bytes)) {
+        if (! is_string($path)) {
             throw new RuntimeException('The document could not be stored.');
         }
 
         try {
-            return $this->database->transaction(fn (): Document => $this->create($actor, $input, $path));
+            return $this->database->transaction(fn (): Document => $this->create($actor, $input, $path, $size));
         } catch (Throwable $throwable) {
             $this->filesystems->disk(Document::DISK)->delete($path);
 
@@ -58,13 +60,13 @@ final readonly class UploadDocumentAction
         }
     }
 
-    private function create(ActorData $actor, UploadDocumentData $input, string $path): Document
+    private function create(ActorData $actor, UploadDocumentData $input, string $path, int $size): Document
     {
         $document = new Document([
             'title' => $input->title,
             'path' => $path,
             'original_name' => $this->safeName($input->originalName),
-            'size' => strlen($input->bytes),
+            'size' => $size,
             'uploaded_by' => (int) $actor->id,
         ]);
         $document->kind = $input->kind;
@@ -91,14 +93,25 @@ final readonly class UploadDocumentAction
         if ($input->kind === DocumentKind::Manual && ! $input->panel instanceof DocumentPanel) {
             throw InvalidDocumentException::panel();
         }
+    }
 
-        if (strlen($input->bytes) > UploadDocumentData::MAX_BYTES) {
+    private function validFileSize(string $filePath): int
+    {
+        $size = is_file($filePath) ? filesize($filePath) : false;
+
+        if ($size === false || $size === 0) {
+            throw InvalidDocumentException::notPdf();
+        }
+
+        if ($size > UploadDocumentData::MAX_BYTES) {
             throw InvalidDocumentException::tooLarge();
         }
 
-        if (! str_starts_with($input->bytes, self::PDF_SIGNATURE) || new finfo(FILEINFO_MIME_TYPE)->buffer($input->bytes) !== 'application/pdf') {
+        if (file_get_contents($filePath, length: strlen(self::PDF_SIGNATURE)) !== self::PDF_SIGNATURE || new finfo(FILEINFO_MIME_TYPE)->file($filePath) !== 'application/pdf') {
             throw InvalidDocumentException::notPdf();
         }
+
+        return $size;
     }
 
     private function safeName(string $name): string
