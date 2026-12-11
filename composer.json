@@ -20,7 +20,7 @@
         "openspout/openspout": "^4.32",
         "spatie/laravel-backup": "^10.3",
         "spatie/laravel-data": "^4.23",
-        "stechstudio/filament-impersonate": "5.7"
+        "stechstudio/filament-impersonate": "5.7.1"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.7",
