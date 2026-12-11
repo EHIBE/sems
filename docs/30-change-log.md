@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-965` |
+| Owns IDs | `CL-01` to `CL-974` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to Z and AA to AZ. Section AZ is SEMS-74, 2026-12-10. Section AY is SEMS-82, 2026-12-05. Section AX is SEMS-81, 2026-12-04. Section AW is SEMS-80, 2026-12-03. Section AV is SEMS-79, 2026-12-03. Section AU is SEMS-78, 2026-12-03. Section AT is SEMS-77, 2026-12-02. Section AS is SEMS-73, 2026-12-01. Section AR is SEMS-72, 2026-12-01. Section AQ is SEMS-71, 2026-11-30. Section AP is SEMS-70, 2026-11-30. Section AO is SEMS-69, 2026-11-29. Section AN is SEMS-68, 2026-11-29. Section AM is SEMS-67, 2026-11-28. Section AL is SEMS-66, 2026-11-27. Section AK is SEMS-65, 2026-11-27. Section AJ is SEMS-60, 2026-11-25. Section AI is SEMS-59, 2026-11-25. Section AH is SEMS-58, 2026-11-25. Section AG is SEMS-57, 2026-11-22. Section AF is SEMS-56, 2026-11-22. Section AE is SEMS-55, 2026-11-19. Section AD is SEMS-52, 2026-11-18. Section Z is SEMS-50, 2026-11-13. Section AA is SEMS-53, 2026-11-14. Section AB is SEMS-48 and section AC is SEMS-51, both 2026-11-15. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. Section Y is SEMS-49, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to Z and AA to AZ. Section BA is SEMS-84, 2026-12-11. Section AZ is SEMS-74, 2026-12-10. Section AY is SEMS-82, 2026-12-05. Section AX is SEMS-81, 2026-12-04. Section AW is SEMS-80, 2026-12-03. Section AV is SEMS-79, 2026-12-03. Section AU is SEMS-78, 2026-12-03. Section AT is SEMS-77, 2026-12-02. Section AS is SEMS-73, 2026-12-01. Section AR is SEMS-72, 2026-12-01. Section AQ is SEMS-71, 2026-11-30. Section AP is SEMS-70, 2026-11-30. Section AO is SEMS-69, 2026-11-29. Section AN is SEMS-68, 2026-11-29. Section AM is SEMS-67, 2026-11-28. Section AL is SEMS-66, 2026-11-27. Section AK is SEMS-65, 2026-11-27. Section AJ is SEMS-60, 2026-11-25. Section AI is SEMS-59, 2026-11-25. Section AH is SEMS-58, 2026-11-25. Section AG is SEMS-57, 2026-11-22. Section AF is SEMS-56, 2026-11-22. Section AE is SEMS-55, 2026-11-19. Section AD is SEMS-52, 2026-11-18. Section Z is SEMS-50, 2026-11-13. Section AA is SEMS-53, 2026-11-14. Section AB is SEMS-48 and section AC is SEMS-51, both 2026-11-15. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. Section Y is SEMS-49, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -1459,3 +1459,19 @@ SEMS-74 redesigns the public pages after the reference design and the KISLAP '26
 | CL-963 | Style: the error pages move to the purple poster ground and the public mark (D270). Commit `f8bee593` | `resources/views/errors/layout.blade.php` |
 | CL-964 | Fix: the share image uses the apostrophe in "’26". Commit `d8f03fb8` | `public/images/brand/og-sems-public.png` |
 | CL-965 | Docs: DESIGN.md, D270 and this section record the poster world | `DESIGN.md`, `docs/26-decisions.md`, `docs/30-change-log.md` |
+
+## BA. SEMS-84 Finalize seeder
+
+SEMS-84 seeds the real VIVOMARISTA 2026 schedule through the real Actions, with no result, score, judge or account. Decisions D271 to D275. Open items OI-332 to OI-345.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-966 | Seed the schedule venues missing from the venue list. Commit `40a40845` | `database/seeders`, `app/Features/Directory` |
+| CL-967 | Seed the Alumni and Special categories. Commit `8a711732` | `database/seeders`, `tests/Feature`, `app/Features/Directory` |
+| CL-968 | Fix: let a round robin final that stores no side be scheduled (D275). Commit `56d36f8a` | `app/Features/Scoring` |
+| CL-969 | Add the VIVOMARISTA 2026 schedule data. Commit `0ee450ec` | `database/seeders/Schedule` |
+| CL-970 | Add the exceptions the schedule seeder refuses with. Commit `476b49dc` | `database/seeders/Schedule` |
+| CL-971 | Load the schedule through the real Actions (D271, D272, D273). Commit `e635b948` | `database/seeders/Schedule` |
+| CL-972 | Add the ScheduleSeeder entry point. Commit `4866817f` | `database/seeders` |
+| CL-973 | Test: cover the schedule seeder. Commit `019b9ddd` | `tests/Feature` |
+| CL-974 | Docs: runbook, reference data, testing, decisions, open items, task index and this section | `docs` |

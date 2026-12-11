@@ -122,6 +122,14 @@ Never point a shared or production bot's webhook at a local machine. On a laptop
 
 The demo points table is a rehearsal convenience, not the official points of any edition. A rehearsal edition never reaches the public page or an outside channel. The generated passwords and PINs are printed once in a table when the seeder finishes, and nothing stores them in clear text. The seeder then prints a reminder: these accounts keep working after `sems:rehearsal:reset`, because the reset keeps accounts, so deactivate them when the rehearsal is over. While a real edition is active, the COA and TVP rehearsal accounts see the real edition and not the rehearsal (D45, OI-81).
 
+## Schedule seeding
+
+`php artisan db:seed --class=ScheduleSeeder` writes the VIVOMARISTA 2026 edition, its events, sessions, rounds, bracket matches, points tables, judging setups and the two Hiyas pageants (D271 to D275). It runs on any environment because it writes no result and no account. Run it once, after `ProductionSeeder` and after JPG has created an active organizer.
+
+Guards. It refuses and changes nothing when no active organizer exists, when a team, category or venue is missing, or when another real edition is not closed. When the edition VIVOMARISTA 2026 already exists it prints that it is already seeded and changes nothing, so it is safe to run twice and it never overwrites an organizer edit.
+
+After the run SSG still assigns the judges, the volunteers and the scorers, picks the Hiyas judges, and checks the items of OI-332 to OI-345. The run takes about four seconds and about 4400 queries on SQLite. A thrown step rolls the whole run back.
+
 ## Demo data
 
 `php artisan db:seed --class=DemoIntramuralsSeeder` builds a live-looking Vivo Marista for a local demo (D50, D74). It plays the event through the same Actions the panels and apps use, as the actor each step needs: SSG sets up, COA assigns the volunteers (D63), the assigned volunteer submits, COA verifies, judges score and lock, and `sems:release-due` releases. A `ScenarioClock` stands in for the system clock while it runs, so the history is backdated through the Actions and the system clock is restored afterwards.

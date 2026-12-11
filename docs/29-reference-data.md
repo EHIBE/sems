@@ -214,6 +214,27 @@ Softball,Sports,Open Field,0.5,08:00,15:00,rank_points,TRUE
 
 The import is a Release 2 feature (FR-EVT-015) with a dry-run preview.
 
+## VIVOMARISTA 2026 schedule seed
+
+`ScheduleSeeder` seeds the real schedule of 12 to 18 December 2026 from the checked-in `ScheduleData` (D271 to D275). It holds no result and no account. The edition is named VIVOMARISTA 2026, runs from 12 to 18 December and has a release delay of 120 minutes and the tie rules total points then manual. Day 0 is 12 December, Day 0.5 is 13 December, then Day 1 to Day 5 are 14 to 18 December. Times are written in Asia/Manila and stored in UTC.
+
+| Family | Events | Format and rounds | Points tier |
+|---|---|---|---|
+| Sports double elimination | Women's and Men's Basketball, Women's and Men's Volleyball, Women's Futsal, Men's Soccer, Women's and Men's Darts, Men's Sepak Takraw | Nine matches each from the five-team planner, W1 to W7, L1 to L5 and the Finals resolved as sources. Sepak Takraw game 5 has no time | Sports major |
+| Sports round robin and final | Women's and Men's Softball | Eleven matches each, ten league matches and the Final | Sports major |
+| Sports single events and blocks | Alotanay, Patintero, Labay Tunga, Dampa, Tug of War, Larong Pinoy Relay, Takyan, Badminton M&W, Table Tennis M&W, Chess M&W, Pickleball (College/Personnel) | One ranked round per row. Pickleball has two. Takyan is not scored | Sports minor, Pickleball major |
+| Sports and Alumni windows | Darts M&W, Sepak Takraw (Men), Pickleball (Alumni) | One session each, not scored | None |
+| Academic scored | Modified Asian Parliamentary Debate, Quiz Bowl | Debate has 13 sessions and one unscheduled Final ranking round, the Quiz Bowl has one round | Academic major |
+| Academic judged | Campus Patrol, Dramatic Skit | One judged round each | Academic major |
+| Academic judged | Short Film Making, Extemporaneous Speaking, Editorial Writing, Editorial Cartooning | Sessions for the production windows and one judged round | Academic minor |
+| Socio-Cultural judged | Departmental Parade, Creative Yell, Vocal Solo, Narrative Duet, Marista Superstar, Urban Folk Dance, Pas de Deux, Lyrical Hip Hop, Battle of the Bands | One judged round each | Socio-Cultural |
+| Hiyas pageants | Hiyas ng NDDU: Binibini and Hiyas ng NDDU: Ginoo | Ten segments each from the 2026 template, nine judged and Hiyas on the Go not judged | Hiyas |
+| Program events | Services, rehearsals, openings, awarding, Caroling and the rest | One session each, not scored | None |
+
+Counts after a run: 85 events (63 schedule events, 2 pageants, 20 segments), 425 entries, 46 sessions, 150 rounds of which 103 are bracket matches, 202 round sides, 200 points rows, 33 judging setups and 128 criteria. The slots per day are 7, 18, 20, 35, 53, 20 and 25, which is the 176 schedule rows plus the two rows that Editorial Writing and Cartooning share.
+
+Judging weights come from each guideline table and every set totals 100. Placement points are in tenths. Academic major 10000, 8750, 7500, 6250, 5000. Academic minor 5000, 4250, 3500, 2750, 2000. Socio-Cultural 10000, 8750, 7500, 6250, 5000. Sports major 10000, 8000, 7000, 6000, 5000. Sports minor 5000, 4000, 3500, 3000, 2500. Hiyas 25000, 23500, 21750, 19750, 17500.
+
 ## Demo schedule
 
 `DemoIntramuralsSeeder` builds a local demo edition named `Vivo Marista 2026 (Demo)` from both schedules (D50, D74). Its data lives in one place, `database/seeders/Demo/DemoScenario.php`. Every value below is a demo value, not the 2026 event list (OI-49).
