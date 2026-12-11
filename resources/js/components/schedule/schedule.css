@@ -16,8 +16,8 @@
 .sch-days {
     display: flex;
     gap: 0.625rem;
-    margin-top: 0.5rem;
-    padding-bottom: 0.25rem;
+    margin: 0 -0.375rem;
+    padding: 0.5rem 0.375rem 0.625rem;
     overflow-x: auto;
     scroll-snap-type: x proximity;
     scrollbar-width: thin;
@@ -37,6 +37,7 @@
     font: inherit;
     text-align: left;
     scroll-snap-align: start;
+    scroll-margin-inline: 0.375rem;
     cursor: pointer;
     transition: transform var(--pub-fast) var(--pub-ease);
 }
@@ -100,7 +101,7 @@
 }
 
 .sch-filter select {
-    min-width: 12rem;
+    min-width: min(12rem, 100%);
     min-height: var(--pub-hit);
     padding: 0 2.25rem 0 1rem;
     border: 1.5px solid var(--pub-ink);
@@ -436,5 +437,20 @@
     .sch-filter,
     .sch-filter select {
         width: 100%;
+    }
+}
+
+@media (max-width: 40rem) {
+    .sch-card {
+        padding: 1.5rem 1.125rem;
+    }
+
+    .sch-filters,
+    .sch-filter {
+        width: 100%;
+    }
+
+    .sch-day {
+        padding: 0.5rem 0.875rem;
     }
 }
