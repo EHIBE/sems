@@ -795,6 +795,35 @@ a:focus-visible,
     }
 }
 
+.fi-input-wrp .fi-input-wrp-prefix > .fi-icon.fi-icon,
+.fi-section .fi-section-header > .fi-icon.fi-icon {
+    color: var(--sems-topbar-input-icon);
+}
+
+.dark .fi-input-wrp .fi-input-wrp-prefix > .fi-icon.fi-icon,
+.dark .fi-section .fi-section-header > .fi-icon.fi-icon {
+    color: var(--sems-infield-muted);
+}
+
+@keyframes sems-empty-idle {
+    0%,
+    100% {
+        opacity: 0.55;
+        transform: translateY(0);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translateY(-0.25rem);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fi-empty-state-icon-bg {
+        animation: sems-empty-idle 2.6s ease-in-out infinite;
+    }
+}
+
 .sems-roomy-form .fi-sc-has-gap {
     gap: 2rem;
 }
