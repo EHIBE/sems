@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { formatClock, formatStamp } from '@/components/public/snapshot';
+import { formatClock12, formatStamp } from '@/components/public/snapshot';
 import TeamChip from '@/components/public/TeamChip.vue';
 import TeamLogo from '@/components/public/TeamLogo.vue';
 import type { Team } from '@/components/public/types';
@@ -58,12 +58,12 @@ const spansDays = computed(() => (props.session.days ?? '').includes(' to '));
     <li class="sch-lane" :data-state="state">
         <p class="sch-when">
             <time class="sch-start" :datetime="session.starts_at">{{
-                formatClock(session.starts_at)
+                formatClock12(session.starts_at)
             }}</time>
             <span v-if="session.ends_at !== null" class="sch-until"
                 >to
                 <time :datetime="session.ends_at">{{
-                    formatClock(session.ends_at)
+                    formatClock12(session.ends_at)
                 }}</time></span
             >
             <span v-if="duration !== ''" class="sch-length">{{

@@ -8,6 +8,7 @@ import {
     ordinal,
     staleMinutes,
     formatClock,
+    formatClock12,
     formatPoints,
     formatStamp,
     isFreshRelease,
@@ -490,5 +491,14 @@ describe('awards', () => {
     it('words the award points and nothing for a 0 point award', () => {
         expect(awardPointsText(7.5)).toBe('+7.5 points');
         expect(awardPointsText(0)).toBeNull();
+    });
+});
+
+describe('formatClock12', () => {
+    it('shows Manila time with AM or PM', () => {
+        expect(formatClock12('2026-12-14T08:05:00Z')).toBe('4:05 PM');
+        expect(formatClock12('2026-12-14T00:05:00+08:00')).toBe('12:05 AM');
+        expect(formatClock12('2026-12-14T04:00:00Z')).toBe('12:00 PM');
+        expect(formatClock12('soon')).toBe('');
     });
 });

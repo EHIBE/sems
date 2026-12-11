@@ -105,7 +105,7 @@ describe('SchedulePage', () => {
         );
         expect(markup).not.toContain('>Chess<');
         expect(markup).toContain(
-            '<time class="sch-start" datetime="2026-12-15T02:00:00+00:00">10:00</time>',
+            '<time class="sch-start" datetime="2026-12-15T02:00:00+00:00">10:00 AM</time>',
         );
         expect(markup).toContain('1 h 30 min');
         expect(markup).toContain('Covered Area 1');
