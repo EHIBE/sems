@@ -25,6 +25,13 @@ final class VenueSeeder extends Seeder
         'LS 411',
         'AVR 1',
         'RB',
+        'CPAR Room',
+        'HRM Laboratory',
+        'LS 212',
+        'Discussion Room A',
+        'SCO',
+        'GADC Office',
+        'Around Campus',
     ];
 
     public function run(): void

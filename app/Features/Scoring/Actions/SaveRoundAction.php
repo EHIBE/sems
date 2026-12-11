@@ -13,6 +13,7 @@ use App\Features\Scoring\Contracts\RoundResults;
 use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\DTOs\RoundSideData;
 use App\Features\Scoring\DTOs\SaveRoundData;
+use App\Features\Scoring\Enums\BracketSide;
 use App\Features\Scoring\Enums\RoundFormat;
 use App\Features\Scoring\Enums\RoundKind;
 use App\Features\Scoring\Exceptions\InvalidBracketException;
@@ -171,6 +172,10 @@ final readonly class SaveRoundAction
 
         if ($input->kind === RoundKind::Judged) {
             throw InvalidRoundException::judgedRoundIsRanked();
+        }
+
+        if ($input->sides === [] && $input->id !== null && ($eventRounds[$input->id] ?? null)?->bracket === BracketSide::Final) {
+            return;
         }
 
         if (count($input->sides) !== count(RoundSideData::SIDES)) {

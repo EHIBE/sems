@@ -569,6 +569,21 @@ export function formatClock(iso: string): string {
     return Number.isNaN(date.getTime()) ? '' : manilaClock(date);
 }
 
+export function formatClock12(iso: string): string {
+    const date = new Date(iso);
+
+    return Number.isNaN(date.getTime())
+        ? ''
+        : new Intl.DateTimeFormat('en-US', {
+              timeZone: MANILA,
+              hour: 'numeric',
+              minute: '2-digit',
+              hour12: true,
+          })
+              .format(date)
+              .replace(/\s/g, ' ');
+}
+
 export function formatStamp(iso: string, nowMs: number): string {
     const date = new Date(iso);
 

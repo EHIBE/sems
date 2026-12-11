@@ -29,6 +29,7 @@ use App\Features\Scoring\Tests\Support\ScoringWorld;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\RequiresAbility;
+use Carbon\CarbonImmutable;
 use Database\Factories\EventEntryFactory;
 use Tests\Support\Thrown;
 
@@ -136,6 +137,30 @@ it('builds a 5-team round robin and final with ten league matches and a final th
         ->and($rounds[10]->sides)->toBe([])
         ->and(RoundSide::query()->where('round_id', $rounds[10]->id)->count())->toBe(0)
         ->and(RoundSide::query()->count())->toBe(20);
+});
+
+it('schedules the league final that stores no side without inventing one', function (): void {
+    bracketEvent(CompetitionFormat::RoundRobinFinal);
+    $actor = bracketOrganizer();
+    $final = generateBracket($actor)[10];
+
+    $saved = app(SaveRoundAction::class)->execute($actor, new SaveRoundData(
+        id: $final->id,
+        eventId: 7,
+        name: $final->name,
+        sequence: $final->sequence,
+        kind: $final->kind,
+        entryOrder: [],
+        format: RoundFormat::Match,
+        startsAt: CarbonImmutable::parse('2026-12-17 02:00:00'),
+        endsAt: CarbonImmutable::parse('2026-12-17 04:00:00'),
+        dayNumber: '4',
+        sides: [],
+    ));
+
+    expect($saved->startsAt?->toDateTimeString())->toBe('2026-12-17 02:00:00')
+        ->and($saved->sides)->toBe([])
+        ->and(RoundSide::query()->where('round_id', $final->id)->count())->toBe(0);
 });
 
 it('numbers generated rounds after the hand-made rounds and leaves those alone', function (): void {

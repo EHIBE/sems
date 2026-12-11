@@ -32,8 +32,8 @@ it('seeds only the super administrator, the branding, the teams, the categories 
         ->and($superAdmin->must_change_password)->toBeFalse()
         ->and(Hash::check('a-production-root-password', $superAdmin->password))->toBeTrue()
         ->and(Team::query()->count())->toBe(5)
-        ->and(Category::query()->count())->toBe(4)
-        ->and(Venue::query()->count())->toBe(15)
+        ->and(Category::query()->count())->toBe(6)
+        ->and(Venue::query()->count())->toBe(22)
         ->and(Setting::query()->where('key', 'branding.panel.organizer.name')->value('value'))->toBe('Supreme Student Government')
         ->and(Edition::query()->count())->toBe(0)
         ->and(Event::query()->count())->toBe(0);
@@ -51,7 +51,7 @@ it('gives the same result when it runs twice and never changes an existing passw
         ->and(User::query()->sole()->password)->toBe($password)
         ->and(Setting::query()->count())->toBe($settings)
         ->and(Team::query()->count())->toBe(5)
-        ->and(Venue::query()->count())->toBe(15);
+        ->and(Venue::query()->count())->toBe(22);
 });
 
 it('keeps the teams and categories an organizer edited when it runs again', function (): void {
@@ -64,7 +64,7 @@ it('keeps the teams and categories an organizer edited when it runs again', func
     expect(Team::query()->where('squad_name', 'Renamed Squad')->count())->toBe(1)
         ->and(Category::query()->where('name', 'Renamed Category')->count())->toBe(1)
         ->and(Team::query()->count())->toBe(5)
-        ->and(Category::query()->count())->toBe(4);
+        ->and(Category::query()->count())->toBe(6);
 });
 
 it('refuses and writes nothing when no super administrator password is configured', function (): void {

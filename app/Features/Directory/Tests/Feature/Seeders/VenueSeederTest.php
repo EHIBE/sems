@@ -30,6 +30,13 @@ it('seeds the fifteen venues of both reference schedules', function (): void {
         'LS 411',
         'AVR 1',
         'RB',
+        'CPAR Room',
+        'HRM Laboratory',
+        'LS 212',
+        'Discussion Room A',
+        'SCO',
+        'GADC Office',
+        'Around Campus',
     ]);
 });
 
@@ -37,7 +44,7 @@ it('can run twice without duplicating venues', function (): void {
     seed(VenueSeeder::class);
     seed(VenueSeeder::class);
 
-    assertDatabaseCount('venues', 15);
+    assertDatabaseCount('venues', 22);
 });
 
 it('keeps the notes SSG wrote on a seeded venue', function (): void {
@@ -47,5 +54,5 @@ it('keeps the notes SSG wrote on a seeded venue', function (): void {
     seed(VenueSeeder::class);
 
     assertDatabaseHas('venues', ['name' => 'Library', 'notes' => 'Quiet hours apply.']);
-    assertDatabaseCount('venues', 15);
+    assertDatabaseCount('venues', 22);
 });
