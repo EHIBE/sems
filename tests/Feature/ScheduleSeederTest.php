@@ -21,6 +21,8 @@ use Database\Seeders\TeamSeeder;
 use Database\Seeders\VenueSeeder;
 use Illuminate\Support\Facades\DB;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\get;
 use function Pest\Laravel\seed;
 
 beforeEach(function (): void {
@@ -343,8 +345,8 @@ it('shows the Hiyas pageants with their segments and the crown points', function
 it('loads the public pages and every panel on the seeded schedule', function (): void {
     seed(ScheduleSeeder::class);
 
-    $this->get('/')->assertSuccessful();
-    $this->get('/schedule')->assertSuccessful();
+    get('/')->assertSuccessful();
+    get('/schedule')->assertSuccessful();
 
     $pages = [
         'admin' => [UserFactory::new()->admin(), ['/admin', '/admin/staff-users']],
@@ -357,7 +359,7 @@ it('loads the public pages and every panel on the seeded schedule', function ():
         $user = $factory->createOne(['must_change_password' => false]);
 
         foreach ($urls as $url) {
-            $response = $this->actingAs($user)->get($url);
+            $response = actingAs($user)->get($url);
 
             expect($response->status())->toBeLessThan(300, $url);
         }
