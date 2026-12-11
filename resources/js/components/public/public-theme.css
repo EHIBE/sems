@@ -1270,6 +1270,56 @@ html:has(.pub-root) {
     content: '';
 }
 
+@keyframes pub-lane-idle {
+    from {
+        background-position:
+            -40% 0,
+            0 0;
+    }
+
+    to {
+        background-position:
+            140% 0,
+            0 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pub-empty[data-tone='empty'] .pub-empty-lanes li::after {
+        background:
+            linear-gradient(
+                    90deg,
+                    transparent,
+                    var(--pub-accent) 50%,
+                    transparent
+                )
+                no-repeat -40% 0 / 35% 100%,
+            repeating-linear-gradient(
+                90deg,
+                transparent 0 calc(25% - 1px),
+                var(--pub-ink-line) calc(25% - 1px) 25%
+            );
+        opacity: 0.85;
+        animation: pub-lane-idle 2.8s ease-in-out infinite;
+    }
+
+    .pub-empty[data-tone='empty'] .pub-empty-lanes li:nth-child(2)::after {
+        animation-delay: 0.25s;
+    }
+
+    .pub-empty[data-tone='empty'] .pub-empty-lanes li:nth-child(3)::after {
+        animation-delay: 0.5s;
+    }
+
+    .pub-empty[data-tone='empty'] .pub-empty-lanes li:nth-child(4)::after {
+        animation-delay: 0.75s;
+    }
+
+    .pub-empty[data-tone='empty'] .pub-empty-lanes li:nth-child(5)::after {
+        animation-delay: 1s;
+    }
+}
+
 .pub-skeleton {
     background: var(--pub-ink-line);
     animation: pub-shimmer 1.4s ease-in-out infinite;
@@ -1692,7 +1742,7 @@ html:has(.pub-root) {
     overflow: hidden;
     border-radius: 50%;
     background: #f4f4f1;
-    color: var(--pub-ink);
+    color: #1d2a22;
     box-shadow: var(--pub-shadow-low);
 }
 
