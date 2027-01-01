@@ -13,7 +13,7 @@
     },
     "dependencies": {
         "@sems/api-client": "*",
-        "dexie": "^4.4.6",
-        "zod": "^4.6.5"
+        "dexie": "^4.4.7",
+        "zod": "^4.6.7"
     }
 }
